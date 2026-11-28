@@ -1,8 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:sns_kernel/sns_kernel.dart';
 import 'package:sns_server/development/ai/ai.dart';
 import 'package:sns_server/development/ai/io.dart';
+import 'package:sns_server/development/ai/rating_feedback.dart';
 
 /// Persistent development protocol; stdout contains JSONL only.
 Future<void> main(List<String> arguments) async {
@@ -18,6 +20,8 @@ Future<void> main(List<String> arguments) async {
     );
     AiArena? arena;
     AiLearnerSession? session;
+    String? selfPlayLearner;
+    var selfPlayRating = false;
     var serializationMicroseconds = 0;
     var dispatchMicroseconds = 0;
     await for (final line
@@ -40,9 +44,63 @@ Future<void> main(List<String> arguments) async {
         final dispatch = Stopwatch()..start();
         Map<String, Object?> response;
         switch (request['method']) {
+          case 'selfPlayReset':
+            final scenario = scenarios.singleWhere(
+              (s) => s.id == request['scenarioId'],
+            );
+            arena = AiArena(
+              scenario,
+              seed: request['seed'] as int? ?? 1,
+              maximumDecisions: request['maximumDecisions'] as int? ?? 10000,
+            );
+            session = null;
+            selfPlayLearner = request['learnerId']! as String;
+            if (!arena.game.state.players.any((p) => p.id == selfPlayLearner)) {
+              throw const FormatException('Unknown self-play learner');
+            }
+            selfPlayRating = request['ratingFeedback'] as bool? ?? false;
+            response = _selfPlayState(
+              arena,
+              selfPlayLearner,
+              rating: selfPlayRating,
+              capacity: capacity,
+            );
+          case 'selfPlayStep':
+            if (arena == null || selfPlayLearner == null) {
+              throw StateError('Call selfPlayReset first');
+            }
+            try {
+              arena.step(
+                request['decisionId']! as String,
+                request['candidateIndex']! as int,
+              );
+            } catch (error, stack) {
+              arena
+                ..truncatedReason = 'technicalFailure'
+                ..failure = error
+                ..failureStack = '$stack';
+            }
+            response = _selfPlayState(
+              arena,
+              selfPlayLearner,
+              rating: selfPlayRating,
+              capacity: capacity,
+            );
+          case 'selfPlayDecision':
+            if (arena == null || selfPlayLearner == null) {
+              throw StateError('Call selfPlayReset first');
+            }
+            response = _selfPlayState(
+              arena,
+              selfPlayLearner,
+              rating: selfPlayRating,
+              offset: offset,
+              capacity: capacity,
+            );
           case 'listScenarios':
             response = {'scenarios': scenarios.map((s) => s.id).toList()};
           case 'reset':
+            selfPlayLearner = null;
             final scenario = scenarios.singleWhere(
               (s) => s.id == request['scenarioId'],
             );
@@ -100,6 +158,7 @@ Future<void> main(List<String> arguments) async {
               if (session != null) 'session': session.checkpoint(),
             };
           case 'restore':
+            selfPlayLearner = null;
             final scenario = scenarios.singleWhere(
               (s) => s.id == request['scenarioId'],
             );
@@ -152,6 +211,39 @@ Future<void> main(List<String> arguments) async {
     stderr.writeln('$error\n$stack');
     exitCode = 1;
   }
+}
+
+/// Each policy receives only the current actor's normal player-visible view.
+/// Rating and outcome are always attributed to the training seat.
+Map<String, Object?> _selfPlayState(
+  AiArena arena,
+  String learnerId, {
+  required bool rating,
+  int offset = 0,
+  int capacity = 64,
+}) {
+  final d = arena.decision();
+  final terminated = arena.game.state.finished && arena.truncatedReason == null;
+  final decision = d?.toJson(offset: offset, capacity: capacity);
+  decision?.remove('observation');
+  return {
+    'terminated': terminated,
+    'truncated': arena.truncatedReason != null,
+    'reason': arena.truncatedReason,
+    'outcome': terminated ? arena.game.publicView()['outcome'] : null,
+    'learnerId': learnerId,
+    'learnerTeamId': arena.game.state.players
+        .singleWhere((p) => p.id == learnerId)
+        .teamId,
+    'learnerObservation': d?.observation ?? arena.game.aiObservation(learnerId),
+    'decision': decision,
+    if (rating && (d == null || d.actorId == learnerId))
+      'trainingFeedback': aiRatingFeedback(arena.game, learnerId),
+    'metrics': {
+      'kernelCommands': arena.commandCount,
+      'decisions': arena.decisionCount,
+    },
+  };
 }
 
 Map<String, Object?> _state(

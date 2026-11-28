@@ -1,0 +1,1681 @@
+eval start rules rondo-encouragement-1v1 seat=a seed=14000001
+eval rules rondo-encouragement-1v1 seat=a seed=14000001: reward=-1 steps=85 reason=None
+eval start rules rondo-encouragement-1v1 seat=a seed=14000998
+eval rules rondo-encouragement-1v1 seat=a seed=14000998: reward=-1 steps=152 reason=None
+eval start rules rondo-encouragement-1v1 seat=a seed=14001995
+eval rules rondo-encouragement-1v1 seat=a seed=14001995: reward=+1 steps=130 reason=None
+eval start rules rondo-encouragement-1v1 seat=a seed=14002992
+eval rules rondo-encouragement-1v1 seat=a seed=14002992: reward=+1 steps=614 reason=None
+eval start rules rondo-encouragement-1v1 seat=a seed=14003989
+eval rules rondo-encouragement-1v1 seat=a seed=14003989: reward=+1 steps=265 reason=None
+eval start rules rondo-encouragement-1v1 seat=a seed=14004986
+eval rules rondo-encouragement-1v1 seat=a seed=14004986: reward=+1 steps=249 reason=None
+eval start rules rondo-encouragement-1v1 seat=a seed=14005983
+eval rules rondo-encouragement-1v1 seat=a seed=14005983: reward=+1 steps=633 reason=None
+eval start rules rondo-encouragement-1v1 seat=a seed=14006980
+eval rules rondo-encouragement-1v1 seat=a seed=14006980: reward=+1 steps=365 reason=None
+eval start rules rondo-encouragement-1v1 seat=a seed=14007977
+eval rules rondo-encouragement-1v1 seat=a seed=14007977: reward=+1 steps=244 reason=None
+eval start rules rondo-encouragement-1v1 seat=a seed=14008974
+eval rules rondo-encouragement-1v1 seat=a seed=14008974: reward=+1 steps=129 reason=None
+eval start rules rondo-encouragement-1v1 seat=b seed=14000001
+eval rules rondo-encouragement-1v1 seat=b seed=14000001: reward=+1 steps=170 reason=None
+eval start rules rondo-encouragement-1v1 seat=b seed=14000998
+eval rules rondo-encouragement-1v1 seat=b seed=14000998: reward=-1 steps=415 reason=None
+eval start rules rondo-encouragement-1v1 seat=b seed=14001995
+eval rules rondo-encouragement-1v1 seat=b seed=14001995: reward=-1 steps=251 reason=None
+eval start rules rondo-encouragement-1v1 seat=b seed=14002992
+eval rules rondo-encouragement-1v1 seat=b seed=14002992: reward=-1 steps=238 reason=None
+eval start rules rondo-encouragement-1v1 seat=b seed=14003989
+eval rules rondo-encouragement-1v1 seat=b seed=14003989: reward=-1 steps=245 reason=None
+eval start rules rondo-encouragement-1v1 seat=b seed=14004986
+eval rules rondo-encouragement-1v1 seat=b seed=14004986: reward=-1 steps=203 reason=None
+eval start rules rondo-encouragement-1v1 seat=b seed=14005983
+eval rules rondo-encouragement-1v1 seat=b seed=14005983: reward=-1 steps=234 reason=None
+eval start rules rondo-encouragement-1v1 seat=b seed=14006980
+eval rules rondo-encouragement-1v1 seat=b seed=14006980: reward=-1 steps=250 reason=None
+eval start rules rondo-encouragement-1v1 seat=b seed=14007977
+eval rules rondo-encouragement-1v1 seat=b seed=14007977: reward=-1 steps=271 reason=None
+eval start rules rondo-encouragement-1v1 seat=b seed=14008974
+eval rules rondo-encouragement-1v1 seat=b seed=14008974: reward=-1 steps=163 reason=None
+eval start rules ranger-observer-1v1 seat=a seed=14000001
+eval rules ranger-observer-1v1 seat=a seed=14000001: reward=+1 steps=110 reason=None
+eval start rules ranger-observer-1v1 seat=a seed=14000998
+eval rules ranger-observer-1v1 seat=a seed=14000998: reward=+1 steps=104 reason=None
+eval start rules ranger-observer-1v1 seat=a seed=14001995
+eval rules ranger-observer-1v1 seat=a seed=14001995: reward=+1 steps=125 reason=None
+eval start rules ranger-observer-1v1 seat=a seed=14002992
+eval rules ranger-observer-1v1 seat=a seed=14002992: reward=-1 steps=242 reason=None
+eval start rules ranger-observer-1v1 seat=a seed=14003989
+eval rules ranger-observer-1v1 seat=a seed=14003989: reward=-1 steps=89 reason=None
+eval start rules ranger-observer-1v1 seat=a seed=14004986
+eval rules ranger-observer-1v1 seat=a seed=14004986: reward=+1 steps=129 reason=None
+eval start rules ranger-observer-1v1 seat=a seed=14005983
+eval rules ranger-observer-1v1 seat=a seed=14005983: reward=+1 steps=241 reason=None
+eval start rules ranger-observer-1v1 seat=a seed=14006980
+eval rules ranger-observer-1v1 seat=a seed=14006980: reward=+1 steps=242 reason=None
+eval start rules ranger-observer-1v1 seat=a seed=14007977
+eval rules ranger-observer-1v1 seat=a seed=14007977: reward=-1 steps=198 reason=None
+eval start rules ranger-observer-1v1 seat=a seed=14008974
+eval rules ranger-observer-1v1 seat=a seed=14008974: reward=+1 steps=19 reason=None
+eval start rules ranger-observer-1v1 seat=b seed=14000001
+eval rules ranger-observer-1v1 seat=b seed=14000001: reward=+1 steps=11 reason=None
+eval start rules ranger-observer-1v1 seat=b seed=14000998
+eval rules ranger-observer-1v1 seat=b seed=14000998: reward=-1 steps=242 reason=None
+eval start rules ranger-observer-1v1 seat=b seed=14001995
+eval rules ranger-observer-1v1 seat=b seed=14001995: reward=-1 steps=186 reason=None
+eval start rules ranger-observer-1v1 seat=b seed=14002992
+eval rules ranger-observer-1v1 seat=b seed=14002992: reward=-1 steps=118 reason=None
+eval start rules ranger-observer-1v1 seat=b seed=14003989
+eval rules ranger-observer-1v1 seat=b seed=14003989: reward=+1 steps=90 reason=None
+eval start rules ranger-observer-1v1 seat=b seed=14004986
+eval rules ranger-observer-1v1 seat=b seed=14004986: reward=-1 steps=78 reason=None
+eval start rules ranger-observer-1v1 seat=b seed=14005983
+eval rules ranger-observer-1v1 seat=b seed=14005983: reward=-1 steps=89 reason=None
+eval start rules ranger-observer-1v1 seat=b seed=14006980
+eval rules ranger-observer-1v1 seat=b seed=14006980: reward=-1 steps=111 reason=None
+eval start rules ranger-observer-1v1 seat=b seed=14007977
+eval rules ranger-observer-1v1 seat=b seed=14007977: reward=-1 steps=83 reason=None
+eval start rules ranger-observer-1v1 seat=b seed=14008974
+eval rules ranger-observer-1v1 seat=b seed=14008974: reward=-1 steps=144 reason=None
+eval start rules mixed-team-2v2-1 seat=a seed=14000001
+eval rules mixed-team-2v2-1 seat=a seed=14000001: reward=+1 steps=216 reason=None
+eval start rules mixed-team-2v2-1 seat=a seed=14000998
+eval rules mixed-team-2v2-1 seat=a seed=14000998: reward=+1 steps=163 reason=None
+eval start rules mixed-team-2v2-1 seat=a seed=14001995
+eval rules mixed-team-2v2-1 seat=a seed=14001995: reward=+1 steps=147 reason=None
+eval start rules mixed-team-2v2-1 seat=a seed=14002992
+eval rules mixed-team-2v2-1 seat=a seed=14002992: reward=-1 steps=127 reason=None
+eval start rules mixed-team-2v2-1 seat=a seed=14003989
+eval rules mixed-team-2v2-1 seat=a seed=14003989: reward=+1 steps=92 reason=None
+eval start rules mixed-team-2v2-1 seat=a seed=14004986
+eval rules mixed-team-2v2-1 seat=a seed=14004986: reward=+1 steps=175 reason=None
+eval start rules mixed-team-2v2-1 seat=a seed=14005983
+eval rules mixed-team-2v2-1 seat=a seed=14005983: reward=+1 steps=120 reason=None
+eval start rules mixed-team-2v2-1 seat=a seed=14006980
+eval rules mixed-team-2v2-1 seat=a seed=14006980: reward=+1 steps=257 reason=None
+eval start rules mixed-team-2v2-1 seat=a seed=14007977
+eval rules mixed-team-2v2-1 seat=a seed=14007977: reward=-1 steps=80 reason=None
+eval start rules mixed-team-2v2-1 seat=a seed=14008974
+eval rules mixed-team-2v2-1 seat=a seed=14008974: reward=+1 steps=98 reason=None
+eval start rules mixed-team-2v2-1 seat=b seed=14000001
+eval rules mixed-team-2v2-1 seat=b seed=14000001: reward=-1 steps=275 reason=None
+eval start rules mixed-team-2v2-1 seat=b seed=14000998
+eval rules mixed-team-2v2-1 seat=b seed=14000998: reward=-1 steps=223 reason=None
+eval start rules mixed-team-2v2-1 seat=b seed=14001995
+eval rules mixed-team-2v2-1 seat=b seed=14001995: reward=-1 steps=267 reason=None
+eval start rules mixed-team-2v2-1 seat=b seed=14002992
+eval rules mixed-team-2v2-1 seat=b seed=14002992: reward=-1 steps=164 reason=None
+eval start rules mixed-team-2v2-1 seat=b seed=14003989
+eval rules mixed-team-2v2-1 seat=b seed=14003989: reward=-1 steps=131 reason=None
+eval start rules mixed-team-2v2-1 seat=b seed=14004986
+eval rules mixed-team-2v2-1 seat=b seed=14004986: reward=-1 steps=136 reason=None
+eval start rules mixed-team-2v2-1 seat=b seed=14005983
+eval rules mixed-team-2v2-1 seat=b seed=14005983: reward=-1 steps=114 reason=None
+eval start rules mixed-team-2v2-1 seat=b seed=14006980
+eval rules mixed-team-2v2-1 seat=b seed=14006980: reward=+1 steps=163 reason=None
+eval start rules mixed-team-2v2-1 seat=b seed=14007977
+eval rules mixed-team-2v2-1 seat=b seed=14007977: reward=-1 steps=171 reason=None
+eval start rules mixed-team-2v2-1 seat=b seed=14008974
+eval rules mixed-team-2v2-1 seat=b seed=14008974: reward=-1 steps=103 reason=None
+eval start rules mixed-team-2v2-1 seat=c seed=14000001
+eval rules mixed-team-2v2-1 seat=c seed=14000001: reward=-1 steps=81 reason=None
+eval start rules mixed-team-2v2-1 seat=c seed=14000998
+eval rules mixed-team-2v2-1 seat=c seed=14000998: reward=+1 steps=169 reason=None
+eval start rules mixed-team-2v2-1 seat=c seed=14001995
+eval rules mixed-team-2v2-1 seat=c seed=14001995: reward=+1 steps=128 reason=None
+eval start rules mixed-team-2v2-1 seat=c seed=14002992
+eval rules mixed-team-2v2-1 seat=c seed=14002992: reward=+1 steps=368 reason=None
+eval start rules mixed-team-2v2-1 seat=c seed=14003989
+eval rules mixed-team-2v2-1 seat=c seed=14003989: reward=-1 steps=192 reason=None
+eval start rules mixed-team-2v2-1 seat=c seed=14004986
+eval rules mixed-team-2v2-1 seat=c seed=14004986: reward=+1 steps=125 reason=None
+eval start rules mixed-team-2v2-1 seat=c seed=14005983
+eval rules mixed-team-2v2-1 seat=c seed=14005983: reward=+1 steps=273 reason=None
+eval start rules mixed-team-2v2-1 seat=c seed=14006980
+eval rules mixed-team-2v2-1 seat=c seed=14006980: reward=+1 steps=199 reason=None
+eval start rules mixed-team-2v2-1 seat=c seed=14007977
+eval rules mixed-team-2v2-1 seat=c seed=14007977: reward=+1 steps=120 reason=None
+eval start rules mixed-team-2v2-1 seat=c seed=14008974
+eval rules mixed-team-2v2-1 seat=c seed=14008974: reward=+1 steps=127 reason=None
+eval start rules mixed-team-2v2-1 seat=d seed=14000001
+eval rules mixed-team-2v2-1 seat=d seed=14000001: reward=+1 steps=224 reason=None
+eval start rules mixed-team-2v2-1 seat=d seed=14000998
+eval rules mixed-team-2v2-1 seat=d seed=14000998: reward=-1 steps=155 reason=None
+eval start rules mixed-team-2v2-1 seat=d seed=14001995
+eval rules mixed-team-2v2-1 seat=d seed=14001995: reward=-1 steps=114 reason=None
+eval start rules mixed-team-2v2-1 seat=d seed=14002992
+eval rules mixed-team-2v2-1 seat=d seed=14002992: reward=-1 steps=99 reason=None
+eval start rules mixed-team-2v2-1 seat=d seed=14003989
+eval rules mixed-team-2v2-1 seat=d seed=14003989: reward=-1 steps=169 reason=None
+eval start rules mixed-team-2v2-1 seat=d seed=14004986
+eval rules mixed-team-2v2-1 seat=d seed=14004986: reward=-1 steps=105 reason=None
+eval start rules mixed-team-2v2-1 seat=d seed=14005983
+eval rules mixed-team-2v2-1 seat=d seed=14005983: reward=-1 steps=144 reason=None
+eval start rules mixed-team-2v2-1 seat=d seed=14006980
+eval rules mixed-team-2v2-1 seat=d seed=14006980: reward=+1 steps=239 reason=None
+eval start rules mixed-team-2v2-1 seat=d seed=14007977
+eval rules mixed-team-2v2-1 seat=d seed=14007977: reward=-1 steps=139 reason=None
+eval start rules mixed-team-2v2-1 seat=d seed=14008974
+eval rules mixed-team-2v2-1 seat=d seed=14008974: reward=-1 steps=193 reason=None
+eval start rules mixed-team-2v2-2 seat=a seed=14000001
+eval rules mixed-team-2v2-2 seat=a seed=14000001: reward=+1 steps=73 reason=None
+eval start rules mixed-team-2v2-2 seat=a seed=14000998
+eval rules mixed-team-2v2-2 seat=a seed=14000998: reward=+1 steps=128 reason=None
+eval start rules mixed-team-2v2-2 seat=a seed=14001995
+eval rules mixed-team-2v2-2 seat=a seed=14001995: reward=+1 steps=147 reason=None
+eval start rules mixed-team-2v2-2 seat=a seed=14002992
+eval rules mixed-team-2v2-2 seat=a seed=14002992: reward=+1 steps=159 reason=None
+eval start rules mixed-team-2v2-2 seat=a seed=14003989
+eval rules mixed-team-2v2-2 seat=a seed=14003989: reward=-1 steps=146 reason=None
+eval start rules mixed-team-2v2-2 seat=a seed=14004986
+eval rules mixed-team-2v2-2 seat=a seed=14004986: reward=+1 steps=255 reason=None
+eval start rules mixed-team-2v2-2 seat=a seed=14005983
+eval rules mixed-team-2v2-2 seat=a seed=14005983: reward=-1 steps=121 reason=None
+eval start rules mixed-team-2v2-2 seat=a seed=14006980
+eval rules mixed-team-2v2-2 seat=a seed=14006980: reward=+1 steps=209 reason=None
+eval start rules mixed-team-2v2-2 seat=a seed=14007977
+eval rules mixed-team-2v2-2 seat=a seed=14007977: reward=+1 steps=121 reason=None
+eval start rules mixed-team-2v2-2 seat=a seed=14008974
+eval rules mixed-team-2v2-2 seat=a seed=14008974: reward=+1 steps=160 reason=None
+eval start rules mixed-team-2v2-2 seat=b seed=14000001
+eval rules mixed-team-2v2-2 seat=b seed=14000001: reward=+1 steps=207 reason=None
+eval start rules mixed-team-2v2-2 seat=b seed=14000998
+eval rules mixed-team-2v2-2 seat=b seed=14000998: reward=+1 steps=134 reason=None
+eval start rules mixed-team-2v2-2 seat=b seed=14001995
+eval rules mixed-team-2v2-2 seat=b seed=14001995: reward=+1 steps=163 reason=None
+eval start rules mixed-team-2v2-2 seat=b seed=14002992
+eval rules mixed-team-2v2-2 seat=b seed=14002992: reward=+1 steps=143 reason=None
+eval start rules mixed-team-2v2-2 seat=b seed=14003989
+eval rules mixed-team-2v2-2 seat=b seed=14003989: reward=-1 steps=157 reason=None
+eval start rules mixed-team-2v2-2 seat=b seed=14004986
+eval rules mixed-team-2v2-2 seat=b seed=14004986: reward=+1 steps=105 reason=None
+eval start rules mixed-team-2v2-2 seat=b seed=14005983
+eval rules mixed-team-2v2-2 seat=b seed=14005983: reward=-1 steps=120 reason=None
+eval start rules mixed-team-2v2-2 seat=b seed=14006980
+eval rules mixed-team-2v2-2 seat=b seed=14006980: reward=-1 steps=217 reason=None
+eval start rules mixed-team-2v2-2 seat=b seed=14007977
+eval rules mixed-team-2v2-2 seat=b seed=14007977: reward=+1 steps=142 reason=None
+eval start rules mixed-team-2v2-2 seat=b seed=14008974
+eval rules mixed-team-2v2-2 seat=b seed=14008974: reward=+1 steps=183 reason=None
+eval start rules mixed-team-2v2-2 seat=c seed=14000001
+eval rules mixed-team-2v2-2 seat=c seed=14000001: reward=-1 steps=153 reason=None
+eval start rules mixed-team-2v2-2 seat=c seed=14000998
+eval rules mixed-team-2v2-2 seat=c seed=14000998: reward=-1 steps=93 reason=None
+eval start rules mixed-team-2v2-2 seat=c seed=14001995
+eval rules mixed-team-2v2-2 seat=c seed=14001995: reward=+1 steps=177 reason=None
+eval start rules mixed-team-2v2-2 seat=c seed=14002992
+eval rules mixed-team-2v2-2 seat=c seed=14002992: reward=-1 steps=275 reason=None
+eval start rules mixed-team-2v2-2 seat=c seed=14003989
+eval rules mixed-team-2v2-2 seat=c seed=14003989: reward=+1 steps=194 reason=None
+eval start rules mixed-team-2v2-2 seat=c seed=14004986
+eval rules mixed-team-2v2-2 seat=c seed=14004986: reward=-1 steps=134 reason=None
+eval start rules mixed-team-2v2-2 seat=c seed=14005983
+eval rules mixed-team-2v2-2 seat=c seed=14005983: reward=-1 steps=273 reason=None
+eval start rules mixed-team-2v2-2 seat=c seed=14006980
+eval rules mixed-team-2v2-2 seat=c seed=14006980: reward=-1 steps=165 reason=None
+eval start rules mixed-team-2v2-2 seat=c seed=14007977
+eval rules mixed-team-2v2-2 seat=c seed=14007977: reward=-1 steps=145 reason=None
+eval start rules mixed-team-2v2-2 seat=c seed=14008974
+eval rules mixed-team-2v2-2 seat=c seed=14008974: reward=-1 steps=209 reason=None
+eval start rules mixed-team-2v2-2 seat=d seed=14000001
+eval rules mixed-team-2v2-2 seat=d seed=14000001: reward=-1 steps=82 reason=None
+eval start rules mixed-team-2v2-2 seat=d seed=14000998
+eval rules mixed-team-2v2-2 seat=d seed=14000998: reward=-1 steps=272 reason=None
+eval start rules mixed-team-2v2-2 seat=d seed=14001995
+eval rules mixed-team-2v2-2 seat=d seed=14001995: reward=-1 steps=133 reason=None
+eval start rules mixed-team-2v2-2 seat=d seed=14002992
+eval rules mixed-team-2v2-2 seat=d seed=14002992: reward=-1 steps=140 reason=None
+eval start rules mixed-team-2v2-2 seat=d seed=14003989
+eval rules mixed-team-2v2-2 seat=d seed=14003989: reward=+1 steps=164 reason=None
+eval start rules mixed-team-2v2-2 seat=d seed=14004986
+eval rules mixed-team-2v2-2 seat=d seed=14004986: reward=-1 steps=152 reason=None
+eval start rules mixed-team-2v2-2 seat=d seed=14005983
+eval rules mixed-team-2v2-2 seat=d seed=14005983: reward=+1 steps=175 reason=None
+eval start rules mixed-team-2v2-2 seat=d seed=14006980
+eval rules mixed-team-2v2-2 seat=d seed=14006980: reward=-1 steps=274 reason=None
+eval start rules mixed-team-2v2-2 seat=d seed=14007977
+eval rules mixed-team-2v2-2 seat=d seed=14007977: reward=-1 steps=179 reason=None
+eval start rules mixed-team-2v2-2 seat=d seed=14008974
+eval rules mixed-team-2v2-2 seat=d seed=14008974: reward=-1 steps=14 reason=None
+eval start rules mixed-team-2v2-3 seat=a seed=14000001
+eval rules mixed-team-2v2-3 seat=a seed=14000001: reward=+1 steps=113 reason=None
+eval start rules mixed-team-2v2-3 seat=a seed=14000998
+eval rules mixed-team-2v2-3 seat=a seed=14000998: reward=+1 steps=170 reason=None
+eval start rules mixed-team-2v2-3 seat=a seed=14001995
+eval rules mixed-team-2v2-3 seat=a seed=14001995: reward=+1 steps=263 reason=None
+eval start rules mixed-team-2v2-3 seat=a seed=14002992
+eval rules mixed-team-2v2-3 seat=a seed=14002992: reward=-1 steps=98 reason=None
+eval start rules mixed-team-2v2-3 seat=a seed=14003989
+eval rules mixed-team-2v2-3 seat=a seed=14003989: reward=+1 steps=135 reason=None
+eval start rules mixed-team-2v2-3 seat=a seed=14004986
+eval rules mixed-team-2v2-3 seat=a seed=14004986: reward=-1 steps=498 reason=None
+eval start rules mixed-team-2v2-3 seat=a seed=14005983
+eval rules mixed-team-2v2-3 seat=a seed=14005983: reward=+1 steps=285 reason=None
+eval start rules mixed-team-2v2-3 seat=a seed=14006980
+eval rules mixed-team-2v2-3 seat=a seed=14006980: reward=+1 steps=219 reason=None
+eval start rules mixed-team-2v2-3 seat=a seed=14007977
+eval rules mixed-team-2v2-3 seat=a seed=14007977: reward=+1 steps=136 reason=None
+eval start rules mixed-team-2v2-3 seat=a seed=14008974
+eval rules mixed-team-2v2-3 seat=a seed=14008974: reward=-1 steps=139 reason=None
+eval start rules mixed-team-2v2-3 seat=b seed=14000001
+eval rules mixed-team-2v2-3 seat=b seed=14000001: reward=-1 steps=259 reason=None
+eval start rules mixed-team-2v2-3 seat=b seed=14000998
+eval rules mixed-team-2v2-3 seat=b seed=14000998: reward=-1 steps=137 reason=None
+eval start rules mixed-team-2v2-3 seat=b seed=14001995
+eval rules mixed-team-2v2-3 seat=b seed=14001995: reward=+1 steps=165 reason=None
+eval start rules mixed-team-2v2-3 seat=b seed=14002992
+eval rules mixed-team-2v2-3 seat=b seed=14002992: reward=+1 steps=112 reason=None
+eval start rules mixed-team-2v2-3 seat=b seed=14003989
+eval rules mixed-team-2v2-3 seat=b seed=14003989: reward=-1 steps=69 reason=None
+eval start rules mixed-team-2v2-3 seat=b seed=14004986
+eval rules mixed-team-2v2-3 seat=b seed=14004986: reward=+1 steps=140 reason=None
+eval start rules mixed-team-2v2-3 seat=b seed=14005983
+eval rules mixed-team-2v2-3 seat=b seed=14005983: reward=+1 steps=130 reason=None
+eval start rules mixed-team-2v2-3 seat=b seed=14006980
+eval rules mixed-team-2v2-3 seat=b seed=14006980: reward=-1 steps=273 reason=None
+eval start rules mixed-team-2v2-3 seat=b seed=14007977
+eval rules mixed-team-2v2-3 seat=b seed=14007977: reward=-1 steps=162 reason=None
+eval start rules mixed-team-2v2-3 seat=b seed=14008974
+eval rules mixed-team-2v2-3 seat=b seed=14008974: reward=+1 steps=166 reason=None
+eval start rules mixed-team-2v2-3 seat=c seed=14000001
+eval rules mixed-team-2v2-3 seat=c seed=14000001: reward=-1 steps=123 reason=None
+eval start rules mixed-team-2v2-3 seat=c seed=14000998
+eval rules mixed-team-2v2-3 seat=c seed=14000998: reward=+1 steps=215 reason=None
+eval start rules mixed-team-2v2-3 seat=c seed=14001995
+eval rules mixed-team-2v2-3 seat=c seed=14001995: reward=-1 steps=83 reason=None
+eval start rules mixed-team-2v2-3 seat=c seed=14002992
+eval rules mixed-team-2v2-3 seat=c seed=14002992: reward=-1 steps=131 reason=None
+eval start rules mixed-team-2v2-3 seat=c seed=14003989
+eval rules mixed-team-2v2-3 seat=c seed=14003989: reward=-1 steps=105 reason=None
+eval start rules mixed-team-2v2-3 seat=c seed=14004986
+eval rules mixed-team-2v2-3 seat=c seed=14004986: reward=+1 steps=179 reason=None
+eval start rules mixed-team-2v2-3 seat=c seed=14005983
+eval rules mixed-team-2v2-3 seat=c seed=14005983: reward=-1 steps=257 reason=None
+eval start rules mixed-team-2v2-3 seat=c seed=14006980
+eval rules mixed-team-2v2-3 seat=c seed=14006980: reward=-1 steps=227 reason=None
+eval start rules mixed-team-2v2-3 seat=c seed=14007977
+eval rules mixed-team-2v2-3 seat=c seed=14007977: reward=+1 steps=205 reason=None
+eval start rules mixed-team-2v2-3 seat=c seed=14008974
+eval rules mixed-team-2v2-3 seat=c seed=14008974: reward=+1 steps=115 reason=None
+eval start rules mixed-team-2v2-3 seat=d seed=14000001
+eval rules mixed-team-2v2-3 seat=d seed=14000001: reward=+1 steps=94 reason=None
+eval start rules mixed-team-2v2-3 seat=d seed=14000998
+eval rules mixed-team-2v2-3 seat=d seed=14000998: reward=-1 steps=166 reason=None
+eval start rules mixed-team-2v2-3 seat=d seed=14001995
+eval rules mixed-team-2v2-3 seat=d seed=14001995: reward=+1 steps=197 reason=None
+eval start rules mixed-team-2v2-3 seat=d seed=14002992
+eval rules mixed-team-2v2-3 seat=d seed=14002992: reward=-1 steps=75 reason=None
+eval start rules mixed-team-2v2-3 seat=d seed=14003989
+eval rules mixed-team-2v2-3 seat=d seed=14003989: reward=+1 steps=143 reason=None
+eval start rules mixed-team-2v2-3 seat=d seed=14004986
+eval rules mixed-team-2v2-3 seat=d seed=14004986: reward=-1 steps=73 reason=None
+eval start rules mixed-team-2v2-3 seat=d seed=14005983
+eval rules mixed-team-2v2-3 seat=d seed=14005983: reward=-1 steps=113 reason=None
+eval start rules mixed-team-2v2-3 seat=d seed=14006980
+eval rules mixed-team-2v2-3 seat=d seed=14006980: reward=+1 steps=237 reason=None
+eval start rules mixed-team-2v2-3 seat=d seed=14007977
+eval rules mixed-team-2v2-3 seat=d seed=14007977: reward=+1 steps=143 reason=None
+eval start rules mixed-team-2v2-3 seat=d seed=14008974
+eval rules mixed-team-2v2-3 seat=d seed=14008974: reward=-1 steps=25 reason=None
+eval start rules mixed-ffa-4-1 seat=a seed=14000001
+eval rules mixed-ffa-4-1 seat=a seed=14000001: reward=+1 steps=281 reason=None
+eval start rules mixed-ffa-4-1 seat=a seed=14000998
+eval rules mixed-ffa-4-1 seat=a seed=14000998: reward=+1 steps=181 reason=None
+eval start rules mixed-ffa-4-1 seat=a seed=14001995
+eval rules mixed-ffa-4-1 seat=a seed=14001995: reward=+1 steps=210 reason=None
+eval start rules mixed-ffa-4-1 seat=a seed=14002992
+eval rules mixed-ffa-4-1 seat=a seed=14002992: reward=-1 steps=136 reason=None
+eval start rules mixed-ffa-4-1 seat=a seed=14003989
+eval rules mixed-ffa-4-1 seat=a seed=14003989: reward=-1 steps=256 reason=None
+eval start rules mixed-ffa-4-1 seat=a seed=14004986
+eval rules mixed-ffa-4-1 seat=a seed=14004986: reward=-1 steps=600 reason=None
+eval start rules mixed-ffa-4-1 seat=a seed=14005983
+eval rules mixed-ffa-4-1 seat=a seed=14005983: reward=+1 steps=167 reason=None
+eval start rules mixed-ffa-4-1 seat=a seed=14006980
+eval rules mixed-ffa-4-1 seat=a seed=14006980: reward=-1 steps=146 reason=None
+eval start rules mixed-ffa-4-1 seat=a seed=14007977
+eval rules mixed-ffa-4-1 seat=a seed=14007977: reward=+1 steps=213 reason=None
+eval start rules mixed-ffa-4-1 seat=a seed=14008974
+eval rules mixed-ffa-4-1 seat=a seed=14008974: reward=-1 steps=260 reason=None
+eval start rules mixed-ffa-4-1 seat=b seed=14000001
+eval rules mixed-ffa-4-1 seat=b seed=14000001: reward=-1 steps=560 reason=None
+eval start rules mixed-ffa-4-1 seat=b seed=14000998
+eval rules mixed-ffa-4-1 seat=b seed=14000998: reward=-1 steps=260 reason=None
+eval start rules mixed-ffa-4-1 seat=b seed=14001995
+eval rules mixed-ffa-4-1 seat=b seed=14001995: reward=-1 steps=221 reason=None
+eval start rules mixed-ffa-4-1 seat=b seed=14002992
+eval rules mixed-ffa-4-1 seat=b seed=14002992: reward=-1 steps=197 reason=None
+eval start rules mixed-ffa-4-1 seat=b seed=14003989
+eval rules mixed-ffa-4-1 seat=b seed=14003989: reward=-1 steps=212 reason=None
+eval start rules mixed-ffa-4-1 seat=b seed=14004986
+eval rules mixed-ffa-4-1 seat=b seed=14004986: reward=+1 steps=212 reason=None
+eval start rules mixed-ffa-4-1 seat=b seed=14005983
+eval rules mixed-ffa-4-1 seat=b seed=14005983: reward=+1 steps=134 reason=None
+eval start rules mixed-ffa-4-1 seat=b seed=14006980
+eval rules mixed-ffa-4-1 seat=b seed=14006980: reward=-1 steps=227 reason=None
+eval start rules mixed-ffa-4-1 seat=b seed=14007977
+eval rules mixed-ffa-4-1 seat=b seed=14007977: reward=+1 steps=239 reason=None
+eval start rules mixed-ffa-4-1 seat=b seed=14008974
+eval rules mixed-ffa-4-1 seat=b seed=14008974: reward=-1 steps=263 reason=None
+eval start rules mixed-ffa-4-1 seat=c seed=14000001
+eval rules mixed-ffa-4-1 seat=c seed=14000001: reward=-1 steps=221 reason=None
+eval start rules mixed-ffa-4-1 seat=c seed=14000998
+eval rules mixed-ffa-4-1 seat=c seed=14000998: reward=-1 steps=119 reason=None
+eval start rules mixed-ffa-4-1 seat=c seed=14001995
+eval rules mixed-ffa-4-1 seat=c seed=14001995: reward=+1 steps=162 reason=None
+eval start rules mixed-ffa-4-1 seat=c seed=14002992
+eval rules mixed-ffa-4-1 seat=c seed=14002992: reward=-1 steps=248 reason=None
+eval start rules mixed-ffa-4-1 seat=c seed=14003989
+eval rules mixed-ffa-4-1 seat=c seed=14003989: reward=-1 steps=139 reason=None
+eval start rules mixed-ffa-4-1 seat=c seed=14004986
+eval rules mixed-ffa-4-1 seat=c seed=14004986: reward=-1 steps=124 reason=None
+eval start rules mixed-ffa-4-1 seat=c seed=14005983
+eval rules mixed-ffa-4-1 seat=c seed=14005983: reward=-1 steps=372 reason=None
+eval start rules mixed-ffa-4-1 seat=c seed=14006980
+eval rules mixed-ffa-4-1 seat=c seed=14006980: reward=-1 steps=121 reason=None
+eval start rules mixed-ffa-4-1 seat=c seed=14007977
+eval rules mixed-ffa-4-1 seat=c seed=14007977: reward=-1 steps=103 reason=None
+eval start rules mixed-ffa-4-1 seat=c seed=14008974
+eval rules mixed-ffa-4-1 seat=c seed=14008974: reward=-1 steps=384 reason=None
+eval start rules mixed-ffa-4-1 seat=d seed=14000001
+eval rules mixed-ffa-4-1 seat=d seed=14000001: reward=-1 steps=73 reason=None
+eval start rules mixed-ffa-4-1 seat=d seed=14000998
+eval rules mixed-ffa-4-1 seat=d seed=14000998: reward=-1 steps=135 reason=None
+eval start rules mixed-ffa-4-1 seat=d seed=14001995
+eval rules mixed-ffa-4-1 seat=d seed=14001995: reward=-1 steps=212 reason=None
+eval start rules mixed-ffa-4-1 seat=d seed=14002992
+eval rules mixed-ffa-4-1 seat=d seed=14002992: reward=-1 steps=102 reason=None
+eval start rules mixed-ffa-4-1 seat=d seed=14003989
+eval rules mixed-ffa-4-1 seat=d seed=14003989: reward=+1 steps=230 reason=None
+eval start rules mixed-ffa-4-1 seat=d seed=14004986
+eval rules mixed-ffa-4-1 seat=d seed=14004986: reward=-1 steps=59 reason=None
+eval start rules mixed-ffa-4-1 seat=d seed=14005983
+eval rules mixed-ffa-4-1 seat=d seed=14005983: reward=-1 steps=176 reason=None
+eval start rules mixed-ffa-4-1 seat=d seed=14006980
+eval rules mixed-ffa-4-1 seat=d seed=14006980: reward=+1 steps=241 reason=None
+eval start rules mixed-ffa-4-1 seat=d seed=14007977
+eval rules mixed-ffa-4-1 seat=d seed=14007977: reward=-1 steps=106 reason=None
+eval start rules mixed-ffa-4-1 seat=d seed=14008974
+eval rules mixed-ffa-4-1 seat=d seed=14008974: reward=-1 steps=82 reason=None
+eval start rules mixed-ffa-4-2 seat=a seed=14000001
+eval rules mixed-ffa-4-2 seat=a seed=14000001: reward=-1 steps=251 reason=None
+eval start rules mixed-ffa-4-2 seat=a seed=14000998
+eval rules mixed-ffa-4-2 seat=a seed=14000998: reward=-1 steps=587 reason=None
+eval start rules mixed-ffa-4-2 seat=a seed=14001995
+eval rules mixed-ffa-4-2 seat=a seed=14001995: reward=+1 steps=280 reason=None
+eval start rules mixed-ffa-4-2 seat=a seed=14002992
+eval rules mixed-ffa-4-2 seat=a seed=14002992: reward=+1 steps=128 reason=None
+eval start rules mixed-ffa-4-2 seat=a seed=14003989
+eval rules mixed-ffa-4-2 seat=a seed=14003989: reward=+1 steps=295 reason=None
+eval start rules mixed-ffa-4-2 seat=a seed=14004986
+eval rules mixed-ffa-4-2 seat=a seed=14004986: reward=-1 steps=189 reason=None
+eval start rules mixed-ffa-4-2 seat=a seed=14005983
+eval rules mixed-ffa-4-2 seat=a seed=14005983: reward=-1 steps=139 reason=None
+eval start rules mixed-ffa-4-2 seat=a seed=14006980
+eval rules mixed-ffa-4-2 seat=a seed=14006980: reward=+1 steps=268 reason=None
+eval start rules mixed-ffa-4-2 seat=a seed=14007977
+eval rules mixed-ffa-4-2 seat=a seed=14007977: reward=+1 steps=135 reason=None
+eval start rules mixed-ffa-4-2 seat=a seed=14008974
+eval rules mixed-ffa-4-2 seat=a seed=14008974: reward=-1 steps=106 reason=None
+eval start rules mixed-ffa-4-2 seat=b seed=14000001
+eval rules mixed-ffa-4-2 seat=b seed=14000001: reward=+1 steps=286 reason=None
+eval start rules mixed-ffa-4-2 seat=b seed=14000998
+eval rules mixed-ffa-4-2 seat=b seed=14000998: reward=+1 steps=151 reason=None
+eval start rules mixed-ffa-4-2 seat=b seed=14001995
+eval rules mixed-ffa-4-2 seat=b seed=14001995: reward=+1 steps=173 reason=None
+eval start rules mixed-ffa-4-2 seat=b seed=14002992
+eval rules mixed-ffa-4-2 seat=b seed=14002992: reward=-1 steps=92 reason=None
+eval start rules mixed-ffa-4-2 seat=b seed=14003989
+eval rules mixed-ffa-4-2 seat=b seed=14003989: reward=-1 steps=203 reason=None
+eval start rules mixed-ffa-4-2 seat=b seed=14004986
+eval rules mixed-ffa-4-2 seat=b seed=14004986: reward=-1 steps=383 reason=None
+eval start rules mixed-ffa-4-2 seat=b seed=14005983
+eval rules mixed-ffa-4-2 seat=b seed=14005983: reward=+1 steps=145 reason=None
+eval start rules mixed-ffa-4-2 seat=b seed=14006980
+eval rules mixed-ffa-4-2 seat=b seed=14006980: reward=-1 steps=244 reason=None
+eval start rules mixed-ffa-4-2 seat=b seed=14007977
+eval rules mixed-ffa-4-2 seat=b seed=14007977: reward=-1 steps=120 reason=None
+eval start rules mixed-ffa-4-2 seat=b seed=14008974
+eval rules mixed-ffa-4-2 seat=b seed=14008974: reward=-1 steps=269 reason=None
+eval start rules mixed-ffa-4-2 seat=c seed=14000001
+eval rules mixed-ffa-4-2 seat=c seed=14000001: reward=-1 steps=169 reason=None
+eval start rules mixed-ffa-4-2 seat=c seed=14000998
+eval rules mixed-ffa-4-2 seat=c seed=14000998: reward=-1 steps=147 reason=None
+eval start rules mixed-ffa-4-2 seat=c seed=14001995
+eval rules mixed-ffa-4-2 seat=c seed=14001995: reward=-1 steps=141 reason=None
+eval start rules mixed-ffa-4-2 seat=c seed=14002992
+eval rules mixed-ffa-4-2 seat=c seed=14002992: reward=-1 steps=130 reason=None
+eval start rules mixed-ffa-4-2 seat=c seed=14003989
+eval rules mixed-ffa-4-2 seat=c seed=14003989: reward=-1 steps=90 reason=None
+eval start rules mixed-ffa-4-2 seat=c seed=14004986
+eval rules mixed-ffa-4-2 seat=c seed=14004986: reward=+1 steps=163 reason=None
+eval start rules mixed-ffa-4-2 seat=c seed=14005983
+eval rules mixed-ffa-4-2 seat=c seed=14005983: reward=-1 steps=128 reason=None
+eval start rules mixed-ffa-4-2 seat=c seed=14006980
+eval rules mixed-ffa-4-2 seat=c seed=14006980: reward=-1 steps=118 reason=None
+eval start rules mixed-ffa-4-2 seat=c seed=14007977
+eval rules mixed-ffa-4-2 seat=c seed=14007977: reward=-1 steps=127 reason=None
+eval start rules mixed-ffa-4-2 seat=c seed=14008974
+eval rules mixed-ffa-4-2 seat=c seed=14008974: reward=-1 steps=120 reason=None
+eval start rules mixed-ffa-4-2 seat=d seed=14000001
+eval rules mixed-ffa-4-2 seat=d seed=14000001: reward=-1 steps=84 reason=None
+eval start rules mixed-ffa-4-2 seat=d seed=14000998
+eval rules mixed-ffa-4-2 seat=d seed=14000998: reward=-1 steps=55 reason=None
+eval start rules mixed-ffa-4-2 seat=d seed=14001995
+eval rules mixed-ffa-4-2 seat=d seed=14001995: reward=-1 steps=163 reason=None
+eval start rules mixed-ffa-4-2 seat=d seed=14002992
+eval rules mixed-ffa-4-2 seat=d seed=14002992: reward=-1 steps=217 reason=None
+eval start rules mixed-ffa-4-2 seat=d seed=14003989
+eval rules mixed-ffa-4-2 seat=d seed=14003989: reward=-1 steps=319 reason=None
+eval start rules mixed-ffa-4-2 seat=d seed=14004986
+eval rules mixed-ffa-4-2 seat=d seed=14004986: reward=-1 steps=70 reason=None
+eval start rules mixed-ffa-4-2 seat=d seed=14005983
+eval rules mixed-ffa-4-2 seat=d seed=14005983: reward=-1 steps=112 reason=None
+eval start rules mixed-ffa-4-2 seat=d seed=14006980
+eval rules mixed-ffa-4-2 seat=d seed=14006980: reward=+1 steps=297 reason=None
+eval start rules mixed-ffa-4-2 seat=d seed=14007977
+eval rules mixed-ffa-4-2 seat=d seed=14007977: reward=-1 steps=69 reason=None
+eval start rules mixed-ffa-4-2 seat=d seed=14008974
+eval rules mixed-ffa-4-2 seat=d seed=14008974: reward=+1 steps=198 reason=None
+eval start rules mixed-ffa-4-3 seat=a seed=14000001
+eval rules mixed-ffa-4-3 seat=a seed=14000001: reward=+1 steps=360 reason=None
+eval start rules mixed-ffa-4-3 seat=a seed=14000998
+eval rules mixed-ffa-4-3 seat=a seed=14000998: reward=+1 steps=467 reason=None
+eval start rules mixed-ffa-4-3 seat=a seed=14001995
+eval rules mixed-ffa-4-3 seat=a seed=14001995: reward=-1 steps=97 reason=None
+eval start rules mixed-ffa-4-3 seat=a seed=14002992
+eval rules mixed-ffa-4-3 seat=a seed=14002992: reward=+1 steps=161 reason=None
+eval start rules mixed-ffa-4-3 seat=a seed=14003989
+eval rules mixed-ffa-4-3 seat=a seed=14003989: reward=-1 steps=168 reason=None
+eval start rules mixed-ffa-4-3 seat=a seed=14004986
+eval rules mixed-ffa-4-3 seat=a seed=14004986: reward=+1 steps=202 reason=None
+eval start rules mixed-ffa-4-3 seat=a seed=14005983
+eval rules mixed-ffa-4-3 seat=a seed=14005983: reward=-1 steps=170 reason=None
+eval start rules mixed-ffa-4-3 seat=a seed=14006980
+eval rules mixed-ffa-4-3 seat=a seed=14006980: reward=-1 steps=736 reason=None
+eval start rules mixed-ffa-4-3 seat=a seed=14007977
+eval rules mixed-ffa-4-3 seat=a seed=14007977: reward=-1 steps=147 reason=None
+eval start rules mixed-ffa-4-3 seat=a seed=14008974
+eval rules mixed-ffa-4-3 seat=a seed=14008974: reward=-1 steps=43 reason=None
+eval start rules mixed-ffa-4-3 seat=b seed=14000001
+eval rules mixed-ffa-4-3 seat=b seed=14000001: reward=-1 steps=96 reason=None
+eval start rules mixed-ffa-4-3 seat=b seed=14000998
+eval rules mixed-ffa-4-3 seat=b seed=14000998: reward=-1 steps=132 reason=None
+eval start rules mixed-ffa-4-3 seat=b seed=14001995
+eval rules mixed-ffa-4-3 seat=b seed=14001995: reward=-1 steps=208 reason=None
+eval start rules mixed-ffa-4-3 seat=b seed=14002992
+eval rules mixed-ffa-4-3 seat=b seed=14002992: reward=-1 steps=361 reason=None
+eval start rules mixed-ffa-4-3 seat=b seed=14003989
+eval rules mixed-ffa-4-3 seat=b seed=14003989: reward=+1 steps=336 reason=None
+eval start rules mixed-ffa-4-3 seat=b seed=14004986
+eval rules mixed-ffa-4-3 seat=b seed=14004986: reward=-1 steps=167 reason=None
+eval start rules mixed-ffa-4-3 seat=b seed=14005983
+eval rules mixed-ffa-4-3 seat=b seed=14005983: reward=-1 steps=407 reason=None
+eval start rules mixed-ffa-4-3 seat=b seed=14006980
+eval rules mixed-ffa-4-3 seat=b seed=14006980: reward=-1 steps=444 reason=None
+eval start rules mixed-ffa-4-3 seat=b seed=14007977
+eval rules mixed-ffa-4-3 seat=b seed=14007977: reward=+1 steps=196 reason=None
+eval start rules mixed-ffa-4-3 seat=b seed=14008974
+eval rules mixed-ffa-4-3 seat=b seed=14008974: reward=+1 steps=180 reason=None
+eval start rules mixed-ffa-4-3 seat=c seed=14000001
+eval rules mixed-ffa-4-3 seat=c seed=14000001: reward=-1 steps=290 reason=None
+eval start rules mixed-ffa-4-3 seat=c seed=14000998
+eval rules mixed-ffa-4-3 seat=c seed=14000998: reward=-1 steps=156 reason=None
+eval start rules mixed-ffa-4-3 seat=c seed=14001995
+eval rules mixed-ffa-4-3 seat=c seed=14001995: reward=-1 steps=136 reason=None
+eval start rules mixed-ffa-4-3 seat=c seed=14002992
+eval rules mixed-ffa-4-3 seat=c seed=14002992: reward=-1 steps=118 reason=None
+eval start rules mixed-ffa-4-3 seat=c seed=14003989
+eval rules mixed-ffa-4-3 seat=c seed=14003989: reward=-1 steps=259 reason=None
+eval start rules mixed-ffa-4-3 seat=c seed=14004986
+eval rules mixed-ffa-4-3 seat=c seed=14004986: reward=+1 steps=154 reason=None
+eval start rules mixed-ffa-4-3 seat=c seed=14005983
+eval rules mixed-ffa-4-3 seat=c seed=14005983: reward=-1 steps=118 reason=None
+eval start rules mixed-ffa-4-3 seat=c seed=14006980
+eval rules mixed-ffa-4-3 seat=c seed=14006980: reward=-1 steps=129 reason=None
+eval start rules mixed-ffa-4-3 seat=c seed=14007977
+eval rules mixed-ffa-4-3 seat=c seed=14007977: reward=-1 steps=98 reason=None
+eval start rules mixed-ffa-4-3 seat=c seed=14008974
+eval rules mixed-ffa-4-3 seat=c seed=14008974: reward=-1 steps=259 reason=None
+eval start rules mixed-ffa-4-3 seat=d seed=14000001
+eval rules mixed-ffa-4-3 seat=d seed=14000001: reward=-1 steps=211 reason=None
+eval start rules mixed-ffa-4-3 seat=d seed=14000998
+eval rules mixed-ffa-4-3 seat=d seed=14000998: reward=+1 steps=156 reason=None
+eval start rules mixed-ffa-4-3 seat=d seed=14001995
+eval rules mixed-ffa-4-3 seat=d seed=14001995: reward=-1 steps=74 reason=None
+eval start rules mixed-ffa-4-3 seat=d seed=14002992
+eval rules mixed-ffa-4-3 seat=d seed=14002992: reward=-1 steps=68 reason=None
+eval start rules mixed-ffa-4-3 seat=d seed=14003989
+eval rules mixed-ffa-4-3 seat=d seed=14003989: reward=-1 steps=75 reason=None
+eval start rules mixed-ffa-4-3 seat=d seed=14004986
+eval rules mixed-ffa-4-3 seat=d seed=14004986: reward=-1 steps=137 reason=None
+eval start rules mixed-ffa-4-3 seat=d seed=14005983
+eval rules mixed-ffa-4-3 seat=d seed=14005983: reward=-1 steps=84 reason=None
+eval start rules mixed-ffa-4-3 seat=d seed=14006980
+eval rules mixed-ffa-4-3 seat=d seed=14006980: reward=-1 steps=78 reason=None
+eval start rules mixed-ffa-4-3 seat=d seed=14007977
+eval rules mixed-ffa-4-3 seat=d seed=14007977: reward=+1 steps=196 reason=None
+eval start rules mixed-ffa-4-3 seat=d seed=14008974
+eval rules mixed-ffa-4-3 seat=d seed=14008974: reward=-1 steps=110 reason=None
+eval start random rondo-encouragement-1v1 seat=a seed=14000001
+eval random rondo-encouragement-1v1 seat=a seed=14000001: reward=+1 steps=303 reason=None
+eval start random rondo-encouragement-1v1 seat=a seed=14000998
+eval random rondo-encouragement-1v1 seat=a seed=14000998: reward=+1 steps=209 reason=None
+eval start random rondo-encouragement-1v1 seat=a seed=14001995
+eval random rondo-encouragement-1v1 seat=a seed=14001995: reward=+0 steps=105 reason=None
+eval start random rondo-encouragement-1v1 seat=a seed=14002992
+eval random rondo-encouragement-1v1 seat=a seed=14002992: reward=+1 steps=707 reason=None
+eval start random rondo-encouragement-1v1 seat=a seed=14003989
+eval random rondo-encouragement-1v1 seat=a seed=14003989: reward=+1 steps=427 reason=None
+eval start random rondo-encouragement-1v1 seat=a seed=14004986
+eval random rondo-encouragement-1v1 seat=a seed=14004986: reward=+1 steps=189 reason=None
+eval start random rondo-encouragement-1v1 seat=a seed=14005983
+eval random rondo-encouragement-1v1 seat=a seed=14005983: reward=+1 steps=492 reason=None
+eval start random rondo-encouragement-1v1 seat=a seed=14006980
+eval random rondo-encouragement-1v1 seat=a seed=14006980: reward=+1 steps=347 reason=None
+eval start random rondo-encouragement-1v1 seat=a seed=14007977
+eval random rondo-encouragement-1v1 seat=a seed=14007977: reward=+1 steps=338 reason=None
+eval start random rondo-encouragement-1v1 seat=a seed=14008974
+eval random rondo-encouragement-1v1 seat=a seed=14008974: reward=+1 steps=183 reason=None
+eval start random rondo-encouragement-1v1 seat=b seed=14000001
+eval random rondo-encouragement-1v1 seat=b seed=14000001: reward=+1 steps=391 reason=None
+eval start random rondo-encouragement-1v1 seat=b seed=14000998
+eval random rondo-encouragement-1v1 seat=b seed=14000998: reward=-1 steps=805 reason=None
+eval start random rondo-encouragement-1v1 seat=b seed=14001995
+eval random rondo-encouragement-1v1 seat=b seed=14001995: reward=-1 steps=278 reason=None
+eval start random rondo-encouragement-1v1 seat=b seed=14002992
+eval random rondo-encouragement-1v1 seat=b seed=14002992: reward=-1 steps=219 reason=None
+eval start random rondo-encouragement-1v1 seat=b seed=14003989
+eval random rondo-encouragement-1v1 seat=b seed=14003989: reward=-1 steps=355 reason=None
+eval start random rondo-encouragement-1v1 seat=b seed=14004986
+eval random rondo-encouragement-1v1 seat=b seed=14004986: reward=-1 steps=183 reason=None
+eval start random rondo-encouragement-1v1 seat=b seed=14005983
+eval random rondo-encouragement-1v1 seat=b seed=14005983: reward=-1 steps=353 reason=None
+eval start random rondo-encouragement-1v1 seat=b seed=14006980
+eval random rondo-encouragement-1v1 seat=b seed=14006980: reward=-1 steps=453 reason=None
+eval start random rondo-encouragement-1v1 seat=b seed=14007977
+eval random rondo-encouragement-1v1 seat=b seed=14007977: reward=-1 steps=316 reason=None
+eval start random rondo-encouragement-1v1 seat=b seed=14008974
+eval random rondo-encouragement-1v1 seat=b seed=14008974: reward=-1 steps=180 reason=None
+eval start random ranger-observer-1v1 seat=a seed=14000001
+eval random ranger-observer-1v1 seat=a seed=14000001: reward=-1 steps=135 reason=None
+eval start random ranger-observer-1v1 seat=a seed=14000998
+eval random ranger-observer-1v1 seat=a seed=14000998: reward=+1 steps=109 reason=None
+eval start random ranger-observer-1v1 seat=a seed=14001995
+eval random ranger-observer-1v1 seat=a seed=14001995: reward=+1 steps=65 reason=None
+eval start random ranger-observer-1v1 seat=a seed=14002992
+eval random ranger-observer-1v1 seat=a seed=14002992: reward=+1 steps=260 reason=None
+eval start random ranger-observer-1v1 seat=a seed=14003989
+eval random ranger-observer-1v1 seat=a seed=14003989: reward=+1 steps=163 reason=None
+eval start random ranger-observer-1v1 seat=a seed=14004986
+eval random ranger-observer-1v1 seat=a seed=14004986: reward=+1 steps=122 reason=None
+eval start random ranger-observer-1v1 seat=a seed=14005983
+eval random ranger-observer-1v1 seat=a seed=14005983: reward=+1 steps=257 reason=None
+eval start random ranger-observer-1v1 seat=a seed=14006980
+eval random ranger-observer-1v1 seat=a seed=14006980: reward=+1 steps=204 reason=None
+eval start random ranger-observer-1v1 seat=a seed=14007977
+eval random ranger-observer-1v1 seat=a seed=14007977: reward=+1 steps=151 reason=None
+eval start random ranger-observer-1v1 seat=a seed=14008974
+eval random ranger-observer-1v1 seat=a seed=14008974: reward=+1 steps=59 reason=None
+eval start random ranger-observer-1v1 seat=b seed=14000001
+eval random ranger-observer-1v1 seat=b seed=14000001: reward=+1 steps=78 reason=None
+eval start random ranger-observer-1v1 seat=b seed=14000998
+eval random ranger-observer-1v1 seat=b seed=14000998: reward=+1 steps=350 reason=None
+eval start random ranger-observer-1v1 seat=b seed=14001995
+eval random ranger-observer-1v1 seat=b seed=14001995: reward=-1 steps=128 reason=None
+eval start random ranger-observer-1v1 seat=b seed=14002992
+eval random ranger-observer-1v1 seat=b seed=14002992: reward=-1 steps=96 reason=None
+eval start random ranger-observer-1v1 seat=b seed=14003989
+eval random ranger-observer-1v1 seat=b seed=14003989: reward=+1 steps=158 reason=None
+eval start random ranger-observer-1v1 seat=b seed=14004986
+eval random ranger-observer-1v1 seat=b seed=14004986: reward=-1 steps=72 reason=None
+eval start random ranger-observer-1v1 seat=b seed=14005983
+eval random ranger-observer-1v1 seat=b seed=14005983: reward=+1 steps=168 reason=None
+eval start random ranger-observer-1v1 seat=b seed=14006980
+eval random ranger-observer-1v1 seat=b seed=14006980: reward=+1 steps=180 reason=None
+eval start random ranger-observer-1v1 seat=b seed=14007977
+eval random ranger-observer-1v1 seat=b seed=14007977: reward=-1 steps=96 reason=None
+eval start random ranger-observer-1v1 seat=b seed=14008974
+eval random ranger-observer-1v1 seat=b seed=14008974: reward=+1 steps=179 reason=None
+eval start random mixed-team-2v2-1 seat=a seed=14000001
+eval random mixed-team-2v2-1 seat=a seed=14000001: reward=+1 steps=221 reason=None
+eval start random mixed-team-2v2-1 seat=a seed=14000998
+eval random mixed-team-2v2-1 seat=a seed=14000998: reward=+1 steps=162 reason=None
+eval start random mixed-team-2v2-1 seat=a seed=14001995
+eval random mixed-team-2v2-1 seat=a seed=14001995: reward=+1 steps=96 reason=None
+eval start random mixed-team-2v2-1 seat=a seed=14002992
+eval random mixed-team-2v2-1 seat=a seed=14002992: reward=+1 steps=228 reason=None
+eval start random mixed-team-2v2-1 seat=a seed=14003989
+eval random mixed-team-2v2-1 seat=a seed=14003989: reward=+1 steps=152 reason=None
+eval start random mixed-team-2v2-1 seat=a seed=14004986
+eval random mixed-team-2v2-1 seat=a seed=14004986: reward=+1 steps=279 reason=None
+eval start random mixed-team-2v2-1 seat=a seed=14005983
+eval random mixed-team-2v2-1 seat=a seed=14005983: reward=+1 steps=133 reason=None
+eval start random mixed-team-2v2-1 seat=a seed=14006980
+eval random mixed-team-2v2-1 seat=a seed=14006980: reward=+1 steps=300 reason=None
+eval start random mixed-team-2v2-1 seat=a seed=14007977
+eval random mixed-team-2v2-1 seat=a seed=14007977: reward=+1 steps=155 reason=None
+eval start random mixed-team-2v2-1 seat=a seed=14008974
+eval random mixed-team-2v2-1 seat=a seed=14008974: reward=+1 steps=164 reason=None
+eval start random mixed-team-2v2-1 seat=b seed=14000001
+eval random mixed-team-2v2-1 seat=b seed=14000001: reward=-1 steps=701 reason=None
+eval start random mixed-team-2v2-1 seat=b seed=14000998
+eval random mixed-team-2v2-1 seat=b seed=14000998: reward=-1 steps=320 reason=None
+eval start random mixed-team-2v2-1 seat=b seed=14001995
+eval random mixed-team-2v2-1 seat=b seed=14001995: reward=-1 steps=162 reason=None
+eval start random mixed-team-2v2-1 seat=b seed=14002992
+eval random mixed-team-2v2-1 seat=b seed=14002992: reward=-1 steps=140 reason=None
+eval start random mixed-team-2v2-1 seat=b seed=14003989
+eval random mixed-team-2v2-1 seat=b seed=14003989: reward=-1 steps=161 reason=None
+eval start random mixed-team-2v2-1 seat=b seed=14004986
+eval random mixed-team-2v2-1 seat=b seed=14004986: reward=-1 steps=98 reason=None
+eval start random mixed-team-2v2-1 seat=b seed=14005983
+eval random mixed-team-2v2-1 seat=b seed=14005983: reward=-1 steps=170 reason=None
+eval start random mixed-team-2v2-1 seat=b seed=14006980
+eval random mixed-team-2v2-1 seat=b seed=14006980: reward=-1 steps=196 reason=None
+eval start random mixed-team-2v2-1 seat=b seed=14007977
+eval random mixed-team-2v2-1 seat=b seed=14007977: reward=-1 steps=121 reason=None
+eval start random mixed-team-2v2-1 seat=b seed=14008974
+eval random mixed-team-2v2-1 seat=b seed=14008974: reward=-1 steps=164 reason=None
+eval start random mixed-team-2v2-1 seat=c seed=14000001
+eval random mixed-team-2v2-1 seat=c seed=14000001: reward=+1 steps=198 reason=None
+eval start random mixed-team-2v2-1 seat=c seed=14000998
+eval random mixed-team-2v2-1 seat=c seed=14000998: reward=+1 steps=139 reason=None
+eval start random mixed-team-2v2-1 seat=c seed=14001995
+eval random mixed-team-2v2-1 seat=c seed=14001995: reward=+1 steps=161 reason=None
+eval start random mixed-team-2v2-1 seat=c seed=14002992
+eval random mixed-team-2v2-1 seat=c seed=14002992: reward=+1 steps=286 reason=None
+eval start random mixed-team-2v2-1 seat=c seed=14003989
+eval random mixed-team-2v2-1 seat=c seed=14003989: reward=+1 steps=194 reason=None
+eval start random mixed-team-2v2-1 seat=c seed=14004986
+eval random mixed-team-2v2-1 seat=c seed=14004986: reward=+1 steps=169 reason=None
+eval start random mixed-team-2v2-1 seat=c seed=14005983
+eval random mixed-team-2v2-1 seat=c seed=14005983: reward=+1 steps=363 reason=None
+eval start random mixed-team-2v2-1 seat=c seed=14006980
+eval random mixed-team-2v2-1 seat=c seed=14006980: reward=+1 steps=172 reason=None
+eval start random mixed-team-2v2-1 seat=c seed=14007977
+eval random mixed-team-2v2-1 seat=c seed=14007977: reward=+1 steps=199 reason=None
+eval start random mixed-team-2v2-1 seat=c seed=14008974
+eval random mixed-team-2v2-1 seat=c seed=14008974: reward=+1 steps=125 reason=None
+eval start random mixed-team-2v2-1 seat=d seed=14000001
+eval random mixed-team-2v2-1 seat=d seed=14000001: reward=-1 steps=176 reason=None
+eval start random mixed-team-2v2-1 seat=d seed=14000998
+eval random mixed-team-2v2-1 seat=d seed=14000998: reward=+1 steps=194 reason=None
+eval start random mixed-team-2v2-1 seat=d seed=14001995
+eval random mixed-team-2v2-1 seat=d seed=14001995: reward=-1 steps=116 reason=None
+eval start random mixed-team-2v2-1 seat=d seed=14002992
+eval random mixed-team-2v2-1 seat=d seed=14002992: reward=+1 steps=169 reason=None
+eval start random mixed-team-2v2-1 seat=d seed=14003989
+eval random mixed-team-2v2-1 seat=d seed=14003989: reward=+1 steps=349 reason=None
+eval start random mixed-team-2v2-1 seat=d seed=14004986
+eval random mixed-team-2v2-1 seat=d seed=14004986: reward=-1 steps=39 reason=None
+eval start random mixed-team-2v2-1 seat=d seed=14005983
+eval random mixed-team-2v2-1 seat=d seed=14005983: reward=-1 steps=180 reason=None
+eval start random mixed-team-2v2-1 seat=d seed=14006980
+eval random mixed-team-2v2-1 seat=d seed=14006980: reward=+1 steps=216 reason=None
+eval start random mixed-team-2v2-1 seat=d seed=14007977
+eval random mixed-team-2v2-1 seat=d seed=14007977: reward=+1 steps=184 reason=None
+eval start random mixed-team-2v2-1 seat=d seed=14008974
+eval random mixed-team-2v2-1 seat=d seed=14008974: reward=-1 steps=84 reason=None
+eval start random mixed-team-2v2-2 seat=a seed=14000001
+eval random mixed-team-2v2-2 seat=a seed=14000001: reward=+1 steps=72 reason=None
+eval start random mixed-team-2v2-2 seat=a seed=14000998
+eval random mixed-team-2v2-2 seat=a seed=14000998: reward=+1 steps=169 reason=None
+eval start random mixed-team-2v2-2 seat=a seed=14001995
+eval random mixed-team-2v2-2 seat=a seed=14001995: reward=+1 steps=226 reason=None
+eval start random mixed-team-2v2-2 seat=a seed=14002992
+eval random mixed-team-2v2-2 seat=a seed=14002992: reward=+1 steps=202 reason=None
+eval start random mixed-team-2v2-2 seat=a seed=14003989
+eval random mixed-team-2v2-2 seat=a seed=14003989: reward=-1 steps=197 reason=None
+eval start random mixed-team-2v2-2 seat=a seed=14004986
+eval random mixed-team-2v2-2 seat=a seed=14004986: reward=+1 steps=249 reason=None
+eval start random mixed-team-2v2-2 seat=a seed=14005983
+eval random mixed-team-2v2-2 seat=a seed=14005983: reward=+1 steps=200 reason=None
+eval start random mixed-team-2v2-2 seat=a seed=14006980
+eval random mixed-team-2v2-2 seat=a seed=14006980: reward=+1 steps=265 reason=None
+eval start random mixed-team-2v2-2 seat=a seed=14007977
+eval random mixed-team-2v2-2 seat=a seed=14007977: reward=+1 steps=135 reason=None
+eval start random mixed-team-2v2-2 seat=a seed=14008974
+eval random mixed-team-2v2-2 seat=a seed=14008974: reward=+1 steps=253 reason=None
+eval start random mixed-team-2v2-2 seat=b seed=14000001
+eval random mixed-team-2v2-2 seat=b seed=14000001: reward=+1 steps=186 reason=None
+eval start random mixed-team-2v2-2 seat=b seed=14000998
+eval random mixed-team-2v2-2 seat=b seed=14000998: reward=+1 steps=129 reason=None
+eval start random mixed-team-2v2-2 seat=b seed=14001995
+eval random mixed-team-2v2-2 seat=b seed=14001995: reward=+1 steps=152 reason=None
+eval start random mixed-team-2v2-2 seat=b seed=14002992
+eval random mixed-team-2v2-2 seat=b seed=14002992: reward=-1 steps=176 reason=None
+eval start random mixed-team-2v2-2 seat=b seed=14003989
+eval random mixed-team-2v2-2 seat=b seed=14003989: reward=-1 steps=220 reason=None
+eval start random mixed-team-2v2-2 seat=b seed=14004986
+eval random mixed-team-2v2-2 seat=b seed=14004986: reward=+1 steps=138 reason=None
+eval start random mixed-team-2v2-2 seat=b seed=14005983
+eval random mixed-team-2v2-2 seat=b seed=14005983: reward=-1 steps=186 reason=None
+eval start random mixed-team-2v2-2 seat=b seed=14006980
+eval random mixed-team-2v2-2 seat=b seed=14006980: reward=+1 steps=230 reason=None
+eval start random mixed-team-2v2-2 seat=b seed=14007977
+eval random mixed-team-2v2-2 seat=b seed=14007977: reward=+1 steps=204 reason=None
+eval start random mixed-team-2v2-2 seat=b seed=14008974
+eval random mixed-team-2v2-2 seat=b seed=14008974: reward=+1 steps=204 reason=None
+eval start random mixed-team-2v2-2 seat=c seed=14000001
+eval random mixed-team-2v2-2 seat=c seed=14000001: reward=-1 steps=113 reason=None
+eval start random mixed-team-2v2-2 seat=c seed=14000998
+eval random mixed-team-2v2-2 seat=c seed=14000998: reward=-1 steps=221 reason=None
+eval start random mixed-team-2v2-2 seat=c seed=14001995
+eval random mixed-team-2v2-2 seat=c seed=14001995: reward=+1 steps=174 reason=None
+eval start random mixed-team-2v2-2 seat=c seed=14002992
+eval random mixed-team-2v2-2 seat=c seed=14002992: reward=-1 steps=310 reason=None
+eval start random mixed-team-2v2-2 seat=c seed=14003989
+eval random mixed-team-2v2-2 seat=c seed=14003989: reward=+1 steps=101 reason=None
+eval start random mixed-team-2v2-2 seat=c seed=14004986
+eval random mixed-team-2v2-2 seat=c seed=14004986: reward=-1 steps=156 reason=None
+eval start random mixed-team-2v2-2 seat=c seed=14005983
+eval random mixed-team-2v2-2 seat=c seed=14005983: reward=-1 steps=298 reason=None
+eval start random mixed-team-2v2-2 seat=c seed=14006980
+eval random mixed-team-2v2-2 seat=c seed=14006980: reward=+1 steps=283 reason=None
+eval start random mixed-team-2v2-2 seat=c seed=14007977
+eval random mixed-team-2v2-2 seat=c seed=14007977: reward=-1 steps=116 reason=None
+eval start random mixed-team-2v2-2 seat=c seed=14008974
+eval random mixed-team-2v2-2 seat=c seed=14008974: reward=+1 steps=550 reason=None
+eval start random mixed-team-2v2-2 seat=d seed=14000001
+eval random mixed-team-2v2-2 seat=d seed=14000001: reward=-1 steps=144 reason=None
+eval start random mixed-team-2v2-2 seat=d seed=14000998
+eval random mixed-team-2v2-2 seat=d seed=14000998: reward=-1 steps=245 reason=None
+eval start random mixed-team-2v2-2 seat=d seed=14001995
+eval random mixed-team-2v2-2 seat=d seed=14001995: reward=+1 steps=233 reason=None
+eval start random mixed-team-2v2-2 seat=d seed=14002992
+eval random mixed-team-2v2-2 seat=d seed=14002992: reward=-1 steps=199 reason=None
+eval start random mixed-team-2v2-2 seat=d seed=14003989
+eval random mixed-team-2v2-2 seat=d seed=14003989: reward=+1 steps=159 reason=None
+eval start random mixed-team-2v2-2 seat=d seed=14004986
+eval random mixed-team-2v2-2 seat=d seed=14004986: reward=-1 steps=90 reason=None
+eval start random mixed-team-2v2-2 seat=d seed=14005983
+eval random mixed-team-2v2-2 seat=d seed=14005983: reward=-1 steps=155 reason=None
+eval start random mixed-team-2v2-2 seat=d seed=14006980
+eval random mixed-team-2v2-2 seat=d seed=14006980: reward=+1 steps=260 reason=None
+eval start random mixed-team-2v2-2 seat=d seed=14007977
+eval random mixed-team-2v2-2 seat=d seed=14007977: reward=-1 steps=99 reason=None
+eval start random mixed-team-2v2-2 seat=d seed=14008974
+eval random mixed-team-2v2-2 seat=d seed=14008974: reward=-1 steps=177 reason=None
+eval start random mixed-team-2v2-3 seat=a seed=14000001
+eval random mixed-team-2v2-3 seat=a seed=14000001: reward=+1 steps=158 reason=None
+eval start random mixed-team-2v2-3 seat=a seed=14000998
+eval random mixed-team-2v2-3 seat=a seed=14000998: reward=+1 steps=194 reason=None
+eval start random mixed-team-2v2-3 seat=a seed=14001995
+eval random mixed-team-2v2-3 seat=a seed=14001995: reward=+1 steps=140 reason=None
+eval start random mixed-team-2v2-3 seat=a seed=14002992
+eval random mixed-team-2v2-3 seat=a seed=14002992: reward=+1 steps=257 reason=None
+eval start random mixed-team-2v2-3 seat=a seed=14003989
+eval random mixed-team-2v2-3 seat=a seed=14003989: reward=+1 steps=144 reason=None
+eval start random mixed-team-2v2-3 seat=a seed=14004986
+eval random mixed-team-2v2-3 seat=a seed=14004986: reward=+1 steps=532 reason=None
+eval start random mixed-team-2v2-3 seat=a seed=14005983
+eval random mixed-team-2v2-3 seat=a seed=14005983: reward=-1 steps=139 reason=None
+eval start random mixed-team-2v2-3 seat=a seed=14006980
+eval random mixed-team-2v2-3 seat=a seed=14006980: reward=+1 steps=191 reason=None
+eval start random mixed-team-2v2-3 seat=a seed=14007977
+eval random mixed-team-2v2-3 seat=a seed=14007977: reward=+1 steps=157 reason=None
+eval start random mixed-team-2v2-3 seat=a seed=14008974
+eval random mixed-team-2v2-3 seat=a seed=14008974: reward=-1 steps=134 reason=None
+eval start random mixed-team-2v2-3 seat=b seed=14000001
+eval random mixed-team-2v2-3 seat=b seed=14000001: reward=-1 steps=223 reason=None
+eval start random mixed-team-2v2-3 seat=b seed=14000998
+eval random mixed-team-2v2-3 seat=b seed=14000998: reward=-1 steps=329 reason=None
+eval start random mixed-team-2v2-3 seat=b seed=14001995
+eval random mixed-team-2v2-3 seat=b seed=14001995: reward=-1 steps=310 reason=None
+eval start random mixed-team-2v2-3 seat=b seed=14002992
+eval random mixed-team-2v2-3 seat=b seed=14002992: reward=-1 steps=269 reason=None
+eval start random mixed-team-2v2-3 seat=b seed=14003989
+eval random mixed-team-2v2-3 seat=b seed=14003989: reward=-1 steps=160 reason=None
+eval start random mixed-team-2v2-3 seat=b seed=14004986
+eval random mixed-team-2v2-3 seat=b seed=14004986: reward=+1 steps=196 reason=None
+eval start random mixed-team-2v2-3 seat=b seed=14005983
+eval random mixed-team-2v2-3 seat=b seed=14005983: reward=-1 steps=149 reason=None
+eval start random mixed-team-2v2-3 seat=b seed=14006980
+eval random mixed-team-2v2-3 seat=b seed=14006980: reward=-1 steps=272 reason=None
+eval start random mixed-team-2v2-3 seat=b seed=14007977
+eval random mixed-team-2v2-3 seat=b seed=14007977: reward=+1 steps=211 reason=None
+eval start random mixed-team-2v2-3 seat=b seed=14008974
+eval random mixed-team-2v2-3 seat=b seed=14008974: reward=+1 steps=249 reason=None
+eval start random mixed-team-2v2-3 seat=c seed=14000001
+eval random mixed-team-2v2-3 seat=c seed=14000001: reward=-1 steps=184 reason=None
+eval start random mixed-team-2v2-3 seat=c seed=14000998
+eval random mixed-team-2v2-3 seat=c seed=14000998: reward=-1 steps=218 reason=None
+eval start random mixed-team-2v2-3 seat=c seed=14001995
+eval random mixed-team-2v2-3 seat=c seed=14001995: reward=+1 steps=145 reason=None
+eval start random mixed-team-2v2-3 seat=c seed=14002992
+eval random mixed-team-2v2-3 seat=c seed=14002992: reward=+1 steps=346 reason=None
+eval start random mixed-team-2v2-3 seat=c seed=14003989
+eval random mixed-team-2v2-3 seat=c seed=14003989: reward=-1 steps=146 reason=None
+eval start random mixed-team-2v2-3 seat=c seed=14004986
+eval random mixed-team-2v2-3 seat=c seed=14004986: reward=-1 steps=110 reason=None
+eval start random mixed-team-2v2-3 seat=c seed=14005983
+eval random mixed-team-2v2-3 seat=c seed=14005983: reward=+1 steps=307 reason=None
+eval start random mixed-team-2v2-3 seat=c seed=14006980
+eval random mixed-team-2v2-3 seat=c seed=14006980: reward=-1 steps=197 reason=None
+eval start random mixed-team-2v2-3 seat=c seed=14007977
+eval random mixed-team-2v2-3 seat=c seed=14007977: reward=-1 steps=89 reason=None
+eval start random mixed-team-2v2-3 seat=c seed=14008974
+eval random mixed-team-2v2-3 seat=c seed=14008974: reward=+1 steps=147 reason=None
+eval start random mixed-team-2v2-3 seat=d seed=14000001
+eval random mixed-team-2v2-3 seat=d seed=14000001: reward=+1 steps=158 reason=None
+eval start random mixed-team-2v2-3 seat=d seed=14000998
+eval random mixed-team-2v2-3 seat=d seed=14000998: reward=-1 steps=143 reason=None
+eval start random mixed-team-2v2-3 seat=d seed=14001995
+eval random mixed-team-2v2-3 seat=d seed=14001995: reward=+1 steps=141 reason=None
+eval start random mixed-team-2v2-3 seat=d seed=14002992
+eval random mixed-team-2v2-3 seat=d seed=14002992: reward=+1 steps=239 reason=None
+eval start random mixed-team-2v2-3 seat=d seed=14003989
+eval random mixed-team-2v2-3 seat=d seed=14003989: reward=+1 steps=170 reason=None
+eval start random mixed-team-2v2-3 seat=d seed=14004986
+eval random mixed-team-2v2-3 seat=d seed=14004986: reward=+1 steps=80 reason=None
+eval start random mixed-team-2v2-3 seat=d seed=14005983
+eval random mixed-team-2v2-3 seat=d seed=14005983: reward=-1 steps=129 reason=None
+eval start random mixed-team-2v2-3 seat=d seed=14006980
+eval random mixed-team-2v2-3 seat=d seed=14006980: reward=+1 steps=230 reason=None
+eval start random mixed-team-2v2-3 seat=d seed=14007977
+eval random mixed-team-2v2-3 seat=d seed=14007977: reward=+1 steps=168 reason=None
+eval start random mixed-team-2v2-3 seat=d seed=14008974
+eval random mixed-team-2v2-3 seat=d seed=14008974: reward=-1 steps=161 reason=None
+eval start random mixed-ffa-4-1 seat=a seed=14000001
+eval random mixed-ffa-4-1 seat=a seed=14000001: reward=+1 steps=195 reason=None
+eval start random mixed-ffa-4-1 seat=a seed=14000998
+eval random mixed-ffa-4-1 seat=a seed=14000998: reward=+1 steps=278 reason=None
+eval start random mixed-ffa-4-1 seat=a seed=14001995
+eval random mixed-ffa-4-1 seat=a seed=14001995: reward=-1 steps=208 reason=None
+eval start random mixed-ffa-4-1 seat=a seed=14002992
+eval random mixed-ffa-4-1 seat=a seed=14002992: reward=+1 steps=255 reason=None
+eval start random mixed-ffa-4-1 seat=a seed=14003989
+eval random mixed-ffa-4-1 seat=a seed=14003989: reward=-1 steps=99 reason=None
+eval start random mixed-ffa-4-1 seat=a seed=14004986
+eval random mixed-ffa-4-1 seat=a seed=14004986: reward=+1 steps=654 reason=None
+eval start random mixed-ffa-4-1 seat=a seed=14005983
+eval random mixed-ffa-4-1 seat=a seed=14005983: reward=-1 steps=124 reason=None
+eval start random mixed-ffa-4-1 seat=a seed=14006980
+eval random mixed-ffa-4-1 seat=a seed=14006980: reward=+1 steps=274 reason=None
+eval start random mixed-ffa-4-1 seat=a seed=14007977
+eval random mixed-ffa-4-1 seat=a seed=14007977: reward=+1 steps=152 reason=None
+eval start random mixed-ffa-4-1 seat=a seed=14008974
+eval random mixed-ffa-4-1 seat=a seed=14008974: reward=-1 steps=304 reason=None
+eval start random mixed-ffa-4-1 seat=b seed=14000001
+eval random mixed-ffa-4-1 seat=b seed=14000001: reward=-1 steps=491 reason=None
+eval start random mixed-ffa-4-1 seat=b seed=14000998
+eval random mixed-ffa-4-1 seat=b seed=14000998: reward=-1 steps=161 reason=None
+eval start random mixed-ffa-4-1 seat=b seed=14001995
+eval random mixed-ffa-4-1 seat=b seed=14001995: reward=-1 steps=133 reason=None
+eval start random mixed-ffa-4-1 seat=b seed=14002992
+eval random mixed-ffa-4-1 seat=b seed=14002992: reward=+1 steps=212 reason=None
+eval start random mixed-ffa-4-1 seat=b seed=14003989
+eval random mixed-ffa-4-1 seat=b seed=14003989: reward=-1 steps=83 reason=None
+eval start random mixed-ffa-4-1 seat=b seed=14004986
+eval random mixed-ffa-4-1 seat=b seed=14004986: reward=-1 steps=325 reason=None
+eval start random mixed-ffa-4-1 seat=b seed=14005983
+eval random mixed-ffa-4-1 seat=b seed=14005983: reward=-1 steps=186 reason=None
+eval start random mixed-ffa-4-1 seat=b seed=14006980
+eval random mixed-ffa-4-1 seat=b seed=14006980: reward=-1 steps=187 reason=None
+eval start random mixed-ffa-4-1 seat=b seed=14007977
+eval random mixed-ffa-4-1 seat=b seed=14007977: reward=+1 steps=235 reason=None
+eval start random mixed-ffa-4-1 seat=b seed=14008974
+eval random mixed-ffa-4-1 seat=b seed=14008974: reward=-1 steps=235 reason=None
+eval start random mixed-ffa-4-1 seat=c seed=14000001
+eval random mixed-ffa-4-1 seat=c seed=14000001: reward=-1 steps=232 reason=None
+eval start random mixed-ffa-4-1 seat=c seed=14000998
+eval random mixed-ffa-4-1 seat=c seed=14000998: reward=-1 steps=201 reason=None
+eval start random mixed-ffa-4-1 seat=c seed=14001995
+eval random mixed-ffa-4-1 seat=c seed=14001995: reward=-1 steps=97 reason=None
+eval start random mixed-ffa-4-1 seat=c seed=14002992
+eval random mixed-ffa-4-1 seat=c seed=14002992: reward=+1 steps=336 reason=None
+eval start random mixed-ffa-4-1 seat=c seed=14003989
+eval random mixed-ffa-4-1 seat=c seed=14003989: reward=-1 steps=114 reason=None
+eval start random mixed-ffa-4-1 seat=c seed=14004986
+eval random mixed-ffa-4-1 seat=c seed=14004986: reward=-1 steps=137 reason=None
+eval start random mixed-ffa-4-1 seat=c seed=14005983
+eval random mixed-ffa-4-1 seat=c seed=14005983: reward=+1 steps=224 reason=None
+eval start random mixed-ffa-4-1 seat=c seed=14006980
+eval random mixed-ffa-4-1 seat=c seed=14006980: reward=-1 steps=222 reason=None
+eval start random mixed-ffa-4-1 seat=c seed=14007977
+eval random mixed-ffa-4-1 seat=c seed=14007977: reward=-1 steps=152 reason=None
+eval start random mixed-ffa-4-1 seat=c seed=14008974
+eval random mixed-ffa-4-1 seat=c seed=14008974: reward=-1 steps=415 reason=None
+eval start random mixed-ffa-4-1 seat=d seed=14000001
+eval random mixed-ffa-4-1 seat=d seed=14000001: reward=-1 steps=73 reason=None
+eval start random mixed-ffa-4-1 seat=d seed=14000998
+eval random mixed-ffa-4-1 seat=d seed=14000998: reward=-1 steps=101 reason=None
+eval start random mixed-ffa-4-1 seat=d seed=14001995
+eval random mixed-ffa-4-1 seat=d seed=14001995: reward=-1 steps=110 reason=None
+eval start random mixed-ffa-4-1 seat=d seed=14002992
+eval random mixed-ffa-4-1 seat=d seed=14002992: reward=+1 steps=185 reason=None
+eval start random mixed-ffa-4-1 seat=d seed=14003989
+eval random mixed-ffa-4-1 seat=d seed=14003989: reward=+1 steps=321 reason=None
+eval start random mixed-ffa-4-1 seat=d seed=14004986
+eval random mixed-ffa-4-1 seat=d seed=14004986: reward=-1 steps=102 reason=None
+eval start random mixed-ffa-4-1 seat=d seed=14005983
+eval random mixed-ffa-4-1 seat=d seed=14005983: reward=-1 steps=176 reason=None
+eval start random mixed-ffa-4-1 seat=d seed=14006980
+eval random mixed-ffa-4-1 seat=d seed=14006980: reward=+1 steps=259 reason=None
+eval start random mixed-ffa-4-1 seat=d seed=14007977
+eval random mixed-ffa-4-1 seat=d seed=14007977: reward=-1 steps=97 reason=None
+eval start random mixed-ffa-4-1 seat=d seed=14008974
+eval random mixed-ffa-4-1 seat=d seed=14008974: reward=-1 steps=231 reason=None
+eval start random mixed-ffa-4-2 seat=a seed=14000001
+eval random mixed-ffa-4-2 seat=a seed=14000001: reward=-1 steps=180 reason=None
+eval start random mixed-ffa-4-2 seat=a seed=14000998
+eval random mixed-ffa-4-2 seat=a seed=14000998: reward=+1 steps=645 reason=None
+eval start random mixed-ffa-4-2 seat=a seed=14001995
+eval random mixed-ffa-4-2 seat=a seed=14001995: reward=+1 steps=318 reason=None
+eval start random mixed-ffa-4-2 seat=a seed=14002992
+eval random mixed-ffa-4-2 seat=a seed=14002992: reward=+1 steps=214 reason=None
+eval start random mixed-ffa-4-2 seat=a seed=14003989
+eval random mixed-ffa-4-2 seat=a seed=14003989: reward=+1 steps=153 reason=None
+eval start random mixed-ffa-4-2 seat=a seed=14004986
+eval random mixed-ffa-4-2 seat=a seed=14004986: reward=+1 steps=251 reason=None
+eval start random mixed-ffa-4-2 seat=a seed=14005983
+eval random mixed-ffa-4-2 seat=a seed=14005983: reward=-1 steps=150 reason=None
+eval start random mixed-ffa-4-2 seat=a seed=14006980
+eval random mixed-ffa-4-2 seat=a seed=14006980: reward=-1 steps=342 reason=None
+eval start random mixed-ffa-4-2 seat=a seed=14007977
+eval random mixed-ffa-4-2 seat=a seed=14007977: reward=+1 steps=316 reason=None
+eval start random mixed-ffa-4-2 seat=a seed=14008974
+eval random mixed-ffa-4-2 seat=a seed=14008974: reward=+1 steps=285 reason=None
+eval start random mixed-ffa-4-2 seat=b seed=14000001
+eval random mixed-ffa-4-2 seat=b seed=14000001: reward=-1 steps=1022 reason=None
+eval start random mixed-ffa-4-2 seat=b seed=14000998
+eval random mixed-ffa-4-2 seat=b seed=14000998: reward=-1 steps=119 reason=None
+eval start random mixed-ffa-4-2 seat=b seed=14001995
+eval random mixed-ffa-4-2 seat=b seed=14001995: reward=-1 steps=143 reason=None
+eval start random mixed-ffa-4-2 seat=b seed=14002992
+eval random mixed-ffa-4-2 seat=b seed=14002992: reward=-1 steps=211 reason=None
+eval start random mixed-ffa-4-2 seat=b seed=14003989
+eval random mixed-ffa-4-2 seat=b seed=14003989: reward=-1 steps=287 reason=None
+eval start random mixed-ffa-4-2 seat=b seed=14004986
+eval random mixed-ffa-4-2 seat=b seed=14004986: reward=-1 steps=488 reason=None
+eval start random mixed-ffa-4-2 seat=b seed=14005983
+eval random mixed-ffa-4-2 seat=b seed=14005983: reward=+1 steps=188 reason=None
+eval start random mixed-ffa-4-2 seat=b seed=14006980
+eval random mixed-ffa-4-2 seat=b seed=14006980: reward=-1 steps=295 reason=None
+eval start random mixed-ffa-4-2 seat=b seed=14007977
+eval random mixed-ffa-4-2 seat=b seed=14007977: reward=-1 steps=184 reason=None
+eval start random mixed-ffa-4-2 seat=b seed=14008974
+eval random mixed-ffa-4-2 seat=b seed=14008974: reward=+1 steps=219 reason=None
+eval start random mixed-ffa-4-2 seat=c seed=14000001
+eval random mixed-ffa-4-2 seat=c seed=14000001: reward=-1 steps=181 reason=None
+eval start random mixed-ffa-4-2 seat=c seed=14000998
+eval random mixed-ffa-4-2 seat=c seed=14000998: reward=-1 steps=300 reason=None
+eval start random mixed-ffa-4-2 seat=c seed=14001995
+eval random mixed-ffa-4-2 seat=c seed=14001995: reward=+1 steps=181 reason=None
+eval start random mixed-ffa-4-2 seat=c seed=14002992
+eval random mixed-ffa-4-2 seat=c seed=14002992: reward=-1 steps=182 reason=None
+eval start random mixed-ffa-4-2 seat=c seed=14003989
+eval random mixed-ffa-4-2 seat=c seed=14003989: reward=-1 steps=60 reason=None
+eval start random mixed-ffa-4-2 seat=c seed=14004986
+eval random mixed-ffa-4-2 seat=c seed=14004986: reward=-1 steps=132 reason=None
+eval start random mixed-ffa-4-2 seat=c seed=14005983
+eval random mixed-ffa-4-2 seat=c seed=14005983: reward=-1 steps=151 reason=None
+eval start random mixed-ffa-4-2 seat=c seed=14006980
+eval random mixed-ffa-4-2 seat=c seed=14006980: reward=-1 steps=177 reason=None
+eval start random mixed-ffa-4-2 seat=c seed=14007977
+eval random mixed-ffa-4-2 seat=c seed=14007977: reward=+1 steps=233 reason=None
+eval start random mixed-ffa-4-2 seat=c seed=14008974
+eval random mixed-ffa-4-2 seat=c seed=14008974: reward=-1 steps=257 reason=None
+eval start random mixed-ffa-4-2 seat=d seed=14000001
+eval random mixed-ffa-4-2 seat=d seed=14000001: reward=-1 steps=108 reason=None
+eval start random mixed-ffa-4-2 seat=d seed=14000998
+eval random mixed-ffa-4-2 seat=d seed=14000998: reward=-1 steps=91 reason=None
+eval start random mixed-ffa-4-2 seat=d seed=14001995
+eval random mixed-ffa-4-2 seat=d seed=14001995: reward=-1 steps=65 reason=None
+eval start random mixed-ffa-4-2 seat=d seed=14002992
+eval random mixed-ffa-4-2 seat=d seed=14002992: reward=-1 steps=455 reason=None
+eval start random mixed-ffa-4-2 seat=d seed=14003989
+eval random mixed-ffa-4-2 seat=d seed=14003989: reward=+1 steps=336 reason=None
+eval start random mixed-ffa-4-2 seat=d seed=14004986
+eval random mixed-ffa-4-2 seat=d seed=14004986: reward=-1 steps=98 reason=None
+eval start random mixed-ffa-4-2 seat=d seed=14005983
+eval random mixed-ffa-4-2 seat=d seed=14005983: reward=-1 steps=152 reason=None
+eval start random mixed-ffa-4-2 seat=d seed=14006980
+eval random mixed-ffa-4-2 seat=d seed=14006980: reward=+1 steps=225 reason=None
+eval start random mixed-ffa-4-2 seat=d seed=14007977
+eval random mixed-ffa-4-2 seat=d seed=14007977: reward=-1 steps=89 reason=None
+eval start random mixed-ffa-4-2 seat=d seed=14008974
+eval random mixed-ffa-4-2 seat=d seed=14008974: reward=+1 steps=322 reason=None
+eval start random mixed-ffa-4-3 seat=a seed=14000001
+eval random mixed-ffa-4-3 seat=a seed=14000001: reward=-1 steps=193 reason=None
+eval start random mixed-ffa-4-3 seat=a seed=14000998
+eval random mixed-ffa-4-3 seat=a seed=14000998: reward=+1 steps=718 reason=None
+eval start random mixed-ffa-4-3 seat=a seed=14001995
+eval random mixed-ffa-4-3 seat=a seed=14001995: reward=-1 steps=255 reason=None
+eval start random mixed-ffa-4-3 seat=a seed=14002992
+eval random mixed-ffa-4-3 seat=a seed=14002992: reward=+1 steps=241 reason=None
+eval start random mixed-ffa-4-3 seat=a seed=14003989
+eval random mixed-ffa-4-3 seat=a seed=14003989: reward=+1 steps=250 reason=None
+eval start random mixed-ffa-4-3 seat=a seed=14004986
+eval random mixed-ffa-4-3 seat=a seed=14004986: reward=-1 steps=87 reason=None
+eval start random mixed-ffa-4-3 seat=a seed=14005983
+eval random mixed-ffa-4-3 seat=a seed=14005983: reward=+1 steps=160 reason=None
+eval start random mixed-ffa-4-3 seat=a seed=14006980
+eval random mixed-ffa-4-3 seat=a seed=14006980: reward=+1 steps=399 reason=None
+eval start random mixed-ffa-4-3 seat=a seed=14007977
+eval random mixed-ffa-4-3 seat=a seed=14007977: reward=-1 steps=199 reason=None
+eval start random mixed-ffa-4-3 seat=a seed=14008974
+eval random mixed-ffa-4-3 seat=a seed=14008974: reward=-1 steps=133 reason=None
+eval start random mixed-ffa-4-3 seat=b seed=14000001
+eval random mixed-ffa-4-3 seat=b seed=14000001: reward=-1 steps=157 reason=None
+eval start random mixed-ffa-4-3 seat=b seed=14000998
+eval random mixed-ffa-4-3 seat=b seed=14000998: reward=-1 steps=138 reason=None
+eval start random mixed-ffa-4-3 seat=b seed=14001995
+eval random mixed-ffa-4-3 seat=b seed=14001995: reward=+1 steps=197 reason=None
+eval start random mixed-ffa-4-3 seat=b seed=14002992
+eval random mixed-ffa-4-3 seat=b seed=14002992: reward=-1 steps=503 reason=None
+eval start random mixed-ffa-4-3 seat=b seed=14003989
+eval random mixed-ffa-4-3 seat=b seed=14003989: reward=+1 steps=290 reason=None
+eval start random mixed-ffa-4-3 seat=b seed=14004986
+eval random mixed-ffa-4-3 seat=b seed=14004986: reward=+1 steps=275 reason=None
+eval start random mixed-ffa-4-3 seat=b seed=14005983
+eval random mixed-ffa-4-3 seat=b seed=14005983: reward=-1 steps=233 reason=None
+eval start random mixed-ffa-4-3 seat=b seed=14006980
+eval random mixed-ffa-4-3 seat=b seed=14006980: reward=+0 steps=10000 reason=learnerDecisionLimit
+eval start random mixed-ffa-4-3 seat=b seed=14007977
+eval random mixed-ffa-4-3 seat=b seed=14007977: reward=-1 steps=189 reason=None
+eval start random mixed-ffa-4-3 seat=b seed=14008974
+eval random mixed-ffa-4-3 seat=b seed=14008974: reward=+1 steps=970 reason=None
+eval start random mixed-ffa-4-3 seat=c seed=14000001
+eval random mixed-ffa-4-3 seat=c seed=14000001: reward=-1 steps=417 reason=None
+eval start random mixed-ffa-4-3 seat=c seed=14000998
+eval random mixed-ffa-4-3 seat=c seed=14000998: reward=+1 steps=276 reason=None
+eval start random mixed-ffa-4-3 seat=c seed=14001995
+eval random mixed-ffa-4-3 seat=c seed=14001995: reward=-1 steps=91 reason=None
+eval start random mixed-ffa-4-3 seat=c seed=14002992
+eval random mixed-ffa-4-3 seat=c seed=14002992: reward=+1 steps=228 reason=None
+eval start random mixed-ffa-4-3 seat=c seed=14003989
+eval random mixed-ffa-4-3 seat=c seed=14003989: reward=-1 steps=150 reason=None
+eval start random mixed-ffa-4-3 seat=c seed=14004986
+eval random mixed-ffa-4-3 seat=c seed=14004986: reward=+1 steps=278 reason=None
+eval start random mixed-ffa-4-3 seat=c seed=14005983
+eval random mixed-ffa-4-3 seat=c seed=14005983: reward=+1 steps=208 reason=None
+eval start random mixed-ffa-4-3 seat=c seed=14006980
+eval random mixed-ffa-4-3 seat=c seed=14006980: reward=-1 steps=101 reason=None
+eval start random mixed-ffa-4-3 seat=c seed=14007977
+eval random mixed-ffa-4-3 seat=c seed=14007977: reward=+1 steps=213 reason=None
+eval start random mixed-ffa-4-3 seat=c seed=14008974
+eval random mixed-ffa-4-3 seat=c seed=14008974: reward=-1 steps=205 reason=None
+eval start random mixed-ffa-4-3 seat=d seed=14000001
+eval random mixed-ffa-4-3 seat=d seed=14000001: reward=-1 steps=273 reason=None
+eval start random mixed-ffa-4-3 seat=d seed=14000998
+eval random mixed-ffa-4-3 seat=d seed=14000998: reward=-1 steps=137 reason=None
+eval start random mixed-ffa-4-3 seat=d seed=14001995
+eval random mixed-ffa-4-3 seat=d seed=14001995: reward=-1 steps=104 reason=None
+eval start random mixed-ffa-4-3 seat=d seed=14002992
+eval random mixed-ffa-4-3 seat=d seed=14002992: reward=-1 steps=158 reason=None
+eval start random mixed-ffa-4-3 seat=d seed=14003989
+eval random mixed-ffa-4-3 seat=d seed=14003989: reward=-1 steps=51 reason=None
+eval start random mixed-ffa-4-3 seat=d seed=14004986
+eval random mixed-ffa-4-3 seat=d seed=14004986: reward=-1 steps=321 reason=None
+eval start random mixed-ffa-4-3 seat=d seed=14005983
+eval random mixed-ffa-4-3 seat=d seed=14005983: reward=+1 steps=142 reason=None
+eval start random mixed-ffa-4-3 seat=d seed=14006980
+eval random mixed-ffa-4-3 seat=d seed=14006980: reward=-1 steps=151 reason=None
+eval start random mixed-ffa-4-3 seat=d seed=14007977
+eval random mixed-ffa-4-3 seat=d seed=14007977: reward=-1 steps=242 reason=None
+eval start random mixed-ffa-4-3 seat=d seed=14008974
+eval random mixed-ffa-4-3 seat=d seed=14008974: reward=-1 steps=154 reason=None
+eval start snapshot rondo-encouragement-1v1 seat=a seed=14000001
+eval snapshot rondo-encouragement-1v1 seat=a seed=14000001: reward=-1 steps=324 reason=None
+eval start snapshot rondo-encouragement-1v1 seat=a seed=14000998
+eval snapshot rondo-encouragement-1v1 seat=a seed=14000998: reward=+1 steps=115 reason=None
+eval start snapshot rondo-encouragement-1v1 seat=a seed=14001995
+eval snapshot rondo-encouragement-1v1 seat=a seed=14001995: reward=-1 steps=101 reason=None
+eval start snapshot rondo-encouragement-1v1 seat=a seed=14002992
+eval snapshot rondo-encouragement-1v1 seat=a seed=14002992: reward=+1 steps=669 reason=None
+eval start snapshot rondo-encouragement-1v1 seat=a seed=14003989
+eval snapshot rondo-encouragement-1v1 seat=a seed=14003989: reward=+1 steps=258 reason=None
+eval start snapshot rondo-encouragement-1v1 seat=a seed=14004986
+eval snapshot rondo-encouragement-1v1 seat=a seed=14004986: reward=+1 steps=166 reason=None
+eval start snapshot rondo-encouragement-1v1 seat=a seed=14005983
+eval snapshot rondo-encouragement-1v1 seat=a seed=14005983: reward=+1 steps=580 reason=None
+eval start snapshot rondo-encouragement-1v1 seat=a seed=14006980
+eval snapshot rondo-encouragement-1v1 seat=a seed=14006980: reward=+1 steps=650 reason=None
+eval start snapshot rondo-encouragement-1v1 seat=a seed=14007977
+eval snapshot rondo-encouragement-1v1 seat=a seed=14007977: reward=+1 steps=324 reason=None
+eval start snapshot rondo-encouragement-1v1 seat=a seed=14008974
+eval snapshot rondo-encouragement-1v1 seat=a seed=14008974: reward=-1 steps=231 reason=None
+eval start snapshot rondo-encouragement-1v1 seat=b seed=14000001
+eval snapshot rondo-encouragement-1v1 seat=b seed=14000001: reward=+1 steps=88 reason=None
+eval start snapshot rondo-encouragement-1v1 seat=b seed=14000998
+eval snapshot rondo-encouragement-1v1 seat=b seed=14000998: reward=-1 steps=483 reason=None
+eval start snapshot rondo-encouragement-1v1 seat=b seed=14001995
+eval snapshot rondo-encouragement-1v1 seat=b seed=14001995: reward=-1 steps=310 reason=None
+eval start snapshot rondo-encouragement-1v1 seat=b seed=14002992
+eval snapshot rondo-encouragement-1v1 seat=b seed=14002992: reward=-1 steps=389 reason=None
+eval start snapshot rondo-encouragement-1v1 seat=b seed=14003989
+eval snapshot rondo-encouragement-1v1 seat=b seed=14003989: reward=-1 steps=241 reason=None
+eval start snapshot rondo-encouragement-1v1 seat=b seed=14004986
+eval snapshot rondo-encouragement-1v1 seat=b seed=14004986: reward=-1 steps=244 reason=None
+eval start snapshot rondo-encouragement-1v1 seat=b seed=14005983
+eval snapshot rondo-encouragement-1v1 seat=b seed=14005983: reward=-1 steps=392 reason=None
+eval start snapshot rondo-encouragement-1v1 seat=b seed=14006980
+eval snapshot rondo-encouragement-1v1 seat=b seed=14006980: reward=-1 steps=284 reason=None
+eval start snapshot rondo-encouragement-1v1 seat=b seed=14007977
+eval snapshot rondo-encouragement-1v1 seat=b seed=14007977: reward=-1 steps=232 reason=None
+eval start snapshot rondo-encouragement-1v1 seat=b seed=14008974
+eval snapshot rondo-encouragement-1v1 seat=b seed=14008974: reward=-1 steps=181 reason=None
+eval start snapshot ranger-observer-1v1 seat=a seed=14000001
+eval snapshot ranger-observer-1v1 seat=a seed=14000001: reward=-1 steps=120 reason=None
+eval start snapshot ranger-observer-1v1 seat=a seed=14000998
+eval snapshot ranger-observer-1v1 seat=a seed=14000998: reward=+1 steps=144 reason=None
+eval start snapshot ranger-observer-1v1 seat=a seed=14001995
+eval snapshot ranger-observer-1v1 seat=a seed=14001995: reward=+1 steps=50 reason=None
+eval start snapshot ranger-observer-1v1 seat=a seed=14002992
+eval snapshot ranger-observer-1v1 seat=a seed=14002992: reward=-1 steps=400 reason=None
+eval start snapshot ranger-observer-1v1 seat=a seed=14003989
+eval snapshot ranger-observer-1v1 seat=a seed=14003989: reward=-1 steps=87 reason=None
+eval start snapshot ranger-observer-1v1 seat=a seed=14004986
+eval snapshot ranger-observer-1v1 seat=a seed=14004986: reward=+1 steps=63 reason=None
+eval start snapshot ranger-observer-1v1 seat=a seed=14005983
+eval snapshot ranger-observer-1v1 seat=a seed=14005983: reward=+1 steps=199 reason=None
+eval start snapshot ranger-observer-1v1 seat=a seed=14006980
+eval snapshot ranger-observer-1v1 seat=a seed=14006980: reward=-1 steps=211 reason=None
+eval start snapshot ranger-observer-1v1 seat=a seed=14007977
+eval snapshot ranger-observer-1v1 seat=a seed=14007977: reward=+1 steps=163 reason=None
+eval start snapshot ranger-observer-1v1 seat=a seed=14008974
+eval snapshot ranger-observer-1v1 seat=a seed=14008974: reward=+1 steps=59 reason=None
+eval start snapshot ranger-observer-1v1 seat=b seed=14000001
+eval snapshot ranger-observer-1v1 seat=b seed=14000001: reward=-1 steps=76 reason=None
+eval start snapshot ranger-observer-1v1 seat=b seed=14000998
+eval snapshot ranger-observer-1v1 seat=b seed=14000998: reward=-1 steps=174 reason=None
+eval start snapshot ranger-observer-1v1 seat=b seed=14001995
+eval snapshot ranger-observer-1v1 seat=b seed=14001995: reward=-1 steps=127 reason=None
+eval start snapshot ranger-observer-1v1 seat=b seed=14002992
+eval snapshot ranger-observer-1v1 seat=b seed=14002992: reward=-1 steps=98 reason=None
+eval start snapshot ranger-observer-1v1 seat=b seed=14003989
+eval snapshot ranger-observer-1v1 seat=b seed=14003989: reward=+1 steps=95 reason=None
+eval start snapshot ranger-observer-1v1 seat=b seed=14004986
+eval snapshot ranger-observer-1v1 seat=b seed=14004986: reward=-1 steps=55 reason=None
+eval start snapshot ranger-observer-1v1 seat=b seed=14005983
+eval snapshot ranger-observer-1v1 seat=b seed=14005983: reward=-1 steps=156 reason=None
+eval start snapshot ranger-observer-1v1 seat=b seed=14006980
+eval snapshot ranger-observer-1v1 seat=b seed=14006980: reward=+1 steps=164 reason=None
+eval start snapshot ranger-observer-1v1 seat=b seed=14007977
+eval snapshot ranger-observer-1v1 seat=b seed=14007977: reward=+1 steps=135 reason=None
+eval start snapshot ranger-observer-1v1 seat=b seed=14008974
+eval snapshot ranger-observer-1v1 seat=b seed=14008974: reward=-1 steps=148 reason=None
+eval start snapshot mixed-team-2v2-1 seat=a seed=14000001
+eval snapshot mixed-team-2v2-1 seat=a seed=14000001: reward=+1 steps=193 reason=None
+eval start snapshot mixed-team-2v2-1 seat=a seed=14000998
+eval snapshot mixed-team-2v2-1 seat=a seed=14000998: reward=+1 steps=218 reason=None
+eval start snapshot mixed-team-2v2-1 seat=a seed=14001995
+eval snapshot mixed-team-2v2-1 seat=a seed=14001995: reward=+1 steps=120 reason=None
+eval start snapshot mixed-team-2v2-1 seat=a seed=14002992
+eval snapshot mixed-team-2v2-1 seat=a seed=14002992: reward=+1 steps=162 reason=None
+eval start snapshot mixed-team-2v2-1 seat=a seed=14003989
+eval snapshot mixed-team-2v2-1 seat=a seed=14003989: reward=+1 steps=107 reason=None
+eval start snapshot mixed-team-2v2-1 seat=a seed=14004986
+eval snapshot mixed-team-2v2-1 seat=a seed=14004986: reward=+1 steps=241 reason=None
+eval start snapshot mixed-team-2v2-1 seat=a seed=14005983
+eval snapshot mixed-team-2v2-1 seat=a seed=14005983: reward=+1 steps=166 reason=None
+eval start snapshot mixed-team-2v2-1 seat=a seed=14006980
+eval snapshot mixed-team-2v2-1 seat=a seed=14006980: reward=+1 steps=134 reason=None
+eval start snapshot mixed-team-2v2-1 seat=a seed=14007977
+eval snapshot mixed-team-2v2-1 seat=a seed=14007977: reward=+1 steps=141 reason=None
+eval start snapshot mixed-team-2v2-1 seat=a seed=14008974
+eval snapshot mixed-team-2v2-1 seat=a seed=14008974: reward=+1 steps=72 reason=None
+eval start snapshot mixed-team-2v2-1 seat=b seed=14000001
+eval snapshot mixed-team-2v2-1 seat=b seed=14000001: reward=-1 steps=562 reason=None
+eval start snapshot mixed-team-2v2-1 seat=b seed=14000998
+eval snapshot mixed-team-2v2-1 seat=b seed=14000998: reward=+1 steps=163 reason=None
+eval start snapshot mixed-team-2v2-1 seat=b seed=14001995
+eval snapshot mixed-team-2v2-1 seat=b seed=14001995: reward=-1 steps=180 reason=None
+eval start snapshot mixed-team-2v2-1 seat=b seed=14002992
+eval snapshot mixed-team-2v2-1 seat=b seed=14002992: reward=-1 steps=140 reason=None
+eval start snapshot mixed-team-2v2-1 seat=b seed=14003989
+eval snapshot mixed-team-2v2-1 seat=b seed=14003989: reward=-1 steps=117 reason=None
+eval start snapshot mixed-team-2v2-1 seat=b seed=14004986
+eval snapshot mixed-team-2v2-1 seat=b seed=14004986: reward=-1 steps=125 reason=None
+eval start snapshot mixed-team-2v2-1 seat=b seed=14005983
+eval snapshot mixed-team-2v2-1 seat=b seed=14005983: reward=-1 steps=156 reason=None
+eval start snapshot mixed-team-2v2-1 seat=b seed=14006980
+eval snapshot mixed-team-2v2-1 seat=b seed=14006980: reward=+1 steps=298 reason=None
+eval start snapshot mixed-team-2v2-1 seat=b seed=14007977
+eval snapshot mixed-team-2v2-1 seat=b seed=14007977: reward=+1 steps=123 reason=None
+eval start snapshot mixed-team-2v2-1 seat=b seed=14008974
+eval snapshot mixed-team-2v2-1 seat=b seed=14008974: reward=-1 steps=121 reason=None
+eval start snapshot mixed-team-2v2-1 seat=c seed=14000001
+eval snapshot mixed-team-2v2-1 seat=c seed=14000001: reward=+1 steps=86 reason=None
+eval start snapshot mixed-team-2v2-1 seat=c seed=14000998
+eval snapshot mixed-team-2v2-1 seat=c seed=14000998: reward=+1 steps=128 reason=None
+eval start snapshot mixed-team-2v2-1 seat=c seed=14001995
+eval snapshot mixed-team-2v2-1 seat=c seed=14001995: reward=+1 steps=96 reason=None
+eval start snapshot mixed-team-2v2-1 seat=c seed=14002992
+eval snapshot mixed-team-2v2-1 seat=c seed=14002992: reward=+1 steps=319 reason=None
+eval start snapshot mixed-team-2v2-1 seat=c seed=14003989
+eval snapshot mixed-team-2v2-1 seat=c seed=14003989: reward=+1 steps=239 reason=None
+eval start snapshot mixed-team-2v2-1 seat=c seed=14004986
+eval snapshot mixed-team-2v2-1 seat=c seed=14004986: reward=+1 steps=131 reason=None
+eval start snapshot mixed-team-2v2-1 seat=c seed=14005983
+eval snapshot mixed-team-2v2-1 seat=c seed=14005983: reward=+1 steps=261 reason=None
+eval start snapshot mixed-team-2v2-1 seat=c seed=14006980
+eval snapshot mixed-team-2v2-1 seat=c seed=14006980: reward=+1 steps=216 reason=None
+eval start snapshot mixed-team-2v2-1 seat=c seed=14007977
+eval snapshot mixed-team-2v2-1 seat=c seed=14007977: reward=+1 steps=109 reason=None
+eval start snapshot mixed-team-2v2-1 seat=c seed=14008974
+eval snapshot mixed-team-2v2-1 seat=c seed=14008974: reward=+1 steps=153 reason=None
+eval start snapshot mixed-team-2v2-1 seat=d seed=14000001
+eval snapshot mixed-team-2v2-1 seat=d seed=14000001: reward=-1 steps=73 reason=None
+eval start snapshot mixed-team-2v2-1 seat=d seed=14000998
+eval snapshot mixed-team-2v2-1 seat=d seed=14000998: reward=-1 steps=175 reason=None
+eval start snapshot mixed-team-2v2-1 seat=d seed=14001995
+eval snapshot mixed-team-2v2-1 seat=d seed=14001995: reward=-1 steps=94 reason=None
+eval start snapshot mixed-team-2v2-1 seat=d seed=14002992
+eval snapshot mixed-team-2v2-1 seat=d seed=14002992: reward=-1 steps=132 reason=None
+eval start snapshot mixed-team-2v2-1 seat=d seed=14003989
+eval snapshot mixed-team-2v2-1 seat=d seed=14003989: reward=-1 steps=197 reason=None
+eval start snapshot mixed-team-2v2-1 seat=d seed=14004986
+eval snapshot mixed-team-2v2-1 seat=d seed=14004986: reward=-1 steps=107 reason=None
+eval start snapshot mixed-team-2v2-1 seat=d seed=14005983
+eval snapshot mixed-team-2v2-1 seat=d seed=14005983: reward=-1 steps=137 reason=None
+eval start snapshot mixed-team-2v2-1 seat=d seed=14006980
+eval snapshot mixed-team-2v2-1 seat=d seed=14006980: reward=-1 steps=120 reason=None
+eval start snapshot mixed-team-2v2-1 seat=d seed=14007977
+eval snapshot mixed-team-2v2-1 seat=d seed=14007977: reward=-1 steps=83 reason=None
+eval start snapshot mixed-team-2v2-1 seat=d seed=14008974
+eval snapshot mixed-team-2v2-1 seat=d seed=14008974: reward=-1 steps=98 reason=None
+eval start snapshot mixed-team-2v2-2 seat=a seed=14000001
+eval snapshot mixed-team-2v2-2 seat=a seed=14000001: reward=+1 steps=120 reason=None
+eval start snapshot mixed-team-2v2-2 seat=a seed=14000998
+eval snapshot mixed-team-2v2-2 seat=a seed=14000998: reward=+1 steps=187 reason=None
+eval start snapshot mixed-team-2v2-2 seat=a seed=14001995
+eval snapshot mixed-team-2v2-2 seat=a seed=14001995: reward=+1 steps=143 reason=None
+eval start snapshot mixed-team-2v2-2 seat=a seed=14002992
+eval snapshot mixed-team-2v2-2 seat=a seed=14002992: reward=+1 steps=161 reason=None
+eval start snapshot mixed-team-2v2-2 seat=a seed=14003989
+eval snapshot mixed-team-2v2-2 seat=a seed=14003989: reward=-1 steps=98 reason=None
+eval start snapshot mixed-team-2v2-2 seat=a seed=14004986
+eval snapshot mixed-team-2v2-2 seat=a seed=14004986: reward=+1 steps=196 reason=None
+eval start snapshot mixed-team-2v2-2 seat=a seed=14005983
+eval snapshot mixed-team-2v2-2 seat=a seed=14005983: reward=+1 steps=195 reason=None
+eval start snapshot mixed-team-2v2-2 seat=a seed=14006980
+eval snapshot mixed-team-2v2-2 seat=a seed=14006980: reward=+1 steps=229 reason=None
+eval start snapshot mixed-team-2v2-2 seat=a seed=14007977
+eval snapshot mixed-team-2v2-2 seat=a seed=14007977: reward=+1 steps=117 reason=None
+eval start snapshot mixed-team-2v2-2 seat=a seed=14008974
+eval snapshot mixed-team-2v2-2 seat=a seed=14008974: reward=+1 steps=135 reason=None
+eval start snapshot mixed-team-2v2-2 seat=b seed=14000001
+eval snapshot mixed-team-2v2-2 seat=b seed=14000001: reward=+1 steps=216 reason=None
+eval start snapshot mixed-team-2v2-2 seat=b seed=14000998
+eval snapshot mixed-team-2v2-2 seat=b seed=14000998: reward=+1 steps=198 reason=None
+eval start snapshot mixed-team-2v2-2 seat=b seed=14001995
+eval snapshot mixed-team-2v2-2 seat=b seed=14001995: reward=+1 steps=148 reason=None
+eval start snapshot mixed-team-2v2-2 seat=b seed=14002992
+eval snapshot mixed-team-2v2-2 seat=b seed=14002992: reward=+1 steps=123 reason=None
+eval start snapshot mixed-team-2v2-2 seat=b seed=14003989
+eval snapshot mixed-team-2v2-2 seat=b seed=14003989: reward=-1 steps=150 reason=None
+eval start snapshot mixed-team-2v2-2 seat=b seed=14004986
+eval snapshot mixed-team-2v2-2 seat=b seed=14004986: reward=+1 steps=164 reason=None
+eval start snapshot mixed-team-2v2-2 seat=b seed=14005983
+eval snapshot mixed-team-2v2-2 seat=b seed=14005983: reward=+1 steps=128 reason=None
+eval start snapshot mixed-team-2v2-2 seat=b seed=14006980
+eval snapshot mixed-team-2v2-2 seat=b seed=14006980: reward=-1 steps=225 reason=None
+eval start snapshot mixed-team-2v2-2 seat=b seed=14007977
+eval snapshot mixed-team-2v2-2 seat=b seed=14007977: reward=+1 steps=157 reason=None
+eval start snapshot mixed-team-2v2-2 seat=b seed=14008974
+eval snapshot mixed-team-2v2-2 seat=b seed=14008974: reward=+1 steps=175 reason=None
+eval start snapshot mixed-team-2v2-2 seat=c seed=14000001
+eval snapshot mixed-team-2v2-2 seat=c seed=14000001: reward=-1 steps=78 reason=None
+eval start snapshot mixed-team-2v2-2 seat=c seed=14000998
+eval snapshot mixed-team-2v2-2 seat=c seed=14000998: reward=-1 steps=127 reason=None
+eval start snapshot mixed-team-2v2-2 seat=c seed=14001995
+eval snapshot mixed-team-2v2-2 seat=c seed=14001995: reward=-1 steps=158 reason=None
+eval start snapshot mixed-team-2v2-2 seat=c seed=14002992
+eval snapshot mixed-team-2v2-2 seat=c seed=14002992: reward=-1 steps=283 reason=None
+eval start snapshot mixed-team-2v2-2 seat=c seed=14003989
+eval snapshot mixed-team-2v2-2 seat=c seed=14003989: reward=+1 steps=68 reason=None
+eval start snapshot mixed-team-2v2-2 seat=c seed=14004986
+eval snapshot mixed-team-2v2-2 seat=c seed=14004986: reward=+1 steps=150 reason=None
+eval start snapshot mixed-team-2v2-2 seat=c seed=14005983
+eval snapshot mixed-team-2v2-2 seat=c seed=14005983: reward=+1 steps=323 reason=None
+eval start snapshot mixed-team-2v2-2 seat=c seed=14006980
+eval snapshot mixed-team-2v2-2 seat=c seed=14006980: reward=+1 steps=293 reason=None
+eval start snapshot mixed-team-2v2-2 seat=c seed=14007977
+eval snapshot mixed-team-2v2-2 seat=c seed=14007977: reward=-1 steps=113 reason=None
+eval start snapshot mixed-team-2v2-2 seat=c seed=14008974
+eval snapshot mixed-team-2v2-2 seat=c seed=14008974: reward=-1 steps=240 reason=None
+eval start snapshot mixed-team-2v2-2 seat=d seed=14000001
+eval snapshot mixed-team-2v2-2 seat=d seed=14000001: reward=-1 steps=124 reason=None
+eval start snapshot mixed-team-2v2-2 seat=d seed=14000998
+eval snapshot mixed-team-2v2-2 seat=d seed=14000998: reward=-1 steps=124 reason=None
+eval start snapshot mixed-team-2v2-2 seat=d seed=14001995
+eval snapshot mixed-team-2v2-2 seat=d seed=14001995: reward=-1 steps=184 reason=None
+eval start snapshot mixed-team-2v2-2 seat=d seed=14002992
+eval snapshot mixed-team-2v2-2 seat=d seed=14002992: reward=-1 steps=188 reason=None
+eval start snapshot mixed-team-2v2-2 seat=d seed=14003989
+eval snapshot mixed-team-2v2-2 seat=d seed=14003989: reward=+1 steps=100 reason=None
+eval start snapshot mixed-team-2v2-2 seat=d seed=14004986
+eval snapshot mixed-team-2v2-2 seat=d seed=14004986: reward=-1 steps=79 reason=None
+eval start snapshot mixed-team-2v2-2 seat=d seed=14005983
+eval snapshot mixed-team-2v2-2 seat=d seed=14005983: reward=-1 steps=170 reason=None
+eval start snapshot mixed-team-2v2-2 seat=d seed=14006980
+eval snapshot mixed-team-2v2-2 seat=d seed=14006980: reward=-1 steps=268 reason=None
+eval start snapshot mixed-team-2v2-2 seat=d seed=14007977
+eval snapshot mixed-team-2v2-2 seat=d seed=14007977: reward=+1 steps=202 reason=None
+eval start snapshot mixed-team-2v2-2 seat=d seed=14008974
+eval snapshot mixed-team-2v2-2 seat=d seed=14008974: reward=-1 steps=14 reason=None
+eval start snapshot mixed-team-2v2-3 seat=a seed=14000001
+eval snapshot mixed-team-2v2-3 seat=a seed=14000001: reward=+1 steps=138 reason=None
+eval start snapshot mixed-team-2v2-3 seat=a seed=14000998
+eval snapshot mixed-team-2v2-3 seat=a seed=14000998: reward=+1 steps=195 reason=None
+eval start snapshot mixed-team-2v2-3 seat=a seed=14001995
+eval snapshot mixed-team-2v2-3 seat=a seed=14001995: reward=+1 steps=223 reason=None
+eval start snapshot mixed-team-2v2-3 seat=a seed=14002992
+eval snapshot mixed-team-2v2-3 seat=a seed=14002992: reward=-1 steps=154 reason=None
+eval start snapshot mixed-team-2v2-3 seat=a seed=14003989
+eval snapshot mixed-team-2v2-3 seat=a seed=14003989: reward=+1 steps=149 reason=None
+eval start snapshot mixed-team-2v2-3 seat=a seed=14004986
+eval snapshot mixed-team-2v2-3 seat=a seed=14004986: reward=-1 steps=212 reason=None
+eval start snapshot mixed-team-2v2-3 seat=a seed=14005983
+eval snapshot mixed-team-2v2-3 seat=a seed=14005983: reward=+1 steps=151 reason=None
+eval start snapshot mixed-team-2v2-3 seat=a seed=14006980
+eval snapshot mixed-team-2v2-3 seat=a seed=14006980: reward=-1 steps=227 reason=None
+eval start snapshot mixed-team-2v2-3 seat=a seed=14007977
+eval snapshot mixed-team-2v2-3 seat=a seed=14007977: reward=-1 steps=166 reason=None
+eval start snapshot mixed-team-2v2-3 seat=a seed=14008974
+eval snapshot mixed-team-2v2-3 seat=a seed=14008974: reward=-1 steps=344 reason=None
+eval start snapshot mixed-team-2v2-3 seat=b seed=14000001
+eval snapshot mixed-team-2v2-3 seat=b seed=14000001: reward=-1 steps=549 reason=None
+eval start snapshot mixed-team-2v2-3 seat=b seed=14000998
+eval snapshot mixed-team-2v2-3 seat=b seed=14000998: reward=-1 steps=211 reason=None
+eval start snapshot mixed-team-2v2-3 seat=b seed=14001995
+eval snapshot mixed-team-2v2-3 seat=b seed=14001995: reward=-1 steps=161 reason=None
+eval start snapshot mixed-team-2v2-3 seat=b seed=14002992
+eval snapshot mixed-team-2v2-3 seat=b seed=14002992: reward=-1 steps=228 reason=None
+eval start snapshot mixed-team-2v2-3 seat=b seed=14003989
+eval snapshot mixed-team-2v2-3 seat=b seed=14003989: reward=-1 steps=127 reason=None
+eval start snapshot mixed-team-2v2-3 seat=b seed=14004986
+eval snapshot mixed-team-2v2-3 seat=b seed=14004986: reward=+1 steps=147 reason=None
+eval start snapshot mixed-team-2v2-3 seat=b seed=14005983
+eval snapshot mixed-team-2v2-3 seat=b seed=14005983: reward=+1 steps=142 reason=None
+eval start snapshot mixed-team-2v2-3 seat=b seed=14006980
+eval snapshot mixed-team-2v2-3 seat=b seed=14006980: reward=+1 steps=226 reason=None
+eval start snapshot mixed-team-2v2-3 seat=b seed=14007977
+eval snapshot mixed-team-2v2-3 seat=b seed=14007977: reward=+1 steps=132 reason=None
+eval start snapshot mixed-team-2v2-3 seat=b seed=14008974
+eval snapshot mixed-team-2v2-3 seat=b seed=14008974: reward=+1 steps=269 reason=None
+eval start snapshot mixed-team-2v2-3 seat=c seed=14000001
+eval snapshot mixed-team-2v2-3 seat=c seed=14000001: reward=-1 steps=34 reason=None
+eval start snapshot mixed-team-2v2-3 seat=c seed=14000998
+eval snapshot mixed-team-2v2-3 seat=c seed=14000998: reward=+1 steps=186 reason=None
+eval start snapshot mixed-team-2v2-3 seat=c seed=14001995
+eval snapshot mixed-team-2v2-3 seat=c seed=14001995: reward=-1 steps=138 reason=None
+eval start snapshot mixed-team-2v2-3 seat=c seed=14002992
+eval snapshot mixed-team-2v2-3 seat=c seed=14002992: reward=+1 steps=333 reason=None
+eval start snapshot mixed-team-2v2-3 seat=c seed=14003989
+eval snapshot mixed-team-2v2-3 seat=c seed=14003989: reward=-1 steps=116 reason=None
+eval start snapshot mixed-team-2v2-3 seat=c seed=14004986
+eval snapshot mixed-team-2v2-3 seat=c seed=14004986: reward=+1 steps=191 reason=None
+eval start snapshot mixed-team-2v2-3 seat=c seed=14005983
+eval snapshot mixed-team-2v2-3 seat=c seed=14005983: reward=-1 steps=194 reason=None
+eval start snapshot mixed-team-2v2-3 seat=c seed=14006980
+eval snapshot mixed-team-2v2-3 seat=c seed=14006980: reward=-1 steps=118 reason=None
+eval start snapshot mixed-team-2v2-3 seat=c seed=14007977
+eval snapshot mixed-team-2v2-3 seat=c seed=14007977: reward=-1 steps=142 reason=None
+eval start snapshot mixed-team-2v2-3 seat=c seed=14008974
+eval snapshot mixed-team-2v2-3 seat=c seed=14008974: reward=+1 steps=149 reason=None
+eval start snapshot mixed-team-2v2-3 seat=d seed=14000001
+eval snapshot mixed-team-2v2-3 seat=d seed=14000001: reward=+1 steps=131 reason=None
+eval start snapshot mixed-team-2v2-3 seat=d seed=14000998
+eval snapshot mixed-team-2v2-3 seat=d seed=14000998: reward=-1 steps=227 reason=None
+eval start snapshot mixed-team-2v2-3 seat=d seed=14001995
+eval snapshot mixed-team-2v2-3 seat=d seed=14001995: reward=+1 steps=240 reason=None
+eval start snapshot mixed-team-2v2-3 seat=d seed=14002992
+eval snapshot mixed-team-2v2-3 seat=d seed=14002992: reward=+1 steps=141 reason=None
+eval start snapshot mixed-team-2v2-3 seat=d seed=14003989
+eval snapshot mixed-team-2v2-3 seat=d seed=14003989: reward=+1 steps=108 reason=None
+eval start snapshot mixed-team-2v2-3 seat=d seed=14004986
+eval snapshot mixed-team-2v2-3 seat=d seed=14004986: reward=-1 steps=96 reason=None
+eval start snapshot mixed-team-2v2-3 seat=d seed=14005983
+eval snapshot mixed-team-2v2-3 seat=d seed=14005983: reward=-1 steps=123 reason=None
+eval start snapshot mixed-team-2v2-3 seat=d seed=14006980
+eval snapshot mixed-team-2v2-3 seat=d seed=14006980: reward=-1 steps=151 reason=None
+eval start snapshot mixed-team-2v2-3 seat=d seed=14007977
+eval snapshot mixed-team-2v2-3 seat=d seed=14007977: reward=-1 steps=82 reason=None
+eval start snapshot mixed-team-2v2-3 seat=d seed=14008974
+eval snapshot mixed-team-2v2-3 seat=d seed=14008974: reward=-1 steps=93 reason=None
+eval start snapshot mixed-ffa-4-1 seat=a seed=14000001
+eval snapshot mixed-ffa-4-1 seat=a seed=14000001: reward=+1 steps=240 reason=None
+eval start snapshot mixed-ffa-4-1 seat=a seed=14000998
+eval snapshot mixed-ffa-4-1 seat=a seed=14000998: reward=+1 steps=168 reason=None
+eval start snapshot mixed-ffa-4-1 seat=a seed=14001995
+eval snapshot mixed-ffa-4-1 seat=a seed=14001995: reward=+1 steps=213 reason=None
+eval start snapshot mixed-ffa-4-1 seat=a seed=14002992
+eval snapshot mixed-ffa-4-1 seat=a seed=14002992: reward=+1 steps=124 reason=None
+eval start snapshot mixed-ffa-4-1 seat=a seed=14003989
+eval snapshot mixed-ffa-4-1 seat=a seed=14003989: reward=+1 steps=148 reason=None
+eval start snapshot mixed-ffa-4-1 seat=a seed=14004986
+eval snapshot mixed-ffa-4-1 seat=a seed=14004986: reward=-1 steps=505 reason=None
+eval start snapshot mixed-ffa-4-1 seat=a seed=14005983
+eval snapshot mixed-ffa-4-1 seat=a seed=14005983: reward=+1 steps=214 reason=None
+eval start snapshot mixed-ffa-4-1 seat=a seed=14006980
+eval snapshot mixed-ffa-4-1 seat=a seed=14006980: reward=+1 steps=272 reason=None
+eval start snapshot mixed-ffa-4-1 seat=a seed=14007977
+eval snapshot mixed-ffa-4-1 seat=a seed=14007977: reward=+1 steps=301 reason=None
+eval start snapshot mixed-ffa-4-1 seat=a seed=14008974
+eval snapshot mixed-ffa-4-1 seat=a seed=14008974: reward=+1 steps=310 reason=None
+eval start snapshot mixed-ffa-4-1 seat=b seed=14000001
+eval snapshot mixed-ffa-4-1 seat=b seed=14000001: reward=-1 steps=270 reason=None
+eval start snapshot mixed-ffa-4-1 seat=b seed=14000998
+eval snapshot mixed-ffa-4-1 seat=b seed=14000998: reward=-1 steps=286 reason=None
+eval start snapshot mixed-ffa-4-1 seat=b seed=14001995
+eval snapshot mixed-ffa-4-1 seat=b seed=14001995: reward=-1 steps=213 reason=None
+eval start snapshot mixed-ffa-4-1 seat=b seed=14002992
+eval snapshot mixed-ffa-4-1 seat=b seed=14002992: reward=-1 steps=123 reason=None
+eval start snapshot mixed-ffa-4-1 seat=b seed=14003989
+eval snapshot mixed-ffa-4-1 seat=b seed=14003989: reward=-1 steps=114 reason=None
+eval start snapshot mixed-ffa-4-1 seat=b seed=14004986
+eval snapshot mixed-ffa-4-1 seat=b seed=14004986: reward=-1 steps=299 reason=None
+eval start snapshot mixed-ffa-4-1 seat=b seed=14005983
+eval snapshot mixed-ffa-4-1 seat=b seed=14005983: reward=+1 steps=211 reason=None
+eval start snapshot mixed-ffa-4-1 seat=b seed=14006980
+eval snapshot mixed-ffa-4-1 seat=b seed=14006980: reward=-1 steps=218 reason=None
+eval start snapshot mixed-ffa-4-1 seat=b seed=14007977
+eval snapshot mixed-ffa-4-1 seat=b seed=14007977: reward=+1 steps=160 reason=None
+eval start snapshot mixed-ffa-4-1 seat=b seed=14008974
+eval snapshot mixed-ffa-4-1 seat=b seed=14008974: reward=-1 steps=207 reason=None
+eval start snapshot mixed-ffa-4-1 seat=c seed=14000001
+eval snapshot mixed-ffa-4-1 seat=c seed=14000001: reward=-1 steps=129 reason=None
+eval start snapshot mixed-ffa-4-1 seat=c seed=14000998
+eval snapshot mixed-ffa-4-1 seat=c seed=14000998: reward=-1 steps=114 reason=None
+eval start snapshot mixed-ffa-4-1 seat=c seed=14001995
+eval snapshot mixed-ffa-4-1 seat=c seed=14001995: reward=-1 steps=182 reason=None
+eval start snapshot mixed-ffa-4-1 seat=c seed=14002992
+eval snapshot mixed-ffa-4-1 seat=c seed=14002992: reward=-1 steps=500 reason=None
+eval start snapshot mixed-ffa-4-1 seat=c seed=14003989
+eval snapshot mixed-ffa-4-1 seat=c seed=14003989: reward=-1 steps=96 reason=None
+eval start snapshot mixed-ffa-4-1 seat=c seed=14004986
+eval snapshot mixed-ffa-4-1 seat=c seed=14004986: reward=-1 steps=190 reason=None
+eval start snapshot mixed-ffa-4-1 seat=c seed=14005983
+eval snapshot mixed-ffa-4-1 seat=c seed=14005983: reward=-1 steps=139 reason=None
+eval start snapshot mixed-ffa-4-1 seat=c seed=14006980
+eval snapshot mixed-ffa-4-1 seat=c seed=14006980: reward=-1 steps=221 reason=None
+eval start snapshot mixed-ffa-4-1 seat=c seed=14007977
+eval snapshot mixed-ffa-4-1 seat=c seed=14007977: reward=-1 steps=171 reason=None
+eval start snapshot mixed-ffa-4-1 seat=c seed=14008974
+eval snapshot mixed-ffa-4-1 seat=c seed=14008974: reward=+1 steps=296 reason=None
+eval start snapshot mixed-ffa-4-1 seat=d seed=14000001
+eval snapshot mixed-ffa-4-1 seat=d seed=14000001: reward=-1 steps=100 reason=None
+eval start snapshot mixed-ffa-4-1 seat=d seed=14000998
+eval snapshot mixed-ffa-4-1 seat=d seed=14000998: reward=-1 steps=121 reason=None
+eval start snapshot mixed-ffa-4-1 seat=d seed=14001995
+eval snapshot mixed-ffa-4-1 seat=d seed=14001995: reward=-1 steps=111 reason=None
+eval start snapshot mixed-ffa-4-1 seat=d seed=14002992
+eval snapshot mixed-ffa-4-1 seat=d seed=14002992: reward=-1 steps=148 reason=None
+eval start snapshot mixed-ffa-4-1 seat=d seed=14003989
+eval snapshot mixed-ffa-4-1 seat=d seed=14003989: reward=-1 steps=309 reason=None
+eval start snapshot mixed-ffa-4-1 seat=d seed=14004986
+eval snapshot mixed-ffa-4-1 seat=d seed=14004986: reward=-1 steps=116 reason=None
+eval start snapshot mixed-ffa-4-1 seat=d seed=14005983
+eval snapshot mixed-ffa-4-1 seat=d seed=14005983: reward=-1 steps=159 reason=None
+eval start snapshot mixed-ffa-4-1 seat=d seed=14006980
+eval snapshot mixed-ffa-4-1 seat=d seed=14006980: reward=+1 steps=309 reason=None
+eval start snapshot mixed-ffa-4-1 seat=d seed=14007977
+eval snapshot mixed-ffa-4-1 seat=d seed=14007977: reward=-1 steps=118 reason=None
+eval start snapshot mixed-ffa-4-1 seat=d seed=14008974
+eval snapshot mixed-ffa-4-1 seat=d seed=14008974: reward=-1 steps=69 reason=None
+eval start snapshot mixed-ffa-4-2 seat=a seed=14000001
+eval snapshot mixed-ffa-4-2 seat=a seed=14000001: reward=+1 steps=355 reason=None
+eval start snapshot mixed-ffa-4-2 seat=a seed=14000998
+eval snapshot mixed-ffa-4-2 seat=a seed=14000998: reward=-1 steps=357 reason=None
+eval start snapshot mixed-ffa-4-2 seat=a seed=14001995
+eval snapshot mixed-ffa-4-2 seat=a seed=14001995: reward=-1 steps=264 reason=None
+eval start snapshot mixed-ffa-4-2 seat=a seed=14002992
+eval snapshot mixed-ffa-4-2 seat=a seed=14002992: reward=+1 steps=143 reason=None
+eval start snapshot mixed-ffa-4-2 seat=a seed=14003989
+eval snapshot mixed-ffa-4-2 seat=a seed=14003989: reward=+1 steps=168 reason=None
+eval start snapshot mixed-ffa-4-2 seat=a seed=14004986
+eval snapshot mixed-ffa-4-2 seat=a seed=14004986: reward=-1 steps=126 reason=None
+eval start snapshot mixed-ffa-4-2 seat=a seed=14005983
+eval snapshot mixed-ffa-4-2 seat=a seed=14005983: reward=-1 steps=234 reason=None
+eval start snapshot mixed-ffa-4-2 seat=a seed=14006980
+eval snapshot mixed-ffa-4-2 seat=a seed=14006980: reward=-1 steps=136 reason=None
+eval start snapshot mixed-ffa-4-2 seat=a seed=14007977
+eval snapshot mixed-ffa-4-2 seat=a seed=14007977: reward=-1 steps=141 reason=None
+eval start snapshot mixed-ffa-4-2 seat=a seed=14008974
+eval snapshot mixed-ffa-4-2 seat=a seed=14008974: reward=-1 steps=152 reason=None
+eval start snapshot mixed-ffa-4-2 seat=b seed=14000001
+eval snapshot mixed-ffa-4-2 seat=b seed=14000001: reward=-1 steps=239 reason=None
+eval start snapshot mixed-ffa-4-2 seat=b seed=14000998
+eval snapshot mixed-ffa-4-2 seat=b seed=14000998: reward=-1 steps=281 reason=None
+eval start snapshot mixed-ffa-4-2 seat=b seed=14001995
+eval snapshot mixed-ffa-4-2 seat=b seed=14001995: reward=-1 steps=267 reason=None
+eval start snapshot mixed-ffa-4-2 seat=b seed=14002992
+eval snapshot mixed-ffa-4-2 seat=b seed=14002992: reward=+1 steps=205 reason=None
+eval start snapshot mixed-ffa-4-2 seat=b seed=14003989
+eval snapshot mixed-ffa-4-2 seat=b seed=14003989: reward=-1 steps=197 reason=None
+eval start snapshot mixed-ffa-4-2 seat=b seed=14004986
+eval snapshot mixed-ffa-4-2 seat=b seed=14004986: reward=-1 steps=594 reason=None
+eval start snapshot mixed-ffa-4-2 seat=b seed=14005983
+eval snapshot mixed-ffa-4-2 seat=b seed=14005983: reward=+1 steps=218 reason=None
+eval start snapshot mixed-ffa-4-2 seat=b seed=14006980
+eval snapshot mixed-ffa-4-2 seat=b seed=14006980: reward=-1 steps=212 reason=None
+eval start snapshot mixed-ffa-4-2 seat=b seed=14007977
+eval snapshot mixed-ffa-4-2 seat=b seed=14007977: reward=-1 steps=218 reason=None
+eval start snapshot mixed-ffa-4-2 seat=b seed=14008974
+eval snapshot mixed-ffa-4-2 seat=b seed=14008974: reward=-1 steps=284 reason=None
+eval start snapshot mixed-ffa-4-2 seat=c seed=14000001
+eval snapshot mixed-ffa-4-2 seat=c seed=14000001: reward=-1 steps=294 reason=None
+eval start snapshot mixed-ffa-4-2 seat=c seed=14000998
+eval snapshot mixed-ffa-4-2 seat=c seed=14000998: reward=-1 steps=140 reason=None
+eval start snapshot mixed-ffa-4-2 seat=c seed=14001995
+eval snapshot mixed-ffa-4-2 seat=c seed=14001995: reward=-1 steps=74 reason=None
+eval start snapshot mixed-ffa-4-2 seat=c seed=14002992
+eval snapshot mixed-ffa-4-2 seat=c seed=14002992: reward=-1 steps=157 reason=None
+eval start snapshot mixed-ffa-4-2 seat=c seed=14003989
+eval snapshot mixed-ffa-4-2 seat=c seed=14003989: reward=-1 steps=50 reason=None
+eval start snapshot mixed-ffa-4-2 seat=c seed=14004986
+eval snapshot mixed-ffa-4-2 seat=c seed=14004986: reward=-1 steps=160 reason=None
+eval start snapshot mixed-ffa-4-2 seat=c seed=14005983
+eval snapshot mixed-ffa-4-2 seat=c seed=14005983: reward=-1 steps=124 reason=None
+eval start snapshot mixed-ffa-4-2 seat=c seed=14006980
+eval snapshot mixed-ffa-4-2 seat=c seed=14006980: reward=-1 steps=173 reason=None
+eval start snapshot mixed-ffa-4-2 seat=c seed=14007977
+eval snapshot mixed-ffa-4-2 seat=c seed=14007977: reward=-1 steps=128 reason=None
+eval start snapshot mixed-ffa-4-2 seat=c seed=14008974
+eval snapshot mixed-ffa-4-2 seat=c seed=14008974: reward=+1 steps=238 reason=None
+eval start snapshot mixed-ffa-4-2 seat=d seed=14000001
+eval snapshot mixed-ffa-4-2 seat=d seed=14000001: reward=-1 steps=120 reason=None
+eval start snapshot mixed-ffa-4-2 seat=d seed=14000998
+eval snapshot mixed-ffa-4-2 seat=d seed=14000998: reward=-1 steps=151 reason=None
+eval start snapshot mixed-ffa-4-2 seat=d seed=14001995
+eval snapshot mixed-ffa-4-2 seat=d seed=14001995: reward=-1 steps=68 reason=None
+eval start snapshot mixed-ffa-4-2 seat=d seed=14002992
+eval snapshot mixed-ffa-4-2 seat=d seed=14002992: reward=-1 steps=288 reason=None
+eval start snapshot mixed-ffa-4-2 seat=d seed=14003989
+eval snapshot mixed-ffa-4-2 seat=d seed=14003989: reward=-1 steps=57 reason=None
+eval start snapshot mixed-ffa-4-2 seat=d seed=14004986
+eval snapshot mixed-ffa-4-2 seat=d seed=14004986: reward=-1 steps=69 reason=None
+eval start snapshot mixed-ffa-4-2 seat=d seed=14005983
+eval snapshot mixed-ffa-4-2 seat=d seed=14005983: reward=-1 steps=150 reason=None
+eval start snapshot mixed-ffa-4-2 seat=d seed=14006980
+eval snapshot mixed-ffa-4-2 seat=d seed=14006980: reward=+1 steps=214 reason=None
+eval start snapshot mixed-ffa-4-2 seat=d seed=14007977
+eval snapshot mixed-ffa-4-2 seat=d seed=14007977: reward=-1 steps=98 reason=None
+eval start snapshot mixed-ffa-4-2 seat=d seed=14008974
+eval snapshot mixed-ffa-4-2 seat=d seed=14008974: reward=+1 steps=268 reason=None
+eval start snapshot mixed-ffa-4-3 seat=a seed=14000001
+eval snapshot mixed-ffa-4-3 seat=a seed=14000001: reward=-1 steps=280 reason=None
+eval start snapshot mixed-ffa-4-3 seat=a seed=14000998
+eval snapshot mixed-ffa-4-3 seat=a seed=14000998: reward=-1 steps=292 reason=None
+eval start snapshot mixed-ffa-4-3 seat=a seed=14001995
+eval snapshot mixed-ffa-4-3 seat=a seed=14001995: reward=-1 steps=214 reason=None
+eval start snapshot mixed-ffa-4-3 seat=a seed=14002992
+eval snapshot mixed-ffa-4-3 seat=a seed=14002992: reward=+1 steps=318 reason=None
+eval start snapshot mixed-ffa-4-3 seat=a seed=14003989
+eval snapshot mixed-ffa-4-3 seat=a seed=14003989: reward=+1 steps=362 reason=None
+eval start snapshot mixed-ffa-4-3 seat=a seed=14004986
+eval snapshot mixed-ffa-4-3 seat=a seed=14004986: reward=-1 steps=163 reason=None
+eval start snapshot mixed-ffa-4-3 seat=a seed=14005983
+eval snapshot mixed-ffa-4-3 seat=a seed=14005983: reward=-1 steps=178 reason=None
+eval start snapshot mixed-ffa-4-3 seat=a seed=14006980
+eval snapshot mixed-ffa-4-3 seat=a seed=14006980: reward=+1 steps=173 reason=None
+eval start snapshot mixed-ffa-4-3 seat=a seed=14007977
+eval snapshot mixed-ffa-4-3 seat=a seed=14007977: reward=-1 steps=245 reason=None
+eval start snapshot mixed-ffa-4-3 seat=a seed=14008974
+eval snapshot mixed-ffa-4-3 seat=a seed=14008974: reward=-1 steps=44 reason=None
+eval start snapshot mixed-ffa-4-3 seat=b seed=14000001
+eval snapshot mixed-ffa-4-3 seat=b seed=14000001: reward=-1 steps=98 reason=None
+eval start snapshot mixed-ffa-4-3 seat=b seed=14000998
+eval snapshot mixed-ffa-4-3 seat=b seed=14000998: reward=-1 steps=142 reason=None
+eval start snapshot mixed-ffa-4-3 seat=b seed=14001995
+eval snapshot mixed-ffa-4-3 seat=b seed=14001995: reward=-1 steps=132 reason=None
+eval start snapshot mixed-ffa-4-3 seat=b seed=14002992
+eval snapshot mixed-ffa-4-3 seat=b seed=14002992: reward=-1 steps=262 reason=None
+eval start snapshot mixed-ffa-4-3 seat=b seed=14003989
+eval snapshot mixed-ffa-4-3 seat=b seed=14003989: reward=-1 steps=291 reason=None
+eval start snapshot mixed-ffa-4-3 seat=b seed=14004986
+eval snapshot mixed-ffa-4-3 seat=b seed=14004986: reward=-1 steps=169 reason=None
+eval start snapshot mixed-ffa-4-3 seat=b seed=14005983
+eval snapshot mixed-ffa-4-3 seat=b seed=14005983: reward=-1 steps=171 reason=None
+eval start snapshot mixed-ffa-4-3 seat=b seed=14006980
+eval snapshot mixed-ffa-4-3 seat=b seed=14006980: reward=+1 steps=238 reason=None
+eval start snapshot mixed-ffa-4-3 seat=b seed=14007977
+eval snapshot mixed-ffa-4-3 seat=b seed=14007977: reward=-1 steps=143 reason=None
+eval start snapshot mixed-ffa-4-3 seat=b seed=14008974
+eval snapshot mixed-ffa-4-3 seat=b seed=14008974: reward=+1 steps=190 reason=None
+eval start snapshot mixed-ffa-4-3 seat=c seed=14000001
+eval snapshot mixed-ffa-4-3 seat=c seed=14000001: reward=-1 steps=265 reason=None
+eval start snapshot mixed-ffa-4-3 seat=c seed=14000998
+eval snapshot mixed-ffa-4-3 seat=c seed=14000998: reward=-1 steps=155 reason=None
+eval start snapshot mixed-ffa-4-3 seat=c seed=14001995
+eval snapshot mixed-ffa-4-3 seat=c seed=14001995: reward=-1 steps=139 reason=None
+eval start snapshot mixed-ffa-4-3 seat=c seed=14002992
+eval snapshot mixed-ffa-4-3 seat=c seed=14002992: reward=-1 steps=132 reason=None
+eval start snapshot mixed-ffa-4-3 seat=c seed=14003989
+eval snapshot mixed-ffa-4-3 seat=c seed=14003989: reward=-1 steps=157 reason=None
+eval start snapshot mixed-ffa-4-3 seat=c seed=14004986
+eval snapshot mixed-ffa-4-3 seat=c seed=14004986: reward=+1 steps=221 reason=None
+eval start snapshot mixed-ffa-4-3 seat=c seed=14005983
+eval snapshot mixed-ffa-4-3 seat=c seed=14005983: reward=-1 steps=102 reason=None
+eval start snapshot mixed-ffa-4-3 seat=c seed=14006980
+eval snapshot mixed-ffa-4-3 seat=c seed=14006980: reward=-1 steps=152 reason=None
+eval start snapshot mixed-ffa-4-3 seat=c seed=14007977
+eval snapshot mixed-ffa-4-3 seat=c seed=14007977: reward=-1 steps=108 reason=None
+eval start snapshot mixed-ffa-4-3 seat=c seed=14008974
+eval snapshot mixed-ffa-4-3 seat=c seed=14008974: reward=-1 steps=124 reason=None
+eval start snapshot mixed-ffa-4-3 seat=d seed=14000001
+eval snapshot mixed-ffa-4-3 seat=d seed=14000001: reward=+1 steps=194 reason=None
+eval start snapshot mixed-ffa-4-3 seat=d seed=14000998
+eval snapshot mixed-ffa-4-3 seat=d seed=14000998: reward=+1 steps=160 reason=None
+eval start snapshot mixed-ffa-4-3 seat=d seed=14001995
+eval snapshot mixed-ffa-4-3 seat=d seed=14001995: reward=-1 steps=143 reason=None
+eval start snapshot mixed-ffa-4-3 seat=d seed=14002992
+eval snapshot mixed-ffa-4-3 seat=d seed=14002992: reward=-1 steps=196 reason=None
+eval start snapshot mixed-ffa-4-3 seat=d seed=14003989
+eval snapshot mixed-ffa-4-3 seat=d seed=14003989: reward=-1 steps=52 reason=None
+eval start snapshot mixed-ffa-4-3 seat=d seed=14004986
+eval snapshot mixed-ffa-4-3 seat=d seed=14004986: reward=-1 steps=210 reason=None
+eval start snapshot mixed-ffa-4-3 seat=d seed=14005983
+eval snapshot mixed-ffa-4-3 seat=d seed=14005983: reward=-1 steps=99 reason=None
+eval start snapshot mixed-ffa-4-3 seat=d seed=14006980
+eval snapshot mixed-ffa-4-3 seat=d seed=14006980: reward=+1 steps=217 reason=None
+eval start snapshot mixed-ffa-4-3 seat=d seed=14007977
+eval snapshot mixed-ffa-4-3 seat=d seed=14007977: reward=-1 steps=101 reason=None
+eval start snapshot mixed-ffa-4-3 seat=d seed=14008974
+eval snapshot mixed-ffa-4-3 seat=d seed=14008974: reward=-1 steps=233 reason=None
+{'episodes': 840, 'completed': 839, 'truncated': 1, 'technicalFailures': 0, 'wins': 358, 'losses': 480, 'draws': 1, 'winRateCompletedOnly': 0.4266984505363528, 'meanRewardCompletedOnly': -0.14541120381406436, 'completeSeatPairs': 60, 'pairedMeanReward95BootstrapInterval': [-0.18915343915343918, -0.1349206349206349], 'completeSeatGroups': 239, 'allCompleted': False, 'completeSeedClusters': 9, 'intervalUnit': 'seed cluster; seats/scenarios/opponents kept together; exploratory small-suite estimate'}
