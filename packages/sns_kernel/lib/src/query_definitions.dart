@@ -85,6 +85,25 @@ final class CharacterQuery {
   final String? selection;
 }
 
+enum SeatDirection { next, previous }
+
+final class SelectCharacters extends EffectDefinition {
+  const SelectCharacters({
+    required this.bind,
+    this.direction = SeatDirection.next,
+    this.filter = const CharacterQuery(),
+    this.offset = 0,
+    this.limit = 1,
+    EffectTarget from = EffectTarget.self,
+  }) : super(from);
+
+  final String bind;
+  final SeatDirection direction;
+  final CharacterQuery filter;
+  final int offset;
+  final int limit;
+}
+
 /// A pure query sharing its typed filters with selection and mutation.
 final class CollectionQuery {
   const CollectionQuery({
@@ -125,6 +144,7 @@ final class ChooseObjects extends EffectDefinition {
     this.minimum = const EffectValue(constant: 1),
     this.maximum = const EffectValue(constant: 1),
     this.reveal = false,
+    this.includeDisabled = false,
     this.chooser = ChoiceChooser.actor,
     EffectTarget target = EffectTarget.self,
   }) : super(target);
@@ -133,6 +153,7 @@ final class ChooseObjects extends EffectDefinition {
   final EffectValue minimum;
   final EffectValue maximum;
   final bool reveal;
+  final bool includeDisabled;
   final ChoiceChooser chooser;
 }
 

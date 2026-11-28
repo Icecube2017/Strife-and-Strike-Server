@@ -69,7 +69,7 @@ final class TurnSaveModule {
     if (rule == null ||
         save == null ||
         save.uses >= rule.maxUses ||
-        save.hp <= 0 ||
+        actor.isLifeDepletedAt(save.hp) ||
         (!rule.allowOwnTurn && host.isActivePlayer(actor)) ||
         host.traitsBlocked(actor) ||
         !actor.traits.any((t) => t.definition.mechanisms.has<TurnSaveRule>())) {

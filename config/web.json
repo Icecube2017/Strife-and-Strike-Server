@@ -1,0 +1,7 @@
+{
+  "allowedOrigins": [
+    "https://strife-and-strike-pages.zubmarine.workers.dev",
+    "http://127.0.0.1:8766",
+    "https://play.zubmarine.net"
+  ]
+}

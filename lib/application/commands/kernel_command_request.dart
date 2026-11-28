@@ -114,11 +114,19 @@ final class KernelCommandRequest {
       case 'cancelAbility':
         command = CancelAbilityCommand(playerId, string(raw, 'preparationId'));
       case 'choose':
-        command = ChooseCommand(
-          playerId,
-          string(raw, 'choiceId'),
-          string(raw, 'optionId'),
-        );
+        final choiceId = string(raw, 'choiceId');
+        if (raw.containsKey('optionIds')) {
+          if (raw.containsKey('optionId')) {
+            throw const FormatException('Provide either optionId or optionIds');
+          }
+          command = ChooseCommand.multiple(
+            playerId,
+            choiceId,
+            strings('optionIds'),
+          );
+        } else {
+          command = ChooseCommand(playerId, choiceId, string(raw, 'optionId'));
+        }
       case 'attack':
         command = AttackCommand(playerId, string(raw, 'targetId'));
       case 'playCards':

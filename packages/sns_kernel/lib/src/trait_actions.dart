@@ -8,12 +8,13 @@ extension _TraitActions on GameKernel {
   bool _canPrepareCards(CharacterInstance actor) =>
       actor.actionsRemaining > 0 &&
       !_blocked(actor, (s) => s.blockCards) &&
-      actor.hand.any(
-        (c) =>
-            !c.disabled &&
-            (!c.definition.attacks ||
-                !_blocked(actor, (s) => s.blockAttackCards)),
-      );
+      (actor.nextActionCard?.disabled == false ||
+          actor.hand.any(
+            (c) =>
+                !c.disabled &&
+                (!c.definition.attacks ||
+                    !_blocked(actor, (s) => s.blockAttackCards)),
+          ));
 
   int _activeLimitWindow(CharacterInstance actor, TraitAction action) =>
       action.limitWindow == CounterReset.personalRound
@@ -390,7 +391,7 @@ extension _TraitActions on GameKernel {
     );
     if (status.definition.hasIntensity) {
       status.intensity = (status.intensity + intensity).clamp(
-        1,
+        status.definition.minimumIntensity,
         status.definition.maxIntensity ?? 1000000,
       );
     }

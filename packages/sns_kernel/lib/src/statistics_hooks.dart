@@ -222,9 +222,8 @@ extension _StatisticsHooks on GameKernel {
         roll != null &&
         roll.spec.nominalCount > 1 &&
         !roll.modifications.any((m) => m.operation == DiceAdjustment.replace)) {
-      final perDie = roll.values.length ~/ roll.spec.nominalCount;
-      preparedDiceBonus = roll.values
-          .skip(perDie)
+      preparedDiceBonus = roll.nominalValues
+          .skip(1)
           .fold<int>(0, (a, b) => a + b);
       all.add(
         _AttackScorePiece(
@@ -243,8 +242,11 @@ extension _StatisticsHooks on GameKernel {
               .whereType<IncomingAttackRule>()
               .toList();
     final rawCommitted = pending.diceResult;
-    final locked = pending.diceLocked, maximum = pending.maximumDiceResult;
+    final fixedDice = pending.fixedMaximumDiceResult;
     final legacy = rules.useLegacyDamageFormula;
+    final overflow = actor.attackOverflowPenetration;
+    final baseAttack = actor.baseAttack;
+    final handCount = _projectedHandCount(actor);
     int calculate(Set<String> excluded) {
       final removed = fixedPieces.where(
         (p) => p.owner != null && excluded.contains(p.owner!.key),
@@ -258,13 +260,18 @@ extension _StatisticsHooks on GameKernel {
         if (cap.useBaseDice) dice = rawCommitted;
         if (cap.diceCap != null) dice = dice.clamp(0, cap.diceCap!);
       }
-      if (locked) dice = maximum;
+      if (fixedDice != null) dice = fixedDice;
       final a = attack.value(excluded);
       final aBonus = attackBonus - removed.fold<int>(0, (n, p) => n + p.attack);
       final dBonus =
           defenseBonus - removed.fold<int>(0, (n, p) => n + p.defense);
       final aFactor = included.fold<double>(1, (n, p) => n * p.attackFactor);
       final dFactor = included.fold<double>(1, (n, p) => n * p.defenseFactor);
+      final attackPower = overflow?.resolve(
+        attack: (a + aBonus) * aFactor,
+        baseAttack: baseAttack,
+        handCount: handCount,
+      );
       final flat =
           finalBonus - removed.fold<int>(0, (n, p) => n + p.finalBonus);
       final multiplier = included.fold<double>(
@@ -273,8 +280,11 @@ extension _StatisticsHooks on GameKernel {
       );
       final ignored = included.any((p) => p.ignoreDefense);
       final ratio = included
-          .fold<double>(0, (n, p) => n + p.ignoreRatio)
-          .clamp(0, 1);
+          .fold<double>(
+            (attackPower?.percent ?? 0) / 100,
+            (n, p) => n + p.ignoreRatio,
+          )
+          .clamp(0.0, 1.0);
       final amount = included.fold<int>(0, (n, p) => n + p.ignoreAmount);
       final d = ignored
           ? 0
@@ -285,17 +295,18 @@ extension _StatisticsHooks on GameKernel {
       if (formula != null) {
         return ((dice + 1) *
                 .5 *
-                ((a + aBonus) * aFactor + formula.attackOffset))
+                ((attackPower?.attack ?? (a + aBonus) * aFactor) +
+                    formula.attackOffset))
             .floor()
             .clamp(0, 1000000000);
       }
       return GameKernel.ruleDamage(
         finalDice: dice.clamp(0, 1000000).toDouble(),
-        attack: a,
+        attack: attackPower?.attack ?? a,
         defense: d,
-        attackBonus: aBonus,
+        attackBonus: attackPower == null ? aBonus : 0,
         defenseBonus: dBonus,
-        attackMultiplier: aFactor,
+        attackMultiplier: attackPower == null ? aFactor : 1.0,
         defenseMultiplier: dFactor,
         finalBonus: flat,
         finalMultiplier: multiplier,
@@ -324,9 +335,10 @@ extension _StatisticsHooks on GameKernel {
     int base,
     int paid, {
     bool cards = false,
+    int fieldDiscount = 0,
   }) {
     if (_statisticsRulesVersion < 2 || _previewMode || actor.noMp) return;
-    final discount = base - paid;
+    final discount = base - paid + fieldDiscount;
     if (discount <= 0) return;
     final sources = <String, double>{};
     void add(String? source, int value) {
@@ -339,6 +351,7 @@ extension _StatisticsHooks on GameKernel {
       }
     }
 
+    add(state.antiGravityField?.sourceId, fieldDiscount);
     for (final s in actor.statuses) {
       add(s.sourceId, s.definition.actionMpDiscount);
       if (cards) {
@@ -600,7 +613,7 @@ extension _StatisticsHooks on GameKernel {
       for (final t in holder.traits) {
         final aura = t.definition.damageAura;
         if (aura != null &&
-            _effectTargets(holder, [
+            _effectRecipients(holder, [
               target.instanceId,
             ], aura.scope).contains(target) &&
             _conditionMatches(aura.when, holder, target)) {

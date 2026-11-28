@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:sns_server/application/dto/room_dto.dart';
 import 'package:sns_server/application/dto/room_rules.dart';
 import 'package:sns_server/application/services/room_service.dart';
 import 'package:sns_server/infrastructure/db/db_connection.dart';
@@ -103,6 +104,7 @@ Map<String, Object?> roomToJson(Room room) => {
   'allDisconnectedAt': room.allDisconnectedAt?.toUtc().toIso8601String(),
   'maxPlayers': room.maxPlayers,
   'rules': room.rules.toJson(),
+  'mode': room.mode.name,
   'spectators': room.spectators.toList(),
   'players': [
     for (final p in room.players)
@@ -133,6 +135,14 @@ Room roomFromJson(Map<String, dynamic> json) => Room(
   },
   maxPlayers: json['maxPlayers'] as int,
   rules: RoomRules.fromJson(json['rules'], restored: true),
+  mode: RoomMode.values.byName(json['mode'] as String? ?? 'brawl'),
+  confirmedPlayers: (json['confirmedPlayers'] as List? ?? const [])
+      .cast<String>()
+      .toSet(),
+  swapRequests: [
+    for (final raw in (json['swapRequests'] as List? ?? const []))
+      CharacterSwapRequest.fromJson(raw as Map<String, dynamic>),
+  ],
   spectators: (json['spectators'] as List? ?? []).cast<String>().toSet(),
   players: [
     for (final p in (json['players'] as List).cast<Map<String, dynamic>>())
@@ -150,4 +160,10 @@ Map<String, Object?> _lobbyJson(Room room) => {
   'draftRequired': room.draftRequired,
   'characterPool': room.characterPool,
   'bans': room.bans,
+  if (room.matching) ...{
+    'confirmedPlayers': room.confirmedPlayers.toList(),
+    'swapRequests': room.swapRequests
+        .map((request) => request.toJson())
+        .toList(),
+  },
 };

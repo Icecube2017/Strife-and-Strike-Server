@@ -62,6 +62,24 @@ extension KernelPendingPreview on GameKernel {
         armed.add({...ref, 'targetId': attack.targetId});
       }
     }
+    final duelConditions = <Map<String, Object?>>[];
+    if (pending.kind == PendingKind.attack && _interactionRulesVersion >= 26) {
+      for (final entry in pending.conditionalBranches.entries) {
+        final effect = entry.key.$1;
+        final ref = _previewDuelConditionReference(effect);
+        // Public status membership can be projected safely. Other authorable
+        // conditions may reveal a private variable or hand, so keep the boundary.
+        if (ref == null || effect.when is! HasStatusCondition) {
+          blockers.add('unprojectedDeclarationConditions');
+        } else {
+          duelConditions.add({
+            ...ref,
+            'targetId': entry.key.$2,
+            'matches': entry.value,
+          });
+        }
+      }
+    }
     return {
       'actionId': pending.id,
       'windowId': pending.windowId,
@@ -90,6 +108,8 @@ extension KernelPendingPreview on GameKernel {
       'attackPowerBonus': pending.attackPowerBonus,
       'committedAttackBonus': _committedAttackBonus,
       'armedAttacks': armed,
+      if (_interactionRulesVersion >= 26 && pending.kind == PendingKind.attack)
+        'duelConditions': duelConditions,
       'openedVersion': pending.openedVersion,
       'participantIds': pending.responders.toList(),
       'ownSubmission': pending.submissions[viewerId] == null
@@ -102,6 +122,35 @@ extension KernelPendingPreview on GameKernel {
       'blockedBy': blockers.toList(),
     };
   }
+
+  Map<String, Object?>? _previewDuelConditionReference(
+    ConditionalEffect effect,
+  ) {
+    for (final trait in catalog.traits.values) {
+      final rule = trait.outgoingDuel;
+      if (rule == null) continue;
+      final index = _walkEffects([
+        ...rule.victory,
+        ...rule.after,
+      ]).toList().indexWhere((e) => identical(e, effect));
+      if (index >= 0) return {'traitId': trait.id, 'effectIndex': index};
+    }
+    return null;
+  }
+
+  Map<(ConditionalEffect, String), bool> _restorePreviewDuelConditions(
+    Map<String, dynamic> raw,
+  ) => {
+    for (final row in raw['duelConditions'] as List? ?? [])
+      (
+        _walkEffects([
+              ...catalog.traits[row['traitId']]!.outgoingDuel!.victory,
+              ...catalog.traits[row['traitId']]!.outgoingDuel!.after,
+            ]).elementAt(row['effectIndex'] as int)
+            as ConditionalEffect,
+        row['targetId'] as String,
+      ): row['matches'] as bool,
+  };
 
   Map<String, Object?>? _previewArmReference(ArmAttack rule) {
     for (final skill in catalog.skills.values) {
@@ -169,6 +218,7 @@ extension KernelPendingPreview on GameKernel {
       forcedDiceSides: raw['forcedDiceSides'] as int?,
       deferredDiceBonus: raw['deferredDiceBonus'] as int,
       attackPowerBonus: raw['attackPowerBonus'] as int,
+      conditionalBranches: _restorePreviewDuelConditions(raw),
       armedAttacks: [
         for (final arm in raw['armedAttacks'] as List)
           ArmedAttack(

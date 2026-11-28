@@ -13,6 +13,8 @@ final class _TriggerFact {
     this.definitionId,
     this.amount = 0,
     this.skillCooldown = 0,
+    this.skillBaseCooldown = 0,
+    this.handCardCount = 0,
     this.baseDamage = 0,
     this.statusIntensity = 0,
     this.statusStackDelta = 0,
@@ -36,6 +38,8 @@ final class _TriggerFact {
   final String? definitionId;
   final int amount;
   final int skillCooldown;
+  final int skillBaseCooldown;
+  final int handCardCount;
   final int baseDamage;
   final int statusIntensity;
   final int statusStackDelta;
@@ -115,7 +119,11 @@ extension _TriggerEngine on GameKernel {
             value.field == ValueField.statusIntensity ||
             value.field == ValueField.eventAmount ||
             value.field == ValueField.eventTagCount ||
+            value.field == ValueField.eventTotalTagCount ||
+            value.field == ValueField.eventDistinctTagCount ||
+            value.field == ValueField.eventTagOccurrences ||
             value.field == ValueField.eventSkillCooldown ||
+            value.field == ValueField.eventSkillBaseCooldown ||
             value.field == ValueField.eventStatusIntensity ||
             value.field == ValueField.eventStatusStackDelta ||
             value.field == ValueField.eventAttackBaseDamage ||
@@ -197,7 +205,8 @@ extension _TriggerEngine on GameKernel {
                       TriggerTiming.statusApplied,
                       TriggerTiming.statusIncreased,
                     ].contains(t.timing)) ||
-                (v.field == ValueField.eventSkillCooldown &&
+                ((v.field == ValueField.eventSkillCooldown ||
+                        v.field == ValueField.eventSkillBaseCooldown) &&
                     t.timing != TriggerTiming.skillUsed) ||
                 (v.field == ValueField.eventAttackBaseDamage &&
                     t.timing != TriggerTiming.attackDamageDealt)) {
@@ -207,6 +216,8 @@ extension _TriggerEngine on GameKernel {
             }
             if (v.field == ValueField.cardCount ||
                 v.field == ValueField.cardTagCount ||
+                v.field == ValueField.cardDistinctTagCount ||
+                v.field == ValueField.cardTagOccurrences ||
                 ((v.field == ValueField.statusStacks ||
                         v.field == ValueField.statusStrength) &&
                     v.statusId == null &&
@@ -326,12 +337,21 @@ extension _TriggerEngine on GameKernel {
     }
   }
 
-  void _queueFact(String type, Map<String, Object?> d) {
+  void _queueFact(
+    String type,
+    Map<String, Object?> d, {
+    Map<String, int>? triggerTags,
+    int? triggerSkillBaseCooldown,
+    int? triggerHandCardCount,
+  }) {
     final actor = d['actorId'] as String?;
     final source = d['sourceId'] as String?;
     final target = d['targetId'] as String?;
     final amount = (d['amount'] ?? d['count'] ?? 0) as int;
-    final tags = (d['tagCounts'] as Map<String, int>?) ?? const <String, int>{};
+    final tags =
+        triggerTags ??
+        (d['tagCounts'] as Map<String, int>?) ??
+        const <String, int>{};
     void emit(
       TriggerTiming timing,
       String? subject, {
@@ -339,11 +359,12 @@ extension _TriggerEngine on GameKernel {
       DamageKind? kind,
       String? from,
       String? to,
+      Map<String, Object?>? data,
     }) {
       _enqueueTrigger(
         _TriggerFact(
           timing,
-          data: _freezeEventData(d),
+          data: _freezeEventData(data ?? d),
           subject: subject,
           source: from ?? source ?? actor,
           target: to ?? target,
@@ -355,6 +376,8 @@ extension _TriggerEngine on GameKernel {
           selected: (d['targets'] as List<String>?) ?? const [],
           amount: value ?? amount,
           skillCooldown: (d['cooldown'] as int? ?? 0).clamp(0, 1000000000),
+          skillBaseCooldown: triggerSkillBaseCooldown ?? 0,
+          handCardCount: triggerHandCardCount ?? 0,
           baseDamage: d['baseDamage'] as int? ?? 0,
           statusIntensity: d['intensity'] as int? ?? 0,
           statusStackDelta: d['stackDelta'] as int? ?? 0,
@@ -421,7 +444,18 @@ extension _TriggerEngine on GameKernel {
           emit(TriggerTiming.mpChanged, actor, value: -nominal, to: actor);
         }
       case 'diceRolled':
-        emit(TriggerTiming.diceRolled, actor, value: d['result']! as int);
+        if (d['rollParts'] case final List<int> parts) {
+          for (final result in parts) {
+            emit(
+              TriggerTiming.diceRolled,
+              actor,
+              value: result,
+              data: {...d, 'result': result},
+            );
+          }
+        } else {
+          emit(TriggerTiming.diceRolled, actor, value: d['result']! as int);
+        }
       case 'skillDrawn':
         emit(TriggerTiming.skillDrawn, actor, value: 1);
       case 'negativeMpEntered':
@@ -491,7 +525,11 @@ extension _TriggerEngine on GameKernel {
       case 'attackReceived':
         emit(TriggerTiming.attackReceived, target);
       case 'attackPreparing':
-        emit(TriggerTiming.attackPreparing, actor);
+        emit(
+          TriggerTiming.attackPreparing,
+          actor,
+          to: target ?? (d['targets'] as List<String>?)?.firstOrNull,
+        );
       case 'skillUsed':
         emit(TriggerTiming.skillUsed, actor);
       case 'statusApplied':
@@ -711,9 +749,9 @@ extension _TriggerEngine on GameKernel {
     }
     _drainingTriggers = true;
     try {
-      while (_triggerQueue.isNotEmpty &&
-          !_triggerInProgress &&
-          state.choice == null) {
+      while (!_triggerInProgress && state.choice == null) {
+        _refillReserveHands();
+        if (_triggerQueue.isEmpty) break;
         final entry = _triggerQueue.removeFirst();
         if (!_stillEligible(entry) ||
             !_triggerCondition(entry.definition.guard, entry)) {

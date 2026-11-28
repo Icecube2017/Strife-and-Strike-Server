@@ -1,13 +1,16 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:dart_frog/dart_frog.dart';
 import 'package:sns_server/application/content/client_content.dart';
 import 'package:sns_server/application/content/content_loader.dart';
+import 'package:sns_server/application/content/wiki_presentation.dart';
 import 'package:sns_server/application/dto/api_error.dart';
 import 'package:sns_server/application/services/auth_service.dart';
 import 'package:sns_server/application/services/game_service.dart';
 import 'package:sns_server/application/services/kernel_game_service.dart';
 import 'package:sns_server/application/services/room_service.dart';
+import 'package:sns_server/application/web_cors.dart';
 import 'package:sns_server/infrastructure/clock_rng/clock.dart';
 import 'package:sns_server/infrastructure/clock_rng/rng.dart';
 import 'package:sns_server/infrastructure/db/db_connection.dart';
@@ -28,6 +31,12 @@ late final RoomService _roomService;
 late final GameService _gameService;
 late final KernelGameService _kernelService;
 late final ClientContent _clientContent;
+late final Middleware _webCors = webCors(
+  readWebOrigins(
+    File('config/web.json'),
+    environmentValue: Platform.environment['SNS_WEB_ORIGINS'],
+  ),
+);
 
 Future<void>? _initialization;
 bool _disposed = false;
@@ -69,9 +78,18 @@ Future<void> _initializeServices() async {
     contentSource,
     deckId: Platform.environment['GAME_DECK_ID'],
   );
+  final text = ClientTextResources(
+    presentation: loadWikiPresentation(),
+    logTemplates:
+        jsonDecode(
+              await File('content/logs_zh_CN.json').readAsString(),
+            )
+            as Map<String, Object?>,
+  );
   _clientContent = ClientContent(
     contentSource,
     deckId: content.selectedDeck.id,
+    text: text,
   );
   if (content.unsupportedDeckCards.isNotEmpty) {
     stderr.writeln(
@@ -83,6 +101,7 @@ Future<void> _initializeServices() async {
   final kernel = _kernelService = KernelGameService(
     content.catalog,
     contentSource: contentSource,
+    clientText: text,
     checkpointRepo: SqliteGameCheckpointRepo(_db),
     onPersistenceError: (error, stack) =>
         stderr.writeln('Game checkpoint persistence failed: $error'),
@@ -105,7 +124,7 @@ Future<void> _initializeServices() async {
 }
 
 Handler middleware(Handler handler) {
-  return (context) async {
+  Future<Response> provideServices(RequestContext context) async {
     await _init();
     return handler
         .use(provider<RoomService>((_) => _roomService))
@@ -119,7 +138,9 @@ Handler middleware(Handler handler) {
         .use(provider<AppRng>((_) => SystemRng()))
         .use(_authMiddleware)
         .call(context);
-  };
+  }
+
+  return provideServices.use(_webCors);
 }
 
 Handler _authMiddleware(Handler handler) {

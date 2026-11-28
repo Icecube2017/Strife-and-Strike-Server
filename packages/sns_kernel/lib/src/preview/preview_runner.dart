@@ -116,7 +116,9 @@ final class PreviewRunner {
           game.restorePreviewPending(snapshot);
           game.runPreviewPending(request.playerId, candidate);
         } else {
-          final command = request.cardInstanceIds.isEmpty
+          final command =
+              request.cardInstanceIds.isEmpty &&
+                  game.state.activePlayer.character.nextActionCard == null
               ? AttackCommand(request.playerId, request.targetId!)
               : PlayCardsCommand(
                   request.playerId,

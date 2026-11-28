@@ -115,6 +115,25 @@ final class SkillBorrowModule {
     }
   }
 
+  /// End a lease before deleting/transferring its original. A borrowed copy
+  /// always disappears rather than becoming an untracked permanent skill.
+  bool release(SkillInstance skill) {
+    final matches = _skillLeases
+        .where((l) => identical(l.copy, skill) || identical(l.original, skill))
+        .toList();
+    for (final l in matches) {
+      l.original.leasedOut = false;
+      l.borrower.skills.remove(l.copy);
+      _skillLeases.remove(l);
+      host.emit('skillReturned', {
+        'actorId': l.borrower.instanceId,
+        'targetId': l.owner.instanceId,
+        'definitionId': l.original.definition.id,
+      });
+    }
+    return matches.isNotEmpty;
+  }
+
   void expire({bool natural = false, bool atEnd = false}) {
     for (final lease in _skillLeases.toList()) {
       if (lease.anchor case final anchor?) {

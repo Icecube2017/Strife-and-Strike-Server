@@ -9,6 +9,8 @@ final class _ObservedAction {
     required this.recordable,
     required this.countsAsAction,
     this.paidMp = 0,
+    this.playedCards,
+    this.declaredHandCards = const {},
   });
   final CharacterInstance actor;
   final List<String> targets;
@@ -17,6 +19,10 @@ final class _ObservedAction {
   final bool recordable;
   final bool countsAsAction;
   final int paidMp;
+  List<CardInstance>? playedCards;
+  final Set<String> declaredHandCards;
+  Map<String, int> cardTagCounts = const {};
+  final Set<String> attachedHandCards = {};
   final List<(int, int)> excludedEventRanges = [];
   final Map<String, RecordActionCommand> recordingSelections = {};
 }
@@ -79,11 +85,15 @@ extension _SpecialTraits on GameKernel {
       ) {
         if (recovery.definition.continuationRecoverySuccess.contains(result)) {
           final before = actor.hp;
-          actor.setLifeIgnoringContinuation(1);
+          final minHp = actor.value(Stat.minHp);
+          final restored = minHp > 0
+              ? minHp.clamp(0, actor.value(Stat.maxHp))
+              : 1;
+          actor.setLifeIgnoringContinuation(restored);
           _event('lifeRestored', {
             'actorId': actor.instanceId,
             'before': before,
-            'hp': 1,
+            'hp': restored,
           });
         } else {
           _event('continuationFailed', {'actorId': actor.instanceId});
@@ -139,6 +149,8 @@ extension _SpecialTraits on GameKernel {
     bool recordable = true,
     bool countsAsAction = true,
     int paidMp = 0,
+    bool playsCards = false,
+    Set<String> declaredHandCards = const {},
   }) {
     _observedAction = _ObservedAction(
       actor,
@@ -148,6 +160,8 @@ extension _SpecialTraits on GameKernel {
       recordable: recordable,
       countsAsAction: countsAsAction,
       paidMp: paidMp,
+      playedCards: playsCards ? const [] : null,
+      declaredHandCards: declaredHandCards,
     );
   }
 
@@ -242,7 +256,7 @@ extension _SpecialTraits on GameKernel {
       _event('observedActionResolved', {
         'actorId': action.actor.instanceId,
         'targets': action.targets,
-      });
+      }, triggerTags: action.cardTagCounts);
     }
     final primary = action.targets.firstOrNull;
     final recordedDamage = events
@@ -254,6 +268,12 @@ extension _SpecialTraits on GameKernel {
         .fold(0, (n, e) => n + damageBeforeShield(e.data));
     _flowSteps([
       () => _healConvertedDamage(action.actor, total),
+      if (action.playedCards case final cards? when cards.isNotEmpty)
+        for (final player in state.players)
+          for (final trait in player.character.traits)
+            if (trait.definition.mechanisms.get<PlayedCardRecoveryRule>()
+                case final rule?)
+              () => _offerPlayedCardRecovery(player, trait, cards, rule),
       if (action.recordable && _interactionRulesVersion == 0)
         for (final player in state.players)
           () => _legacyRecordAction(player.character, action, recordedDamage),

@@ -49,6 +49,24 @@ extension _QueryValidation on GameKernel {
   }
 
   Iterable<String> _directQueryEffectReferences(EffectDefinition e) sync* {
+    if (e is TransferResource) {
+      if (e.fromReference != null) yield e.fromReference!;
+      if (e.toReference != null) yield e.toReference!;
+    }
+    if (e is RestrictionEffect) {
+      yield e.source;
+      if (e.query.selection != null) yield e.query.selection!;
+      if (e.selection != null) yield e.selection!;
+    }
+    if (e is ChangeSkills && e.query.selection != null) {
+      yield e.query.selection!;
+    }
+    if (e is ChangeSkills && e.toReference != null) yield e.toReference!;
+    if (e is QueryJobs || e is CancelJobs) {
+      final q = e is QueryJobs ? e.query : (e as CancelJobs).query;
+      yield q.source;
+      if (q.selection != null) yield q.selection!;
+    }
     CardQuery? cards;
     StatusQuery? statuses;
     MarkQuery? marks;
@@ -69,6 +87,9 @@ extension _QueryValidation on GameKernel {
       skills = e.skillQuery;
     }
     if (e is ChooseObjects) yield* _collectionReferences(e.query);
+    if (e is SelectCharacters && e.filter.selection != null) {
+      yield e.filter.selection!;
+    }
     for (final ref in [
       cards?.selection,
       statuses?.selection,
@@ -94,6 +115,7 @@ extension _QueryValidation on GameKernel {
       yield e.maximum;
       yield* _collectionValues(e.query);
     }
+    if (e is SelectCharacters) yield* _conditionValues(e.filter.when);
     if (e is ChooseTargets) {
       if (e.minimumValue != null) yield e.minimumValue!;
       if (e.maximumValue != null) yield e.maximumValue!;
@@ -234,6 +256,15 @@ extension _QueryValidation on GameKernel {
   }
 
   void _checkQueryEffect(EffectDefinition e) {
+    _checkContentExtension(e);
+    if (e is SelectCharacters) {
+      _checkBinding(e.bind);
+      _checkChoiceCondition(e.filter.when);
+      _checkSelectionReference(e.filter.selection);
+      if (e.offset < 0 || e.limit < 0) {
+        throw StateError('Invalid seat selection offset or limit');
+      }
+    }
     if (e is ScheduleEffect &&
         !e.captureValues &&
         _walkEffects(e.effects).any(

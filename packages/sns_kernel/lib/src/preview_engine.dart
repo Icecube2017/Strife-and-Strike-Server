@@ -2,6 +2,14 @@ part of 'engine.dart';
 
 /// A visibility-aware projection, never a save file or a copy of the live RNG.
 extension KernelPreviewProjection on GameKernel {
+  bool get previewSkippedHandChoice => _previewSkippedHandChoice;
+
+  bool _skipPendingPreviewHandChoice() {
+    if (!_skipHandChoicesForPendingPreview) return false;
+    _previewSkippedHandChoice = true;
+    return true;
+  }
+
   // Both ability frames and atomic/special response paths pass this boundary.
   void _checkPreviewEffect(EffectDefinition effect) {
     if (_previewMode &&
@@ -55,8 +63,12 @@ extension KernelPreviewProjection on GameKernel {
         'actionsRemaining': c.actionsRemaining,
         'turnsStarted': c.turnsStarted,
         'attack': c.value(Stat.attack),
+        if (c.attackOverflowPenetration != null)
+          'attackBeforeOverflow': c.attackBeforeOverflow,
         'defense': c.value(Stat.defense),
         'maxHp': c.value(Stat.maxHp),
+        if (c.value(Stat.minHp) case final threshold when threshold > 0)
+          'minHp': threshold,
         'temporaryDefense': [
           for (final b in c.temporaryDefense)
             {'amount': b.amount, 'expires': b.expires},
@@ -79,6 +91,8 @@ extension KernelPreviewProjection on GameKernel {
             },
         ],
         'restrictedCardTags': Map<String, int>.of(c.restrictedCardTags),
+        if (c.tagRestrictions.isNotEmpty)
+          'tagRestrictions': c.tagRestrictions.map((r) => r.toJson()).toList(),
         'anchoredCardTags': {
           for (final entry in c.anchoredCardTags.entries)
             entry.key: entry.value.map((expiry) => expiry.toJson()).toList(),
@@ -98,6 +112,12 @@ extension KernelPreviewProjection on GameKernel {
                     'instanceId': card.instanceId,
                     'definitionId': card.definition.id,
                     'disabled': card.disabled,
+                    if (card.restrictions.isNotEmpty) ...{
+                      'legacyDisabled': card.legacyDisabled,
+                      'restrictions': card.restrictions
+                          .map((r) => r.toJson())
+                          .toList(),
+                    },
                     'disabledUntilRound': card.disabledUntilRound,
                     if (card.disabledUntilAnchor != null)
                       'disabledUntilAnchor': card.disabledUntilAnchor!.toJson(),
@@ -105,7 +125,7 @@ extension KernelPreviewProjection on GameKernel {
                   },
               ]
             : null,
-        'unknownHandCount': p.id == viewerId ? 0 : c.hand.length,
+        'unknownHandCount': p.id == viewerId ? 0 : _projectedHandCount(c),
         'skills': [
           for (final skill in c.skills)
             if (p.id == viewerId || skill.revealed)
@@ -117,6 +137,12 @@ extension KernelPreviewProjection on GameKernel {
         if (p.id == viewerId)
           'hasUnprojectedAttack':
               c.armedAttacks.isNotEmpty || c.preparedCards.isNotEmpty,
+        if (c.nextActionCard case final card? when p.id == viewerId)
+          'nextActionCard': {
+            'instanceId': card.instanceId,
+            'definitionId': card.definition.id,
+            'disabled': card.disabled,
+          },
         'nextAttackTargetId': c.nextAttackTargetId,
         'extraTurnAttackTarget': c.extraTurnAttackTarget,
       });
@@ -134,6 +160,13 @@ extension KernelPreviewProjection on GameKernel {
       'roundSeatPosition': state.roundSeatPosition,
       'reversedOrder': state.reversedOrder,
       'reverseNextRound': state.reverseNextRound,
+      if (state.antiGravityField case final field?)
+        'antiGravityField': {
+          'definitionId': field.definitionId,
+          'sourceId': field.sourceId,
+          'round': field.round,
+          'cardMpCap': field.cardMpCap,
+        },
       'phase': state.phase.name,
       'damageAmountVersion': _damageAmountVersion,
       'available':
@@ -246,7 +279,11 @@ extension KernelPreviewProjection on GameKernel {
     game.state.players.clear();
     for (final p in rows) {
       if (p['hand'] == null) {
-        game._previewHiddenHands.add(p['characterId'] as String);
+        final characterId = p['characterId'] as String;
+        game._previewHiddenHands.add(characterId);
+        if (p['unknownHandCount'] case final int count when count > 0) {
+          game._previewUnknownHandCounts[characterId] = count;
+        }
       }
       final d = catalog.characters[p['definitionId']]!;
       final c = CharacterInstance(
@@ -274,10 +311,20 @@ extension KernelPreviewProjection on GameKernel {
       c.turnsStarted = p['turnsStarted'] as int? ?? 0;
       c.nextAttackTargetId = p['nextAttackTargetId'] as String?;
       c.extraTurnAttackTarget = p['extraTurnAttackTarget'] as String?;
+      if (p['nextActionCard'] case final Map card) {
+        c.nextActionCard = CardInstance(
+          card['instanceId'] as String,
+          catalog.cards[card['definitionId']]!,
+        )..disabled = card['disabled'] == true;
+      }
 
       c.restrictedCardTags.addAll(
         (p['restrictedCardTags'] as Map? ?? {}).cast<String, int>(),
       );
+      c.tagRestrictions.addAll([
+        for (final r in p['tagRestrictions'] as List? ?? [])
+          ContentRestriction.fromJson(Map<String, dynamic>.from(r as Map)),
+      ]);
       for (final entry in (p['anchoredCardTags'] as Map? ?? {}).entries) {
         c.anchoredCardTags[entry.key as String] = [
           for (final expiry in entry.value as List)
@@ -351,28 +398,40 @@ extension KernelPreviewProjection on GameKernel {
                       card['disabledUntilAnchor'] as Map,
                     ),
                   )
-            ..disabled = card['disabled'] as bool
+            ..restrictions.addAll([
+              for (final r in card['restrictions'] as List? ?? [])
+                ContentRestriction.fromJson(
+                  Map<String, dynamic>.from(r as Map),
+                ),
+            ])
+            ..disabled = (card['legacyDisabled'] ?? card['disabled']) as bool
             ..reinforced = card['reinforced'] as bool,
         );
       }
-      // Match only publicly visible totals, without publishing the composition
-      // of permanent bonuses or any private marks.
-      for (final stat in [Stat.attack, Stat.defense, Stat.maxHp]) {
-        final desired = p[stat.name == 'maxHp' ? 'maxHp' : stat.name] as int;
-        if (c.value(stat) == desired) continue;
+      // Restore the aggregate totals needed for damage without exposing the
+      // composition of permanent bonuses or any private marks.
+      for (final stat in [Stat.attack, Stat.defense, Stat.maxHp, Stat.minHp]) {
+        final desired = switch (stat) {
+          Stat.minHp => p['minHp'] as int? ?? 0,
+          Stat.attack => (p['attackBeforeOverflow'] ?? p['attack']) as int,
+          _ => p[stat.name] as int,
+        };
+        int actual() =>
+            stat == Stat.attack ? c.attackBeforeOverflow : c.value(stat);
+        if (actual() == desired) continue;
         var low = -1000000000;
         var high = 1000000000;
         while (low < high) {
           final mid = low + ((high - low) ~/ 2);
           c.permanentModifiers[stat] = mid;
-          if (c.value(stat) < desired) {
+          if (actual() < desired) {
             low = mid + 1;
           } else {
             high = mid;
           }
         }
         c.permanentModifiers[stat] = low;
-        if (c.value(stat) != desired) {
+        if (actual() != desired) {
           throw StateError('公开属性不能精确恢复：${stat.name}');
         }
       }
@@ -420,6 +479,14 @@ extension KernelPreviewProjection on GameKernel {
     game.state.reversedOrder = snapshot['reversedOrder'] as bool? ?? false;
     game.state.reverseNextRound =
         snapshot['reverseNextRound'] as bool? ?? false;
+    if (snapshot['antiGravityField'] case final Map field) {
+      game.state.antiGravityField = (
+        definitionId: field['definitionId'] as String,
+        sourceId: field['sourceId'] as String,
+        round: field['round'] as int,
+        cardMpCap: field['cardMpCap'] as int,
+      );
+    }
     game.state.roundSeatPosition =
         snapshot['roundSeatPosition'] as int? ??
         (game.state.reversedOrder

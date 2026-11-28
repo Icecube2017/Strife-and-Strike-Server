@@ -23,6 +23,7 @@ test/
 
 # Local wiki credentials and downloaded snapshots
 /scripts/wiki.local.json
+/config/sync.local.json
 /data/wiki/
 __pycache__/
 
@@ -37,6 +38,7 @@ __pycache__/
 /scripts/*
 !/scripts/server.ps1
 !/scripts/server_job.cs
+!/scripts/pull_wiki.py
 /tool/
 /test/
 /example/

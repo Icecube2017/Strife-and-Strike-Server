@@ -304,23 +304,24 @@ final class MatchStatistics {
     if (!modern || delta == 0) return;
     final key = switch (stat) {
       Stat.attack || Stat.defense => 'permanentStat',
-      Stat.maxHp => 'maxHp',
+      Stat.maxHp || Stat.minHp => 'maxHp',
       Stat.maxMp => 'maxMp',
       Stat.maxHand => 'maxHand',
     };
-    if (delta > 0) {
+    final signedBenefit = stat == Stat.minHp ? -delta : delta;
+    if (signedBenefit > 0) {
       scores.enhance(
         source.instanceId,
         target.instanceId,
         EnhancementScore.buffCleanse,
-        delta * rules[key],
+        signedBenefit * rules[key],
       );
     } else {
       scores.control(
         source.instanceId,
         target.instanceId,
         ControlScore.weakeningDispel,
-        -delta * rules[key],
+        -signedBenefit * rules[key],
       );
     }
   }

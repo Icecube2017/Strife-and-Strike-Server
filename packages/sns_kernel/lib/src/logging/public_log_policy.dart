@@ -77,6 +77,30 @@ Map<String, Object?> publicDiceChangeNumbers(Map<String, Object?> data) {
   }
 }
 
+/// The public log exposes only the point totals of each nominal attack die.
+List<int>? publicAttackRollParts(Map<String, Object?> data) {
+  final parts = data['rollParts'];
+  if (data['sides'] is! int ||
+      (data['sides']! as int) < 1 ||
+      parts is! List ||
+      parts.length < 2 ||
+      parts.length > 16 ||
+      parts.any((part) => part is! int || part < 0 || part > 1000000000)) {
+    return null;
+  }
+  final numbers = parts.cast<int>();
+  return numbers.fold<int>(0, (sum, value) => sum + value) == data['result']
+      ? numbers
+      : null;
+}
+
+String? publicAttackRollEquation(Map<String, Object?> data) {
+  final parts = publicAttackRollParts(data);
+  return parts == null
+      ? null
+      : "D${data['sides']}=${parts.join('+')}=${data['result']}";
+}
+
 /// Zero-cost internal facts remain available to recovery and rule triggers.
 bool hasPublicMpCost(Map<String, Object?> data) =>
     data['amount'] is num && (data['amount']! as num) > 0;
@@ -148,6 +172,7 @@ const publicLogEventTypes = {
   'cardsDrawn',
   'handRevealed',
   'cardsLost',
+  'stagedCardsSpent',
   'attackDiceGrowth',
   'actionMpRefunded',
   'cardTagRestricted',

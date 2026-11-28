@@ -5,11 +5,20 @@ extension _VariableEngine on GameKernel {
   bool _eventVariableInput(VariableInput input) =>
       input.source != VariableSource.literal &&
       input.source != VariableSource.expression &&
+      input.source != VariableSource.reference &&
       input.source != VariableSource.selfId &&
       input.source != VariableSource.selectedId &&
       input.source != VariableSource.variable;
 
   void _checkVariableInput(VariableInput input, String type) {
+    if (input.source == VariableSource.reference) {
+      final ref = input.value?.reference;
+      if (ref == null || !ref.startsWith('local.')) {
+        throw StateError('Local data reference required');
+      }
+      _checkReference(ref);
+      return;
+    }
     if (input.source == VariableSource.variable) {
       final d = _require(catalog.variables, input.variable ?? '');
       if (input.value != null ||
@@ -416,6 +425,9 @@ extension _VariableEngine on GameKernel {
       VariableSource.selectedId => target.instanceId,
       VariableSource.literal => _freezeVariable(input.literal),
       VariableSource.expression => _numberValue(input.value!, actor, target),
+      VariableSource.reference =>
+        _referenceValue(input.value!.reference!, actor, target) ??
+            (throw StateError('Bound local data is missing')),
       VariableSource.eventAmount => fact!.amount,
       VariableSource.eventTags => List<String>.unmodifiable(fact!.tags.keys),
       VariableSource.eventSource => fact!.source ?? '',

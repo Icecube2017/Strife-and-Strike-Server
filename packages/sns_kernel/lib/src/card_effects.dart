@@ -69,7 +69,7 @@ extension _CardEffects on GameKernel {
     int multiplier,
     void Function() complete,
   ) {
-    final others = _effectTargets(
+    final others = _effectRecipients(
       actor,
       const [],
       EffectTarget.others,
@@ -181,6 +181,10 @@ extension _CardEffects on GameKernel {
       if (viewer == choice.playerId) ...{
         'options': choice.options.map(Map<String, Object?>.of).toList(),
         ...choice.details,
+        if (choice.selectMultiple != null) ...{
+          'minOptions': choice.minOptions,
+          'maxOptions': choice.maxOptions,
+        },
       },
     };
   }
@@ -193,9 +197,31 @@ extension _CardEffects on GameKernel {
     final choice = state.choice!;
     if (command is! ChooseCommand ||
         command.choiceId != choice.id ||
-        player.id != choice.playerId ||
-        !choice.options.any((o) => o['optionId'] == command.optionId)) {
+        player.id != choice.playerId) {
       throw StateError('Invalid or stale choice');
+    }
+    final batch = command.optionIds;
+    if (batch == null) {
+      if (!choice.options.any((o) => o['optionId'] == command.optionId)) {
+        throw StateError('Invalid or stale choice');
+      }
+    } else {
+      final eligible = {
+        for (final option in choice.options)
+          if (option['done'] != true && option['enabled'] != false)
+            option['optionId'],
+      };
+      if (choice.selectMultiple == null ||
+          batch.length < choice.minOptions ||
+          batch.length > choice.maxOptions ||
+          batch.toSet().length != batch.length ||
+          !batch.every(eligible.contains) ||
+          (batch.length > 1 &&
+              choice.options.any(
+                (o) => o['exclusive'] == true && batch.contains(o['optionId']),
+              ))) {
+        throw StateError('Invalid choice selection');
+      }
     }
     if (validateOnly) return;
     final continuation = _choiceContinuation!;
@@ -205,7 +231,11 @@ extension _CardEffects on GameKernel {
     final previous = _choiceSourceContext;
     _choiceSourceContext = choice.details['source'] as Map<String, Object?>?;
     try {
-      continuation(command.optionId);
+      if (batch == null) {
+        continuation(command.optionId);
+      } else {
+        choice.selectMultiple!(batch);
+      }
     } finally {
       _choiceSourceContext = previous;
     }
@@ -240,6 +270,17 @@ extension _CardEffects on GameKernel {
       final prepared = _preparedCardChoices.removeFirst();
       prepared.$2();
       _flowSteps([_drainTriggers, () => complete(didChoose: prepared.$3)]);
+      return;
+    }
+    // Check before reading or shuffling the hand on the shared preview fork.
+    if (!effect.reveal &&
+        const {
+          ChoiceKind.takeCard,
+          ChoiceKind.discardCard,
+          ChoiceKind.returnCardToDeck,
+        }.contains(effect.kind) &&
+        _skipPendingPreviewHandChoice()) {
+      complete(didChoose: false);
       return;
     }
     final triggerContext = _currentTrigger;
@@ -564,6 +605,23 @@ extension _CardEffects on GameKernel {
           'cards': List<String>.unmodifiable(cards.map((c) => c.instanceId)),
         });
       case StealEffect():
+        // Pure stat theft shares its effect batch with any queued reactions.
+        if (effect.hp == 0 && _interactionRulesVersion >= 27) {
+          final attack = (effect.attack * multiplier).clamp(
+            0,
+            target.value(Stat.attack),
+          );
+          if (target == actor || attack == 0) return;
+          _effects(
+            actor,
+            [target.instanceId],
+            [
+              ModifyStat(Stat.attack, -attack, target: EffectTarget.selected),
+              ModifyStat(Stat.attack, attack),
+            ],
+          );
+          return;
+        }
         final hp = effect.hp * multiplier;
         _damage(actor, target, hp, DamageKind.lifeLoss);
         _heal(actor, actor, hp);
@@ -619,6 +677,14 @@ extension _CardEffects on GameKernel {
           'sourceCount': right.length,
           'targetCount': left.length,
         });
+        if (effect.equalizeActor) {
+          _draw(
+            actor,
+            (target.hand.length - actor.hand.length).clamp(0, 1000000),
+            source: actor,
+            reportHandGain: false,
+          );
+        }
         _handCountIncreased(actor, actorBefore, source: target);
         _handCountIncreased(target, targetBefore, source: actor);
       case SwapStatuses():
@@ -669,9 +735,12 @@ extension _CardEffects on GameKernel {
                   damageLimit: status.damageLimit,
                 ),
                 1,
-                anchorPlayerId: state.players
-                    .firstWhere((p) => p.character == from)
-                    .id,
+                anchorPlayerId: _interactionRulesVersion >= 32
+                    ? status.anchorPlayerId
+                    : state.players.firstWhere((p) => p.character == from).id,
+                decayAtAnchorEnd: _interactionRulesVersion >= 32
+                    ? status.decayAtAnchorEnd
+                    : null,
                 statisticsSource: actor,
               );
               final moved = to.statuses

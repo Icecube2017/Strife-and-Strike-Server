@@ -36,14 +36,22 @@ extension _BoundChoices on GameKernel {
             )
             .toList();
         candidates = eligible
-            .where((c) => _attackEffectTargetAllowed(c, attackPacket))
+            .where(
+              (c) =>
+                  _attackEffectTargetAllowed(c, attackPacket) &&
+                  (minimum <= 1 && chosen.isEmpty || !_blocksGroupEffects(c)),
+            )
             .toList();
         blockedCandidates = candidates.length != eligible.length;
       } finally {
         _abilityLocals = oldLocals;
         _currentTrigger = oldTrigger;
       }
-      if (chosen.length >= maximum || candidates.isEmpty) {
+      if (chosen.length >= maximum ||
+          (chosen.isNotEmpty &&
+              _blocksGroupEffects(_character(chosen.first))) ||
+          candidates.isEmpty ||
+          (blockedCandidates && chosen.length + candidates.length < minimum)) {
         if (chosen.length < minimum) {
           if (blockedCandidates) {
             complete(const []);
@@ -57,7 +65,11 @@ extension _BoundChoices on GameKernel {
       final resolved = <String, String>{};
       final options = <Map<String, Object?>>[
         for (final c in candidates)
-          {'optionId': state.id('option'), 'targetId': c.instanceId},
+          {
+            'optionId': state.id('option'),
+            'targetId': c.instanceId,
+            if (maximum > 1 && _blocksGroupEffects(c)) 'exclusive': true,
+          },
       ];
       for (final option in options) {
         resolved[option['optionId']! as String] = option['targetId']! as String;
@@ -71,6 +83,16 @@ extension _BoundChoices on GameKernel {
         playerId: player.id,
         kind: ChoiceKind.character,
         options: options,
+        minOptions: (minimum - chosen.length).clamp(0, minimum),
+        maxOptions: (maximum - chosen.length).clamp(0, resolved.length),
+        selectMultiple: _interactionRulesVersion >= 31 && maximum > 1
+            ? (ids) => complete(
+                List.unmodifiable([
+                  ...chosen,
+                  for (final id in ids) resolved[id]!,
+                ]),
+              )
+            : null,
         details: {
           'bind': effect.bind,
           'min': minimum,

@@ -15,7 +15,7 @@ extension _StagedTraitMechanisms on GameKernel {
     void Function() complete,
   ) {
     final entries = <(CharacterInstance, StatusInstance)>[
-      for (final target in _effectTargets(actor, selected, effect.target))
+      for (final target in _effectRecipients(actor, selected, effect.target))
         if (target.alive)
           for (final status in target.statuses)
             if (status.definition.id == effect.statusId) (target, status),

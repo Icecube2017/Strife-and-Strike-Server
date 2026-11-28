@@ -6,12 +6,16 @@ extension KernelAiDecisions on GameKernel {
   // cost modifier. Prune only when even that best case is unaffordable.
   bool _aiCardPrefixCanPay(CharacterInstance actor, List<CardInstance> prefix) {
     if (actor.noMp || identical(_automaticActor, actor)) return true;
+    final replaced = _repeatCardReplacements(actor, prefix);
     final traitsBlocked = _blocked(actor, (s) => s.blockTraits);
     final freeTags = traitsBlocked
         ? <String>{}
         : actor.traits.expand((t) => t.definition.freeCardTags).toSet();
     int lowerFee(CardInstance card) {
-      if (card.definition.tags.any(freeTags.contains)) return 0;
+      if (replaced.containsKey(card.instanceId) ||
+          card.definition.tags.any(freeTags.contains)) {
+        return 0;
+      }
       final base = card.definition.mpCost;
       final bonus = card.definition.actionCostBonus;
       return base + (bonus < 0 ? bonus * 2 : bonus);
@@ -37,7 +41,7 @@ extension KernelAiDecisions on GameKernel {
       final cap = status.definition.cardMpCap;
       if (cap != null && cap < minimum) minimum = cap;
     }
-    return minimum <= actor.mp;
+    return state.capFieldCardCost(actor, minimum) <= actor.mp;
   }
 
   String? aiCommandProblem(
@@ -469,6 +473,15 @@ extension KernelAiDecisions on GameKernel {
       phase = id == state.activePlayer.id ? 'action' : 'opportunity';
       if (id == state.activePlayer.id) {
         add(EndTurnCommand(id));
+        if (actor.nextActionCard != null && private['canPlayCards'] == true) {
+          for (final target in <String?>[
+            null,
+            for (final p in state.players.where((p) => p.character.alive))
+              p.character.instanceId,
+          ]) {
+            add(PlayCardsCommand(id, const [], targetId: target));
+          }
+        }
         if (private['canAttack'] == true) {
           for (final p in state.players.where(
             (p) => p.character.alive && p.id != id,
@@ -548,6 +561,10 @@ extension KernelAiDecisions on GameKernel {
                 ),
               );
             }
+            final replacements = _repeatCardReplacements(actor, batch);
+            final played = [
+              for (final card in batch) replacements[card.instanceId] ?? card,
+            ];
             for (final target in <String?>[
               null,
               for (final p in state.players.where((p) => p.character.alive))
@@ -557,10 +574,10 @@ extension KernelAiDecisions on GameKernel {
                 PlayCardsCommand(id, cardPrefix, targetId: target),
                 features: {
                   ...effectsFeatures(
-                    [for (final c in batch) ...c.definition.effects],
+                    [for (final c in played) ...c.definition.effects],
                     targets: target == null ? [] : [target],
                     attack: batch.every((c) => c.definition.attacks),
-                    bonus: batch.fold<int>(
+                    bonus: played.fold<int>(
                       0,
                       (n, c) => n + c.definition.attackBonus,
                     ),
@@ -590,6 +607,10 @@ extension KernelAiDecisions on GameKernel {
             ordered: true,
           )) {
             final ids = [for (final c in batch) c.instanceId];
+            final replacements = _repeatCardReplacements(actor, batch);
+            final played = [
+              for (final card in batch) replacements[card.instanceId] ?? card,
+            ];
             for (final target in <String?>[
               null,
               for (final p in state.players.where((p) => p.character.alive))
@@ -599,10 +620,10 @@ extension KernelAiDecisions on GameKernel {
                 PlayCardsCommand(id, ids, targetId: target),
                 features: {
                   ...effectsFeatures(
-                    [for (final c in batch) ...c.definition.effects],
+                    [for (final c in played) ...c.definition.effects],
                     targets: target == null ? [] : [target],
                     attack: batch.every((c) => c.definition.attacks),
-                    bonus: batch.fold<int>(
+                    bonus: played.fold<int>(
                       0,
                       (s, c) => s + c.definition.attackBonus,
                     ),

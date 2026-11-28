@@ -175,6 +175,35 @@ class GameService {
     );
   }
 
+  Future<RoomResponse> setMatchingReady(
+    String key,
+    String playerId, {
+    required String characterId,
+    required bool ready,
+  }) async => _startCompletedDraft(
+    await _rooms.setMatchingReady(
+      key,
+      playerId,
+      characterId: characterId,
+      ready: ready,
+    ),
+  );
+
+  Future<RoomResponse> requestMatchingSwap(
+    String key,
+    String playerId,
+    String targetPlayerId,
+  ) => _rooms.requestMatchingSwap(key, playerId, targetPlayerId);
+
+  Future<RoomResponse> resolveMatchingSwap(
+    String key,
+    String playerId,
+    String requestId,
+    MatchingSwapDecision decision,
+  ) async => _startCompletedDraft(
+    await _rooms.resolveMatchingSwap(key, playerId, requestId, decision),
+  );
+
   Future<RoomResponse> _startCompletedDraft(RoomResponse view) async {
     if (view.phase == 'selectionComplete') {
       if (!_starting.contains(view.roomId)) {
@@ -267,8 +296,20 @@ class GameService {
       _kernel.preview(gameId, request);
   Stream<Map<String, Object?>> subscribeForPlayer(
     String gameId,
-    String playerId,
-  ) => _kernel.subscribeForPlayer(gameId, playerId);
-  Stream<Map<String, Object?>> subscribe(String gameId) =>
-      _kernel.subscribe(gameId);
+    String playerId, {
+    bool includeEmojis = false,
+  }) => _kernel.subscribeForPlayer(
+    gameId,
+    playerId,
+    includeEmojis: includeEmojis,
+  );
+  Stream<Map<String, Object?>> subscribe(
+    String gameId, {
+    bool includeEmojis = false,
+  }) => _kernel.subscribe(gameId, includeEmojis: includeEmojis);
+  void sendEmoji(String gameId, String playerId, String emojiId) =>
+      _kernel.sendEmoji(gameId, playerId, emojiId);
+  bool canReceiveEmojis(String gameId, String playerId) =>
+      _rooms.isSpectatorForGame(gameId, playerId) ||
+      _kernel.isGamePlayer(gameId, playerId);
 }

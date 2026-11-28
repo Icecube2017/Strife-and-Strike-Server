@@ -217,6 +217,18 @@ final class MechanismValidator {
     }
     if (trait.endMarkCount < 0) throw StateError('Invalid end mark count');
 
+    if (trait.mechanisms.get<PlayedCardRecoveryRule>() case final rule?) {
+      if (rule.divisor < 1) throw StateError('Invalid played card divisor');
+    }
+    if (trait.mechanisms.get<RepeatCardReplacementRule>() case final rule?) {
+      final variable = _require(catalog.variables, rule.variable);
+      if (rule.plays < 1 ||
+          variable.type != VariableType.map ||
+          variable.scope != VariableScope.owner ||
+          variable.reset != CounterReset.never) {
+        throw StateError('Invalid repeat card replacement');
+      }
+    }
     if (trait.mechanisms.get<RotatingCardEffects>() case final rule?) {
       final variable = _require(catalog.variables, rule.variable);
       if (rule.entries.isEmpty ||

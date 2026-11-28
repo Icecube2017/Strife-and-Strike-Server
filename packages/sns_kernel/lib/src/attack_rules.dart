@@ -1,6 +1,10 @@
 part of 'engine.dart';
 
 extension _AttackRules on GameKernel {
+  bool _blocksGroupEffects(CharacterInstance target) =>
+      !_blocked(target, (s) => s.blockTraits) &&
+      target.traits.any((t) => t.definition.blocksGroupEffects);
+
   bool _attackEffectTargetAllowed(
     CharacterInstance target,
     AttackPacket? packet,
@@ -10,7 +14,9 @@ extension _AttackRules on GameKernel {
       target.instanceId == packet.sourceId ||
       _blocked(target, (s) => s.blockTraits) ||
       !target.traits.any(
-        (t) => t.definition.incomingAttack?.blockGroupAttackEffects == true,
+        (t) =>
+            t.definition.blocksGroupEffects ||
+            t.definition.incomingAttack?.blockGroupAttackEffects == true,
       );
 
   bool _incomingAttackTargetAllowed(
@@ -256,26 +262,44 @@ extension _AttackRules on GameKernel {
     String? actionId,
     bool fixedMaximum = false,
     String? rerollOf,
+    Map<int, int> lockedDice = const {},
   }) {
-    var faces = sides;
+    final enabled = !fixedMaximum && !_blocked(actor, (s) => s.blockTraits);
+    final transform = enabled
+        ? actor.traits
+              .map((t) => t.definition.attackDiceRule)
+              .whereType<AttackDiceRule>()
+              .firstOrNull
+        : null;
+    final sequence = enabled && transform == null
+        ? actor.traits
+              .map((t) => t.definition.attackDiceSequence)
+              .whereType<AttackDiceSequence>()
+              .firstOrNull
+        : null;
+    final faces = transform?.mode == AttackDiceMode.facesOffset
+        ? (sides + transform!.offset).clamp(1, 1024)
+        : sequence?.replaceDiceSides == true
+        ? sequence!.diceSides
+        : sides;
     final dice = <DieSpec>[];
     final values = <int>[];
+    final forcedValues = <int, int>{};
     for (var i = 0; i < count; i++) {
+      final forced = lockedDice[i] ?? _consumeNextRollResult(actor);
+      if (forced != null) {
+        forcedValues[i] = forced;
+        dice.add(DieSpec(sides: faces, fixedValue: forced));
+        values.add(forced);
+        continue;
+      }
       if (fixedMaximum) {
         dice.add(DieSpec(sides: sides, fixedValue: sides));
         values.add(sides);
         continue;
       }
-      final enabled = !_blocked(actor, (s) => s.blockTraits);
-      final transform = enabled
-          ? actor.traits
-                .map((t) => t.definition.attackDiceRule)
-                .whereType<AttackDiceRule>()
-                .firstOrNull
-          : null;
       if (transform != null) {
         if (transform.mode == AttackDiceMode.facesOffset) {
-          faces = (sides + transform.offset).clamp(1, 1024);
           dice.add(DieSpec(sides: faces));
           values.add(_nextInt(faces) + 1);
           continue;
@@ -297,17 +321,10 @@ extension _AttackRules on GameKernel {
         });
         continue;
       }
-      final sequence = enabled
-          ? actor.traits
-                .map((t) => t.definition.attackDiceSequence)
-                .whereType<AttackDiceSequence>()
-                .firstOrNull
-          : null;
       if (sequence != null) {
         final cell = _variableCell(sequence.positionVariable, actor);
         final index = (cell.value as num).toInt() % sequence.values.length;
         cell.value = (index + 1) % sequence.values.length;
-        faces = sequence.replaceDiceSides ? sequence.diceSides : sides;
         final value = sequence.values[index];
         dice.add(DieSpec(fixedValue: value));
         values.add(value);
@@ -326,9 +343,23 @@ extension _AttackRules on GameKernel {
         ),
         spec: DiceSpec(nominalSides: faces, nominalCount: count, dice: dice),
         values: values,
+        forcedValues: forcedValues,
         rerollOf: rerollOf,
       ),
     );
+  }
+
+  Map<String, Object?> _attackRollJudgements(RollResult roll) {
+    final count = roll.spec.nominalCount;
+    if (_interactionRulesVersion < 29 ||
+        roll.context.purpose != RollPurpose.attack ||
+        count == 1) {
+      return const {};
+    }
+    return {
+      'sides': roll.spec.nominalSides,
+      'rollParts': roll.nominalValues.toList(),
+    };
   }
 
   void _modifyAttackPower(

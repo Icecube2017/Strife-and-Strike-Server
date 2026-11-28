@@ -6,12 +6,14 @@ class CreateRoomRequest {
   final String hostPlayerName;
   final int maxPlayers;
   final RoomRules rules;
+  final RoomMode mode;
 
   CreateRoomRequest({
     required this.hostPlayerId,
     required this.hostPlayerName,
     this.maxPlayers = 4,
     this.rules = const RoomRules(),
+    this.mode = RoomMode.brawl,
   });
 
   factory CreateRoomRequest.fromJson(Map<String, dynamic> json) =>
@@ -20,6 +22,7 @@ class CreateRoomRequest {
         hostPlayerName: json['hostPlayerName'] as String,
         maxPlayers: (json['maxPlayers'] as int?) ?? 4,
         rules: RoomRules.fromJson(json['rules']),
+        mode: RoomMode.values.byName(json['mode'] as String? ?? 'brawl'),
       );
 }
 
@@ -37,12 +40,38 @@ class JoinRoomRequest {
       );
 }
 
+final class CharacterSwapRequest {
+  const CharacterSwapRequest(this.id, this.fromPlayerId, this.toPlayerId);
+
+  final String id, fromPlayerId, toPlayerId;
+
+  bool involves(String playerId) =>
+      fromPlayerId == playerId || toPlayerId == playerId;
+
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'fromPlayerId': fromPlayerId,
+    'toPlayerId': toPlayerId,
+  };
+
+  factory CharacterSwapRequest.fromJson(Map<String, dynamic> json) =>
+      CharacterSwapRequest(
+        json['id'] as String,
+        json['fromPlayerId'] as String,
+        json['toPlayerId'] as String,
+      );
+}
+
 /// 房间信息响应
 class RoomResponse {
   final String roomId;
   final String status; // Compatibility field; clients should read phase.
   final List<String> playerIds;
   final RoomRules rules;
+  final RoomMode mode;
+  final List<String> pickPlayerIds;
+  final List<String> confirmedPlayerIds;
+  final List<CharacterSwapRequest> swapRequests;
   final String? roomCode;
   final String? hostPlayerId;
   final String? gameId;
@@ -75,6 +104,10 @@ class RoomResponse {
     this.maxPlayers = 4,
     this.players = const [],
     this.rules = const RoomRules(),
+    this.mode = RoomMode.brawl,
+    this.pickPlayerIds = const [],
+    this.confirmedPlayerIds = const [],
+    this.swapRequests = const [],
     this.spectatorIds = const {},
   });
 
@@ -96,5 +129,14 @@ class RoomResponse {
     'status': status,
     'playerIds': playerIds,
     'rules': rules.toJson(),
+    'mode': mode.name,
+    if (mode == RoomMode.matching) ...{
+      'pickPlayerIds': pickPlayerIds,
+      'confirmedPlayerIds': confirmedPlayerIds,
+      'swapRequests': [
+        for (final request in swapRequests)
+          if (viewerId != null && request.involves(viewerId)) request.toJson(),
+      ],
+    },
   };
 }

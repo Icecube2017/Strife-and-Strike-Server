@@ -74,7 +74,13 @@ extension _AbilityFlow on GameKernel {
     List<String> targets,
   ) {
     for (final e in effects) {
-      if (e is SelectOptionEffect) {
+      if (e is ResolveEffect) {
+        _validateAbilityTargets([e.effect], targets);
+      } else if (e is TransferResource &&
+          (e.from == EffectTarget.selected || e.to == EffectTarget.selected) &&
+          targets.length != 1) {
+        throw StateError('Resource transfer requires one selected character');
+      } else if (e is SelectOptionEffect) {
         for (final option in e.options) {
           _validateAbilityTargets(option.effects, targets);
         }
@@ -236,9 +242,45 @@ extension _AbilityFlow on GameKernel {
       _checkPreviewEffect(effect);
 
       void next() => run(index + 1);
+      if (effect is SpendStagedCards) {
+        context(
+          () => _spendStagedCards(
+            actor,
+            effect,
+            () => context(next),
+            number: numberSnapshot,
+          ),
+        );
+        return;
+      }
+      if (effect is ResolveEffect) {
+        context(
+          () => _resolveContentResult(
+            actor,
+            selected,
+            effect,
+            () => context(next),
+            multiplier: multiplier,
+            packet: attackPacket,
+          ),
+        );
+        return;
+      }
+      if (_isContentExtension(effect)) {
+        context(
+          () => _executeContentExtension(actor, selected, effect, multiplier),
+        );
+        proceed(next);
+        return;
+      }
       if (effect is GenerateChosenCard) {
         context(() {
           void generate(CardDefinition definition, String? target) {
+            if (effect.use == GeneratedCardUse.nextAction) {
+              actor.nextActionCard = CardInstance(state.id('card'), definition);
+              next();
+              return;
+            }
             if (effect.use == GeneratedCardUse.nextAttack) {
               actor.preparedCards.add(
                 CardInstance(state.id('card'), definition),
@@ -345,6 +387,21 @@ extension _AbilityFlow on GameKernel {
             );
           }
         });
+        return;
+      }
+      if (effect is SelectCharacters) {
+        context(
+          () => _selectCharacters(
+            actor,
+            selected,
+            effect,
+            enemiesOnly:
+                _interactionRulesVersion >= 23 &&
+                skillTargeting &&
+                _boundTargetsHarm(effect.bind, effects.skip(index + 1)),
+          ),
+        );
+        next();
         return;
       }
       if (effect is WithTargets) {
@@ -486,7 +543,7 @@ extension _AbilityFlow on GameKernel {
       if (effect is ConditionalEffect || effect is RollEffect) {
         var targets = <CharacterInstance>[];
         context(() {
-          targets = _effectTargets(
+          targets = _effectRecipients(
             actor,
             selected,
             effect.target,
@@ -575,7 +632,7 @@ extension _AbilityFlow on GameKernel {
       if (effect is DamageEffect || effect is TransferReceivedDamage) {
         var targets = <CharacterInstance>[];
         context(() {
-          targets = _effectTargets(
+          targets = _effectRecipients(
             actor,
             selected,
             effect.target,
@@ -681,7 +738,7 @@ extension _AbilityFlow on GameKernel {
       if (effect is ModifyStat && effect.stat == Stat.maxHp) {
         var targets = <CharacterInstance>[];
         context(() {
-          targets = _effectTargets(
+          targets = _effectRecipients(
             actor,
             selected,
             effect.target,
@@ -746,10 +803,11 @@ extension _AbilityFlow on GameKernel {
         modify(0);
         return;
       }
-      if (effect is StealEffect) {
+      if (effect is StealEffect &&
+          (effect.hp != 0 || _interactionRulesVersion < 27)) {
         var targets = <CharacterInstance>[];
         context(() {
-          targets = _effectTargets(
+          targets = _effectRecipients(
             actor,
             selected,
             effect.target,
@@ -798,7 +856,7 @@ extension _AbilityFlow on GameKernel {
       if (effect is StealLife) {
         var targets = <CharacterInstance>[];
         context(() {
-          targets = _effectTargets(
+          targets = _effectRecipients(
             actor,
             selected,
             effect.target,
@@ -935,6 +993,10 @@ extension _AbilityFlow on GameKernel {
           e is ChooseCards ||
           e is ChooseObjects ||
           e is ChooseTargets ||
+          e is SelectCharacters ||
+          e is SpendStagedCards ||
+          e is ResolveEffect ||
+          _isContentExtension(e) ||
           e is WithTargets ||
           e is SettleStatus ||
           e is UseTimeReserve ||
@@ -942,7 +1004,7 @@ extension _AbilityFlow on GameKernel {
           e is DiceContest ||
           e is DamageEffect ||
           e is TransferReceivedDamage ||
-          e is StealEffect ||
+          (e is StealEffect && (e.hp != 0 || _interactionRulesVersion < 27)) ||
           e is StealLife ||
           (e is ModifyStat && e.stat == Stat.maxHp),
     )) {
@@ -1239,6 +1301,13 @@ extension _AbilityFlow on GameKernel {
     CharacterInstance actor,
     CharacterInstance target,
   ) {
+    if (v.operation == ValueOperation.ifElse) {
+      final chosen = _conditionMatches(v.when, actor, target) ? 0 : 1;
+      return (v.constant +
+              _numberValue(v.arguments[chosen], actor, target) * v.factor)
+          .clamp(-1000000000, 1000000000)
+          .toDouble();
+    }
     final a = v.arguments.map((e) => _numberValue(e, actor, target)).toList();
     final result = switch (v.operation!) {
       ValueOperation.add => a.fold<double>(0, (n, x) => n + x),
@@ -1250,6 +1319,14 @@ extension _AbilityFlow on GameKernel {
       ValueOperation.max => a.reduce((x, y) => x > y ? x : y),
       ValueOperation.floor => a.single.floorToDouble(),
       ValueOperation.ceil => a.single.ceilToDouble(),
+      ValueOperation.abs => a.single.abs(),
+      ValueOperation.clamp =>
+        a[1] > a[2]
+            ? throw StateError('Clamp minimum exceeds maximum')
+            : a[0].clamp(a[1], a[2]).toDouble(),
+      ValueOperation.ifElse => throw StateError(
+        'Conditional expression must be lazy',
+      ),
     };
     return (v.constant + result * v.factor)
         .clamp(-1000000000, 1000000000)
@@ -1260,6 +1337,7 @@ extension _AbilityFlow on GameKernel {
     yield value;
     for (final child in [
       ...value.arguments,
+      ..._conditionValues(value.when),
       if (value.variableIndex != null) value.variableIndex!,
       if (value.collection != null) ..._collectionValues(value.collection!),
     ]) {
@@ -1293,10 +1371,22 @@ extension _AbilityFlow on GameKernel {
       }
     } else if (condition is LivingCountCondition) {
       yield* _conditionValues(condition.when);
+    } else if (condition is HasStatusQueryCondition) {
+      yield* _statusQueryValues(condition.query);
+      if (condition.query.source != null) {
+        yield EffectValue(reference: condition.query.source);
+      }
+      if (condition.query.selection != null) {
+        yield EffectValue(reference: condition.query.selection);
+      }
     }
   }
 
   Iterable<EffectValue> _effectValues(EffectDefinition effect) sync* {
+    if (effect is ResolveEffect) yield* _effectValues(effect.effect);
+    if (effect is TransferResource) yield effect.amount;
+    if (effect is RestrictionEffect) yield* _cardQueryValues(effect.query);
+    if (effect is ChangeSkills) yield* _skillQueryValues(effect.query);
     yield* _queryEffectValues(effect);
     final values = <EffectValue?>[
       if (effect is ChooseCards) ...[effect.minimum, effect.maximum],
@@ -1338,6 +1428,15 @@ extension _AbilityFlow on GameKernel {
   }
 
   void _checkValue(EffectValue v, [int depth = 0]) {
+    if ((v.field == ValueField.cardTagOccurrences ||
+            v.field == ValueField.eventTagOccurrences) &&
+        v.tags.length != 1) {
+      throw StateError('Tag occurrence count requires exactly one tag');
+    }
+    if ((v.operation == ValueOperation.ifElse) != (v.when != null)) {
+      throw StateError('Numeric if requires when, then and else');
+    }
+    if (v.when != null) _checkChoiceCondition(v.when, depth + 1);
     if ((v.field == ValueField.collection) != (v.collection != null)) {
       throw StateError('Collection query definition required');
     }
@@ -1384,8 +1483,12 @@ extension _AbilityFlow on GameKernel {
       final valid = switch (v.operation!) {
         ValueOperation.subtract ||
         ValueOperation.divide ||
-        ValueOperation.modulo => n == 2,
-        ValueOperation.floor || ValueOperation.ceil => n == 1,
+        ValueOperation.modulo ||
+        ValueOperation.ifElse => n == 2,
+        ValueOperation.floor ||
+        ValueOperation.ceil ||
+        ValueOperation.abs => n == 1,
+        ValueOperation.clamp => n == 3,
         _ => n > 0,
       };
       if (!valid) throw StateError('Invalid expression arity');
@@ -1456,7 +1559,6 @@ extension _AbilityFlow on GameKernel {
         final iv = effect.intensity == null
             ? null
             : _amount(0, effect.intensity, actor, target) * multiplier;
-        if ((sv ?? 0) <= 0 && (iv ?? 0) <= 0) continue;
         final stacks =
             sv ??
             (effect.initialStacks == null
@@ -1468,6 +1570,13 @@ extension _AbilityFlow on GameKernel {
                   (effect.initialIntensity == null
                       ? null
                       : _amount(0, effect.initialIntensity, actor, target));
+        final zeroIntensityAttachment =
+            missing.definition.minimumIntensity == 0 &&
+            (stacks ?? 0) > 0 &&
+            intensity == 0;
+        if ((sv ?? 0) <= 0 && (iv ?? 0) <= 0 && !zeroIntensityAttachment) {
+          continue;
+        }
         if (stacks == null || intensity == null) {
           throw StateError('Missing initial status values');
         }
@@ -1543,7 +1652,7 @@ extension _AbilityFlow on GameKernel {
       }
       status.stacks = stacks.clamp(1, status.definition.maxStacks ?? 1000000);
       status.intensity = intensity.clamp(
-        1,
+        status.definition.minimumIntensity,
         status.definition.maxIntensity ?? 1000000,
       );
       _performance.statusChange(
@@ -1577,7 +1686,7 @@ extension _AbilityFlow on GameKernel {
     List<String> selected,
     TransferStatus effect,
   ) {
-    final destinations = _effectTargets(
+    final destinations = _effectRecipients(
       actor,
       selected,
       effect.to,

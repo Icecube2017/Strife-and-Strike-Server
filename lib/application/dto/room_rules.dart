@@ -2,6 +2,8 @@ import 'package:sns_server/domain/kernel/kernel.dart';
 
 enum RoomTeamMode { freeForAll, twoTeams, threeTeams }
 
+enum RoomMode { brawl, matching }
+
 /// Lobby settings freeze before drafting; only combat settings enter the kernel.
 final class RoomRules {
   const RoomRules({
@@ -23,6 +25,34 @@ final class RoomRules {
   final RoomTeamMode teamMode;
   static const responseTimeoutOptions = [30, 60, 90, 120];
   final int responseTimeoutSeconds;
+
+  factory RoomRules.matchingFromJson(Object? value, {RoomRules? previous}) {
+    const keys = {
+      'banEnabled',
+      'bansPerPlayer',
+      'finalDuel',
+      'responseTimeoutSeconds',
+    };
+    if (value != null &&
+        (value is! Map<String, dynamic> ||
+            value.keys.any((k) => !keys.contains(k)))) {
+      throw const FormatException('Only matching room rules can be changed');
+    }
+    final base = previous?.toJson() ?? const <String, Object?>{};
+    return RoomRules.fromJson({
+      for (final key in keys)
+        if (base.containsKey(key)) key: base[key],
+      ...?value as Map<String, dynamic>?,
+    }).forMatching();
+  }
+
+  RoomRules forMatching() => RoomRules(
+    teamMode: RoomTeamMode.twoTeams,
+    banEnabled: banEnabled,
+    bansPerPlayer: bansPerPlayer,
+    finalDuel: finalDuel,
+    responseTimeoutSeconds: responseTimeoutSeconds,
+  );
   factory RoomRules.fromJson(Object? value, {bool restored = false}) {
     if (value == null) {
       return RoomRules(randomSeats: !restored);

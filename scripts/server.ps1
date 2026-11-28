@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Position = 0)]
-    [ValidateSet('start', 'stop', 'restart', 'status', 'signal')]
+    [ValidateSet('start', 'stop', 'restart', 'status', 'signal', 'close-rooms')]
     [string]$Action = 'start',
     [ValidateRange(1, 65535)][int]$Port = 22216,
     [string]$Hostname = '127.0.0.1',
@@ -9,7 +9,8 @@ param(
     [ValidateRange(1, 60)][int]$StopTimeoutSeconds = 8,
     [ValidateRange(5, 300)][int]$StartupTimeoutSeconds = 60,
     [switch]$Force,
-    [int]$ChildProcessId
+    [int]$ChildProcessId,
+    [string]$DatabasePath
 )
 
 Set-StrictMode -Version Latest
@@ -133,7 +134,7 @@ function Stop-Child {
     $script:job = $null
 }
 
-function Find-DartCommand {
+function Find-DartExecutable {
     $dartCommand = Get-Command dart -CommandType Application -ErrorAction Stop | Select-Object -First 1
     $dartDirectory = Split-Path -Parent $dartCommand.Source
     $candidates = @(
@@ -142,6 +143,11 @@ function Find-DartCommand {
     )
     $dartExe = $candidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
     if (-not $dartExe) { throw 'Cannot find dart.exe. Add the Flutter or Dart SDK bin directory to PATH.' }
+    return $dartExe
+}
+
+function Find-DartCommand {
+    $dartExe = Find-DartExecutable
     $cacheCandidates = @()
     if ($env:PUB_CACHE) { $cacheCandidates += $env:PUB_CACHE }
     $frogCommand = Get-Command dart_frog -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
@@ -197,6 +203,17 @@ try {
         exit 0
     }
 
+    if ($Action -eq 'close-rooms' -and (Test-Running)) {
+        $current = Read-State
+        if (-not $DatabasePath -and $null -ne $current -and $current.PSObject.Properties['databasePath']) {
+            $DatabasePath = $current.databasePath
+        }
+        Send-Control $stopName
+        $deadline = [DateTime]::UtcNow.AddSeconds($StopTimeoutSeconds + 12)
+        while ((Test-Running) -and [DateTime]::UtcNow -lt $deadline) { Start-Sleep -Milliseconds 100 }
+        if (Test-Running) { throw 'Server did not stop. No rooms were changed.' }
+    }
+
     if ($Action -eq 'stop' -or $Action -eq 'restart') {
         if (Test-Running) {
             if ($Action -eq 'stop') {
@@ -240,6 +257,37 @@ try {
     try { $ownsMutex = $mutex.WaitOne(0) }
     catch [Threading.AbandonedMutexException] { $ownsMutex = $true }
     if (-not $ownsMutex) { throw "This server is already managed on port $Port. Use run.bat restart / stop / status." }
+    Set-Location -LiteralPath $root
+    $effectiveDatabase = if ($env:SQLITE_PATH) { $env:SQLITE_PATH } else { 'data/server/sns.sqlite' }
+    if ($effectiveDatabase -ne ':memory:' -and -not [IO.Path]::IsPathRooted($effectiveDatabase)) {
+        $effectiveDatabase = [IO.Path]::GetFullPath((Join-Path $root $effectiveDatabase))
+    }
+    if ($Action -eq 'close-rooms') {
+        Import-Native
+        if ([SnsServerControl.ServerJob]::ListeningProcessIds($Port).Count -gt 0) {
+            throw "Stop the unmanaged server on port $Port before closing rooms."
+        }
+        $target = if ($DatabasePath) { $DatabasePath } else { $effectiveDatabase }
+        if (-not (Test-Path -LiteralPath $target -PathType Leaf)) {
+            throw "Server database does not exist: $target"
+        }
+        $target = (Resolve-Path -LiteralPath $target).ProviderPath
+        $dartExe = Find-DartExecutable
+        $packages = Join-Path $root '.dart_tool/package_config.json'
+        $nativeLibraries = Join-Path $root '.dart_tool/lib'
+        $sqliteLibrary = Join-Path $nativeLibraries 'sqlite3.dll'
+        if ((Test-Path -LiteralPath $packages -PathType Leaf) -and
+            (Test-Path -LiteralPath $sqliteLibrary -PathType Leaf)) {
+            # Reuse the native asset rather than having Dart replace a loaded DLL.
+            $env:PATH = $nativeLibraries + ';' + $env:PATH
+            & $dartExe "--packages=$packages" bin/close_all_rooms.dart $target
+        }
+        else {
+            & $dartExe run bin/close_all_rooms.dart $target
+        }
+        if ($LASTEXITCODE -ne 0) { throw "Room maintenance exited with code $LASTEXITCODE." }
+        exit 0
+    }
     # A crashed supervisor may leave metadata behind; never display it for this new run.
     if (Test-Path -LiteralPath $statePath) { [IO.File]::Delete($statePath) }
     $stopEvent = [Threading.EventWaitHandle]::new($false, [Threading.EventResetMode]::AutoReset, $stopName)
@@ -264,7 +312,7 @@ try {
         $script:job = [SnsServerControl.ServerJob]::new($jobName)
         $script:job.Start($command.executable, [string[]]$command.arguments, $root, $logPath)
         $script:reader = [IO.StreamReader]::new([IO.FileStream]::new($logPath, [IO.FileMode]::Open, [IO.FileAccess]::Read, ([IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete)), [Text.Encoding]::UTF8)
-        $script:state = [ordered]@{ phase = 'starting'; supervisorPid = $PID; childPid = $script:job.ProcessId; processIds = @(); hostname = $Hostname; port = $Port; generation = $generation; startedAt = [DateTime]::UtcNow.ToString('o'); logPath = $logPath }
+        $script:state = [ordered]@{ phase = 'starting'; supervisorPid = $PID; childPid = $script:job.ProcessId; processIds = @(); hostname = $Hostname; port = $Port; generation = $generation; startedAt = [DateTime]::UtcNow.ToString('o'); logPath = $logPath; databasePath = $effectiveDatabase }
         Write-State 'starting'
         Write-Host "[server] Starting http://${Hostname}:$Port | log: $logPath"
         $deadline = [DateTime]::UtcNow.AddSeconds($StartupTimeoutSeconds)

@@ -39,7 +39,7 @@ extension _ResponseEngine on GameKernel {
       final cap = status.definition.cardMpCap;
       if (cap != null && cost > cap) cost = cap;
     }
-    return actor.noMp ? 0 : cost;
+    return actor.noMp ? 0 : state.capFieldCardCost(actor, cost);
   }
 
   List<CardInstance> _responseCards(
@@ -158,6 +158,10 @@ extension _ResponseEngine on GameKernel {
           resolve: (complete) {
             if (card.definition.response == CardResponse.counterDodge) {
               attack.cards = List.unmodifiable([...attack.cards, card]);
+              final observed = _observedAction;
+              if (observed?.actor == actor) {
+                observed!.attachedHandCards.add(card.instanceId);
+              }
               complete();
             } else {
               _runCardEffects(actor, [actor.instanceId], [card], complete);
@@ -267,6 +271,15 @@ extension _ResponseEngine on GameKernel {
             pending.kind == PendingKind.attack);
   }
 
+  bool _allowsOwnAttackResponse(
+    SkillDefinition skill,
+    PendingResolution pending,
+  ) =>
+      _interactionRulesVersion >= 32 &&
+      pending.kind == PendingKind.attack &&
+      (skill.allowOwnDiceResponse ||
+          skill.mechanism == SkillMechanism.copyPublicSkill);
+
   int _remainingCardDice(PendingResolution pending) =>
       pending.forcedDiceSides ??
       pending.cards.fold<int>(
@@ -303,7 +316,8 @@ extension _ResponseEngine on GameKernel {
     final actor = player.character;
     if (_interactionRulesVersion >= 2 &&
         pending.kind != PendingKind.dice &&
-        player.id == pending.actorId) {
+        player.id == pending.actorId &&
+        !_allowsOwnAttackResponse(skill.definition, pending)) {
       return 'requiresOtherActor';
     }
     if (skill.definition.passive) return 'passiveSkill';
@@ -311,7 +325,8 @@ extension _ResponseEngine on GameKernel {
         pending.kind != PendingKind.attack) {
       return 'requiresAttack';
     }
-    if (pending.diceLocked &&
+    if ((pending.diceLocked ||
+            pending.diceRoll?.forcedValues.isNotEmpty == true) &&
         _walkEffects(skill.definition.effects).any((e) => e is SetDiceResult)) {
       return 'diceLocked';
     }
@@ -433,7 +448,12 @@ extension _ResponseEngine on GameKernel {
           pending.kind != PendingKind.dice &&
           player.id == pending.actorId) {
         if (_recordingTrait(player, pending) != null ||
-            _responseCards(player, pending).isNotEmpty) {
+            _responseCards(player, pending).isNotEmpty ||
+            player.character.skills.any(
+              (s) =>
+                  _allowsOwnAttackResponse(s.definition, pending) &&
+                  _responseProblem(player, s, pending) == null,
+            )) {
           pending.responders.add(player.id);
         }
         continue;
@@ -575,8 +595,10 @@ extension _ResponseEngine on GameKernel {
           pending.responseExpired) {
         throw StateError('Stale response');
       }
+      final reserved = pending.responseSelections[player.id];
       if (_interactionRulesVersion >= 23 &&
-          pending.responseSelections.containsKey(player.id)) {
+          reserved != null &&
+          (_interactionRulesVersion < 31 || reserved == command.optionId)) {
         throw StateError('Response is already reserved');
       }
       final options = _privateResponseWindow(player.id)!['options']! as List;
@@ -776,6 +798,7 @@ extension _ResponseEngine on GameKernel {
                       actionId: pending.id,
                       fixedMaximum: pending.diceLocked,
                       rerollOf: pending.diceRoll?.id,
+                      lockedDice: pending.diceRoll?.forcedValues ?? const {},
                     );
                     diceSides = roll.spec.nominalSides;
                     _event('diceRolled', {
@@ -786,6 +809,7 @@ extension _ResponseEngine on GameKernel {
                       'rollId': roll.id,
                       'roll': roll.toJson(),
                       'reroll': true,
+                      ..._attackRollJudgements(roll),
                     });
                     return roll;
                   },
@@ -801,7 +825,9 @@ extension _ResponseEngine on GameKernel {
                       ..diceResult = result
                       ..rerolled = true;
                   },
-                  locked: pending.diceLocked,
+                  locked:
+                      pending.diceLocked ||
+                      pending.diceRoll?.forcedValues.isNotEmpty == true,
                 );
               }
             case CancelSkill():
@@ -1138,6 +1164,7 @@ extension _ResponseEngine on GameKernel {
             canSubmit &&
             !pending.responseExpired &&
             (_interactionRulesVersion < 23 ||
+                _interactionRulesVersion >= 31 ||
                 pending.responseSelections[playerId] == null),
         'preparingOptionId': pending.responseSelections[playerId],
         'expired': pending.responseExpired,
@@ -1194,7 +1221,8 @@ extension _ResponseEngine on GameKernel {
         for (final skill in player.character.skills)
           if (_interactionRulesVersion < 2 ||
               pending.kind == PendingKind.dice ||
-              playerId != pending.actorId)
+              playerId != pending.actorId ||
+              _allowsOwnAttackResponse(skill.definition, pending))
             {
               'optionId': 'skill:${skill.instanceId}',
               'kind': 'useSkill',

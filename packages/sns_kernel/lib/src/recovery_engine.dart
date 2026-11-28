@@ -181,7 +181,8 @@ extension KernelRecovery on GameKernel {
           .._statusChoiceQueryVersion = queryVersion
           .._damageAmountVersion = saved['damageAmountVersion'] as int? ?? 0;
     final interactionVersion = saved['interactionRulesVersion'] as int? ?? 0;
-    if (interactionVersion < 0 || interactionVersion > 23) {
+    if (interactionVersion < 0 ||
+        interactionVersion > GameKernel._latestInteractionRulesVersion) {
       throw StateError('Unsupported interaction rules');
     }
     game._interactionRulesVersion = interactionVersion;
@@ -322,6 +323,7 @@ extension KernelRecovery on GameKernel {
     );
     clone.state.pending?.submissions.clear();
     clone._observedAction?.recordingSelections.clear();
+    clone._skipHandChoicesForPendingPreview = true;
     return clone;
   }
 }

@@ -6,8 +6,18 @@ import 'package:sns_server/application/dto/room_rules.dart';
 import 'package:sns_server/infrastructure/repo/room_repo.dart';
 
 part 'room_expiration.dart';
+part 'matching_draft.dart';
 
-enum RoomStatus { waiting, banning, selecting, ready, starting, inGame, closed }
+enum RoomStatus {
+  waiting,
+  banning,
+  selecting,
+  confirming,
+  ready,
+  starting,
+  inGame,
+  closed,
+}
 
 /// Lobby selection, not a mutable combat character. The kernel creates instances.
 final class RoomPlayer {
@@ -30,6 +40,7 @@ class Room {
     String? hostPlayerId,
     this.maxPlayers = 4,
     this.rules = const RoomRules(),
+    this.mode = RoomMode.brawl,
     this.status = RoomStatus.waiting,
     this.roomCode,
     this.version = 0,
@@ -38,9 +49,13 @@ class Room {
     List<String> characterPool = const [],
     Map<String, List<String>> bans = const {},
     Set<String> spectators = const {},
+    Set<String> confirmedPlayers = const {},
+    List<CharacterSwapRequest> swapRequests = const [],
   }) : hostPlayerId = hostPlayerId ?? players.first.id,
        characterPool = List.of(characterPool),
        spectators = Set.of(spectators),
+       confirmedPlayers = Set.of(confirmedPlayers),
+       swapRequests = List.of(swapRequests),
        bans = {
          for (final entry in bans.entries) entry.key: List.of(entry.value),
        };
@@ -53,8 +68,12 @@ class Room {
   final Map<String, List<String>> bans;
   final List<RoomPlayer> players;
   final Set<String> spectators;
+  final Set<String> confirmedPlayers;
+  final List<CharacterSwapRequest> swapRequests;
   final int maxPlayers;
   final RoomRules rules;
+  final RoomMode mode;
+  bool get matching => mode == RoomMode.matching;
   RoomStatus status;
   DateTime? allDisconnectedAt;
 }
@@ -135,10 +154,16 @@ class RoomService {
     CreateRoomRequest req,
     String? characterDefinitionId,
   ) async {
-    if (req.rules.bansPerPlayer < 1 || req.rules.bansPerPlayer > 3) {
+    final matching = req.mode == RoomMode.matching;
+    final rules = matching ? req.rules.forMatching() : req.rules;
+    final maxPlayers = matching ? 8 : req.maxPlayers;
+    if (matching && characterDefinitionId != null) {
+      throw StateError('matchPickRequired');
+    }
+    if (rules.bansPerPlayer < 1 || rules.bansPerPlayer > 3) {
       throw StateError('Invalid Ban quota');
     }
-    if (req.maxPlayers < 2 || req.maxPlayers > 8) {
+    if (maxPlayers < 2 || maxPlayers > 8) {
       throw StateError('A room needs 2 to 8 seats');
     }
     final id = 'room_${DateTime.now().microsecondsSinceEpoch}_${++_sequence}';
@@ -153,14 +178,15 @@ class RoomService {
         allDisconnectedAt: _now().toUtc(),
         roomCode: code,
         draftRequired: characterDefinitionId == null,
-        maxPlayers: req.maxPlayers,
-        rules: req.rules,
+        maxPlayers: maxPlayers,
+        rules: rules,
+        mode: req.mode,
         players: [
           RoomPlayer(
             id: req.hostPlayerId,
             name: req.hostPlayerName,
             characterDefinitionId: characterDefinitionId,
-            teamId: req.rules.teamMode == RoomTeamMode.freeForAll
+            teamId: rules.teamMode == RoomTeamMode.freeForAll
                 ? (characterDefinitionId == null
                       ? 'player:${req.hostPlayerId}'
                       : '0')
@@ -211,6 +237,9 @@ class RoomService {
     }
     if (room.players.length >= room.maxPlayers) {
       throw StateError('Room is full');
+    }
+    if (room.matching && characterDefinitionId != null) {
+      throw StateError('matchPickRequired');
     }
     room.players.add(
       RoomPlayer(
@@ -323,16 +352,20 @@ class RoomService {
           const {
             RoomStatus.banning,
             RoomStatus.selecting,
+            RoomStatus.confirming,
             RoomStatus.ready,
           }.contains(room.status)) {
         room.status = RoomStatus.waiting;
         room.bans.clear();
+        room.confirmedPlayers.clear();
+        room.swapRequests.clear();
+        if (room.matching) room.characterPool.clear();
         for (var i = 0; i < room.players.length; i++) {
           final p = room.players[i];
           room.players[i] = RoomPlayer(
             id: p.id,
             name: p.name,
-            teamId: p.teamId,
+            teamId: room.matching ? null : p.teamId,
           );
         }
       }
@@ -385,6 +418,12 @@ class RoomService {
     }
     if (room.players.length < 2) {
       throw StateError('At least two players are required');
+    }
+    if (room.matching &&
+        (room.players.length.isOdd ||
+            room.swapRequests.isNotEmpty ||
+            room.players.any((p) => !room.confirmedPlayers.contains(p.id)))) {
+      throw StateError('Character selection is not complete');
     }
   }
 
@@ -578,6 +617,9 @@ class RoomService {
       if (current.status != RoomStatus.waiting) {
         throw StateError('Room settings are locked');
       }
+      if (current.matching && maxPlayers != null) {
+        throw StateError('matchCapacityFixed');
+      }
       if (maxPlayers != null &&
           (maxPlayers < 2 ||
               maxPlayers > 8 ||
@@ -587,9 +629,19 @@ class RoomService {
       if (rules != null && ruleChanges != null) {
         throw StateError('Specify rules or rule changes');
       }
-      final updatedRules = ruleChanges == null
-          ? rules
-          : RoomRules.fromJson({...current.rules.toJson(), ...ruleChanges});
+      final updatedRules = current.matching
+          ? (ruleChanges == null
+                ? rules?.forMatching()
+                : RoomRules.matchingFromJson(
+                    ruleChanges,
+                    previous: current.rules,
+                  ))
+          : (ruleChanges == null
+                ? rules
+                : RoomRules.fromJson({
+                    ...current.rules.toJson(),
+                    ...ruleChanges,
+                  }));
       if (updatedRules != null &&
           (updatedRules.bansPerPlayer < 1 || updatedRules.bansPerPlayer > 3)) {
         throw StateError('Invalid Ban quota');
@@ -667,6 +719,9 @@ class RoomService {
       if (room.players.length < 2) {
         throw StateError('At least two players are required');
       }
+      if (room.matching && room.players.length.isOdd) {
+        throw StateError('matchEvenPlayersRequired');
+      }
       if (room.rules.randomSeats) {
         room.players.shuffle(_codesRandom);
         final teams = switch (room.rules.teamMode) {
@@ -722,6 +777,8 @@ class RoomService {
         room.players[i] = RoomPlayer(id: p.id, name: p.name, teamId: p.teamId);
       }
       room.bans.clear();
+      room.confirmedPlayers.clear();
+      room.swapRequests.clear();
       room.status = room.rules.banEnabled && room.rules.bansPerPlayer > 0
           ? RoomStatus.banning
           : RoomStatus.selecting;
@@ -758,9 +815,11 @@ class RoomService {
       if (room.status != RoomStatus.banning) {
         throw StateError('Not a Ban phase');
       }
-      final taken = room.bans.values.expand((ids) => ids).toSet();
-      if (characterIds.any(taken.contains)) {
-        throw StateError('Character is already banned');
+      if (!room.matching) {
+        final taken = room.bans.values.expand((ids) => ids).toSet();
+        if (characterIds.any(taken.contains)) {
+          throw StateError('Character is already banned');
+        }
       }
       room.bans[playerId] = List.of(characterIds);
       if (room.bans.length == room.players.length) {
@@ -794,6 +853,9 @@ class RoomService {
       if (p.characterDefinitionId != null) {
         throw StateError('Character is already confirmed');
       }
+      if (current.matching && !_matchingPickers(current).contains(playerId)) {
+        throw StateError('matchPickOutOfTurn');
+      }
       if (!_availableCharacters(current).contains(characterId)) {
         throw StateError('Character is unavailable');
       }
@@ -806,7 +868,7 @@ class RoomService {
         teamId: p.teamId,
       );
       if (room.players.every((p) => p.characterDefinitionId != null)) {
-        room.status = RoomStatus.ready;
+        room.status = room.matching ? RoomStatus.confirming : RoomStatus.ready;
       }
       room.version++;
       await _repo.save(room);
@@ -865,15 +927,20 @@ class RoomService {
       RoomStatus.waiting => 'lobby',
       RoomStatus.banning => 'ban',
       RoomStatus.selecting => 'selection',
+      RoomStatus.confirming => 'draftReview',
       RoomStatus.ready => 'selectionComplete',
       RoomStatus.starting => 'starting',
       RoomStatus.inGame => 'inGame',
       RoomStatus.closed => 'closed',
     },
     fullCharacterPool: room.characterPool,
-    characterPool: _availableCharacters(room),
+    characterPool: room.matching && room.status == RoomStatus.banning
+        ? List.of(room.characterPool)
+        : _availableCharacters(room),
     banSubmittedPlayerIds: room.bans.keys.toList(),
-    bannedCharacterIds: room.bans.values.expand((ids) => ids).toSet().toList(),
+    bannedCharacterIds: room.matching && room.status == RoomStatus.banning
+        ? const []
+        : room.bans.values.expand((ids) => ids).toSet().toList(),
     maxPlayers: room.maxPlayers,
     hostPlayerId: room.hostPlayerId,
     spectatorIds: Set.unmodifiable(room.spectators),
@@ -888,6 +955,12 @@ class RoomService {
         },
     ],
     rules: room.rules,
+    mode: room.mode,
+    pickPlayerIds: room.matching && room.status == RoomStatus.selecting
+        ? _matchingPickers(room)
+        : const [],
+    confirmedPlayerIds: room.confirmedPlayers.toList(),
+    swapRequests: List.of(room.swapRequests),
     status: room.status.name,
     playerIds: room.players.map((p) => p.id).toList(),
   );

@@ -17,6 +17,9 @@ Future<Response> onRequest(RequestContext context, String gameId) async {
     final service = context.read<GameService>();
     final private = context.request.uri.queryParameters['private'] == 'true';
     final authenticatedId = context.read<AuthenticatedUser>().id.toString();
+    final includeEmojis =
+        context.request.uri.queryParameters['emojis'] == 'true' &&
+        service.canReceiveEmojis(gameId, authenticatedId);
     final playerId = private ? authenticatedId : null;
     var current = playerId == null
         ? service.getState(gameId)
@@ -30,8 +33,12 @@ Future<Response> onRequest(RequestContext context, String gameId) async {
           : service.getPlayerState(gameId, playerId);
     }
     final stream = playerId == null
-        ? service.subscribe(gameId)
-        : service.subscribeForPlayer(gameId, playerId);
+        ? service.subscribe(gameId, includeEmojis: includeEmojis)
+        : service.subscribeForPlayer(
+            gameId,
+            playerId,
+            includeEmojis: includeEmojis,
+          );
     final connected = connection;
     StreamSubscription<Map<String, Object?>>? subscription;
     Timer? heartbeat;

@@ -176,6 +176,8 @@ Map<String, Object?> projectPublicLogEvents(
                     ...cardDetails(event),
                     if (event.type == 'diceChanged')
                       ...publicDiceChangeNumbers(event.data),
+                    if (event.type == 'diceRolled')
+                      'rollParts': ?publicAttackRollParts(event.data),
                     ...revealedHand(event),
                     for (final e in event.data.entries)
                       if (publicLogScalarFields.contains(e.key) &&

@@ -16,6 +16,7 @@ abstract interface class PreyHost {
     required CardInstance card,
     bool revealed,
   });
+  void stageCard(HeldCard card, String holderId);
   CardInstance takeCard(HeldCard card);
   void discardCard(CardInstance card);
   void returnCard(CharacterInstance owner, CardInstance card);
@@ -52,6 +53,7 @@ final class PreyModule {
     )) {
       throw StateError('Duplicate restored prey');
     }
+    host.stageCard(card, holderId);
     _preyCards.add(PreyCard(card, holderId, rule));
   }
 
@@ -178,7 +180,7 @@ final class PreyModule {
           card: card,
           revealed: true,
         );
-        _preyCards.add(PreyCard(held, target.instanceId, rule));
+        restoreCard(held, target.instanceId, rule);
         host.emit('cardsLost', {
           'actorId': actor.instanceId,
           'count': 1,

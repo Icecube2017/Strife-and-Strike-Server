@@ -78,9 +78,18 @@ final class RespondCardCommand extends KernelCommand {
 }
 
 final class ChooseCommand extends KernelCommand {
-  const ChooseCommand(super.playerId, this.choiceId, this.optionId);
+  const ChooseCommand(super.playerId, this.choiceId, String optionId)
+    : _optionId = optionId,
+      optionIds = null;
+
+  ChooseCommand.multiple(super.playerId, this.choiceId, List<String> optionIds)
+    : _optionId = null,
+      optionIds = List.unmodifiable(optionIds);
+
   final String choiceId;
-  final String optionId;
+  final String? _optionId;
+  String get optionId => _optionId!;
+  final List<String>? optionIds;
 }
 
 final class ActivateStatusCommand extends KernelCommand {

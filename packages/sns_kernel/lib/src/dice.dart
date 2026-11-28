@@ -125,9 +125,11 @@ final class RollResult {
     required this.spec,
     required List<int> values,
     List<RollModification> modifications = const [],
+    Map<int, int> forcedValues = const {},
     this.rerollOf,
     this.replacesRollId,
   }) : values = List.unmodifiable(values),
+       forcedValues = Map.unmodifiable(forcedValues),
        modifications = List.unmodifiable(modifications) {
     if (values.length != spec.dice.length) {
       throw ArgumentError('Dice result length mismatch');
@@ -140,23 +142,65 @@ final class RollResult {
         throw ArgumentError('Invalid die result');
       }
     }
+    if (forcedValues.isNotEmpty) {
+      final freeDice = spec.nominalCount - forcedValues.length;
+      final freeComponents = values.length - forcedValues.length;
+      if (forcedValues.entries.any(
+            (entry) =>
+                entry.key < 0 ||
+                entry.key >= spec.nominalCount ||
+                entry.value < 1,
+          ) ||
+          (freeDice == 0
+              ? freeComponents != 0
+              : freeComponents < 0 || freeComponents % freeDice != 0)) {
+        throw ArgumentError('Invalid forced dice result');
+      }
+      final width = freeDice == 0 ? 0 : freeComponents ~/ freeDice;
+      var offset = 0;
+      for (var index = 0; index < spec.nominalCount; index++) {
+        final fixed = forcedValues[index];
+        if (fixed != null && spec.dice[offset].fixedValue != fixed) {
+          throw ArgumentError('Forced result must match a fixed die');
+        }
+        offset += fixed == null ? width : 1;
+      }
+    }
   }
   final String id;
   final RollContext context;
   final DiceSpec spec;
   final List<int> values;
+
+  /// Locked results indexed by nominal die. Each replaces all its components.
+  final Map<int, int> forcedValues;
   final List<RollModification> modifications;
   final String? rerollOf;
   final String? replacesRollId;
   int get rawTotal => values.fold(0, (sum, value) => sum + value);
   int get finalTotal =>
       modifications.fold(rawTotal, (current, change) => change.apply(current));
+
+  Iterable<int> get nominalValues sync* {
+    final remaining = spec.nominalCount - forcedValues.length;
+    final width = remaining == 0
+        ? 0
+        : (values.length - forcedValues.length) ~/ remaining;
+    var offset = 0;
+    for (var index = 0; index < spec.nominalCount; index++) {
+      final end = offset + (forcedValues.containsKey(index) ? 1 : width);
+      yield values.getRange(offset, end).fold<int>(0, (sum, die) => sum + die);
+      offset = end;
+    }
+  }
+
   RollResult modified(RollModification change) => RollResult(
     id: id,
     context: context,
     spec: spec,
     values: values,
     modifications: [...modifications, change],
+    forcedValues: forcedValues,
     rerollOf: rerollOf,
     replacesRollId: replacesRollId,
   );
@@ -166,6 +210,7 @@ final class RollResult {
     spec: spec,
     values: values,
     modifications: modifications,
+    forcedValues: forcedValues,
     rerollOf: rerollOf ?? this.rerollOf,
     replacesRollId: replacesRollId ?? this.replacesRollId,
   );
@@ -177,6 +222,10 @@ final class RollResult {
     'raw_total': rawTotal,
     'final_total': finalTotal,
     'modifications': [for (final change in modifications) change.toJson()],
+    if (forcedValues.isNotEmpty)
+      'forced_values': {
+        for (final e in forcedValues.entries) '${e.key}': e.value,
+      },
     if (rerollOf != null) 'reroll_of': rerollOf,
     if (replacesRollId != null) 'replaces_roll_id': replacesRollId,
   };
@@ -188,6 +237,10 @@ final class RollResult {
       ),
       spec: DiceSpec.fromJson(Map<String, dynamic>.from(json['spec'] as Map)),
       values: (json['values'] as List).cast<int>(),
+      forcedValues: {
+        for (final e in (json['forced_values'] as Map? ?? const {}).entries)
+          int.parse(e.key as String): e.value as int,
+      },
       modifications: [
         for (final change in json['modifications'] as List)
           RollModification.fromJson(Map<String, dynamic>.from(change as Map)),

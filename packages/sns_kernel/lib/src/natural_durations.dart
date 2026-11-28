@@ -54,6 +54,7 @@ extension _NaturalDurations on GameKernel {
       expiry.turn <= _player(playerId).character.turnsStarted;
 
   bool _cardTagRestricted(CharacterInstance actor, String tag) =>
+      actor.tagRestrictions.any((r) => r.tag == tag) ||
       actor.restrictedCardTags.containsKey(tag) ||
       (actor.anchoredCardTags[tag]?.isNotEmpty ?? false);
 
@@ -125,12 +126,22 @@ extension _NaturalDurations on GameKernel {
       for (final held in state.cardCustody.entries) held.card,
     };
     for (final card in cards) {
+      for (final r in card.restrictions) {
+        if (r.anchor != null) r.anchor = remap(r.anchor!);
+      }
+      if (card.restrictions.isNotEmpty) {
+        _refreshCardRestrictionSummary(card);
+        continue;
+      }
       if (card.disabledUntilAnchor != null) {
         card.disabledUntilAnchor = remap(card.disabledUntilAnchor!);
       }
     }
     for (final player in state.players) {
       final actor = player.character;
+      for (final r in actor.tagRestrictions) {
+        if (r.anchor != null) r.anchor = remap(r.anchor!);
+      }
       for (final skill in actor.skills) {
         if (skill.cooldownAnchor != null) {
           skill.cooldownAnchor = remap(skill.cooldownAnchor!);

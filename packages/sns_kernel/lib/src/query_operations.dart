@@ -1,11 +1,63 @@
 part of 'engine.dart';
 
+extension _SeatQueries on GameKernel {
+  Iterable<CharacterInstance> _seatedAfter(
+    CharacterInstance anchor,
+    SeatDirection direction,
+  ) sync* {
+    final seats = state.players;
+    final start = seats.indexWhere((player) => player.character == anchor);
+    final forward = state.reversedOrder ? -1 : 1;
+    final step = direction == SeatDirection.next ? forward : -forward;
+    for (var offset = 1; offset < seats.length; offset++) {
+      final candidate = seats[(start + offset * step) % seats.length].character;
+      if (candidate.alive) yield candidate;
+    }
+  }
+
+  void _selectCharacters(
+    CharacterInstance actor,
+    List<String> selected,
+    SelectCharacters effect, {
+    required bool enemiesOnly,
+  }) {
+    final anchors = _effectTargets(actor, selected, effect.target);
+    if (anchors.length > 1) {
+      throw StateError('Seat selection requires one anchor character');
+    }
+    final rows = anchors.isEmpty
+        ? <Map<String, Object?>>[]
+        : _seatedAfter(anchors.single, effect.direction)
+              .where(
+                (c) =>
+                    (!enemiesOnly || _enemy(actor, c)) &&
+                    _conditionMatches(effect.filter.when, actor, c),
+              )
+              .map((c) => (c, _characterQueryData(c)))
+              .where(
+                (entry) => _matchesSelection(
+                  effect.filter.selection,
+                  CollectionKind.characters,
+                  entry.$2,
+                  actor,
+                  entry.$1,
+                ),
+              )
+              .map((entry) => entry.$2)
+              .skip(effect.offset)
+              .take(effect.limit)
+              .toList();
+    _bindObjects(effect.bind, CollectionKind.characters, rows);
+  }
+}
+
 extension _QueryOperations on GameKernel {
   List<Map<String, Object?>> _objectCandidates(
     CharacterInstance actor,
     List<String> selected,
     ChooseObjects e, {
     bool enemiesOnly = false,
+    bool group = false,
   }) {
     final owners = _effectTargets(
       actor,
@@ -15,12 +67,16 @@ extension _QueryOperations on GameKernel {
     final rows = _collectionRows(e.query, actor, owners);
     final chooser = e.chooser == ChoiceChooser.target ? owners.single : actor;
     return rows.where((r) {
-      if (enemiesOnly &&
-          e.query.kind == CollectionKind.characters &&
-          !_enemy(actor, _character(r['instanceId']! as String))) {
-        return false;
+      if (e.query.kind == CollectionKind.characters) {
+        final target = _character(r['instanceId']! as String);
+        if (enemiesOnly && !_enemy(actor, target) ||
+            group && _blocksGroupEffects(target)) {
+          return false;
+        }
       }
-      if (e.query.kind == CollectionKind.cards && r['disabled'] == true) {
+      if (e.query.kind == CollectionKind.cards &&
+          r['disabled'] == true &&
+          !e.includeDisabled) {
         return false;
       }
       if (e.query.kind == CollectionKind.marks) {
@@ -57,16 +113,30 @@ extension _QueryOperations on GameKernel {
     final queryNumber = _abilityNumber;
     final queryTrigger = _currentTrigger;
     final queryStatus = _chosenStatus;
+    bool exclusive(Map<String, Object?> row) =>
+        e.query.kind == CollectionKind.characters &&
+        _blocksGroupEffects(_character(row['instanceId']! as String));
     late void Function() open;
     void openBody() {
-      final candidates =
+      final available =
           _objectCandidates(actor, selected, e, enemiesOnly: enemiesOnly)
               .where(
                 (r) => !chosen.any((c) => c['instanceId'] == r['instanceId']),
               )
               .toList();
-      if (chosen.length >= maximum || candidates.isEmpty) {
+      final candidates = minimum <= 1 && chosen.isEmpty
+          ? available
+          : available.where((r) => !exclusive(r)).toList();
+      final blockedChoices = candidates.length < available.length;
+      if (chosen.length >= maximum ||
+          (chosen.isNotEmpty && exclusive(chosen.first)) ||
+          candidates.isEmpty ||
+          (blockedChoices && chosen.length + candidates.length < minimum)) {
         if (chosen.length < minimum) {
+          if (blockedChoices) {
+            complete(const []);
+            return;
+          }
           throw StateError('Not enough eligible object choices');
         }
         complete(List.unmodifiable(chosen));
@@ -97,6 +167,7 @@ extension _QueryOperations on GameKernel {
           else ...{
             'instanceId': row['instanceId'],
             'definitionId': row['definitionId'],
+            if (maximum > 1 && exclusive(row)) 'exclusive': true,
             if (row['ownerId'] != null) 'targetId': row['ownerId'],
             for (final key in ['stacks', 'intensity', 'count', 'cooldown'])
               if (row.containsKey(key)) key: row[key],
@@ -121,6 +192,16 @@ extension _QueryOperations on GameKernel {
         playerId: player.id,
         kind: kind,
         options: options,
+        minOptions: (minimum - chosen.length).clamp(0, minimum),
+        maxOptions: (maximum - chosen.length).clamp(0, resolved.length),
+        selectMultiple: _interactionRulesVersion >= 31 && maximum > 1
+            ? (ids) => complete(
+                List.unmodifiable([
+                  ...chosen,
+                  for (final id in ids) resolved[id]!,
+                ]),
+              )
+            : null,
         details: {
           'bind': e.bind,
           'min': minimum,
@@ -200,11 +281,16 @@ extension _QueryOperations on GameKernel {
     List<String> selected,
     TransferMarks e,
   ) {
-    final to = _effectTargets(
+    final recipients = _effectRecipients(
       actor,
       selected,
       e.to,
-    ).where((c) => c.alive).single;
+    ).where((c) => c.alive).toList();
+    if (recipients.isEmpty &&
+        _effectTargets(actor, selected, e.to).any((c) => c.alive)) {
+      return;
+    }
+    final to = recipients.single;
     if (to == from) return;
     final matches = from.marks
         .where((m) => _matchesMarkData(_markQueryData(m), e.query, actor, from))
@@ -301,18 +387,23 @@ extension _QueryOperations on GameKernel {
     MoveCards e, {
     int multiplier = 1,
   }) {
-    final owners = _effectTargets(
+    final owners = _effectRecipients(
       actor,
       selected,
       e.target,
     ).where((c) => c.alive).toList();
-    final recipient = e.destination == CardDestination.hand
-        ? _effectTargets(
+    final recipients = e.destination == CardDestination.hand
+        ? _effectRecipients(
             actor,
             selected,
             e.recipient,
-          ).where((c) => c.alive).single
+          ).where((c) => c.alive).toList()
         : null;
+    if (recipients?.isEmpty == true &&
+        _effectTargets(actor, selected, e.recipient).any((c) => c.alive)) {
+      return;
+    }
+    final recipient = recipients?.single;
     final subject = owners.firstOrNull ?? actor;
     final candidates = _queryCards(e.zone, owners)
         .where((c) => !c.disabled && _matchesCard(c, e.query, actor, subject))

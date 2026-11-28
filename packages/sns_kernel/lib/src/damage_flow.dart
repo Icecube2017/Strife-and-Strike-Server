@@ -18,6 +18,7 @@ final class _DamagePlan {
     this.packet,
     this.secondary = false,
     this.piercesContinuation = false,
+    this.applyDuelMultiplier = true,
     this.statusOrigin,
     this.independent = false,
   });
@@ -31,12 +32,14 @@ final class _DamagePlan {
   final AttackPacket? packet;
   final bool secondary;
   final bool piercesContinuation;
+  final bool applyDuelMultiplier;
   final StatusInstance? statusOrigin;
   final bool independent;
   DamageAttribution? scoreTrace;
   String? protectedTargetId;
   bool hit = true;
   final List<_DamagePlan> shares = [];
+  List<Map<String, Object?>>? resultEvents;
   final List<(String, List<EffectDefinition>, int)> reactions = [];
 }
 
@@ -114,7 +117,7 @@ extension _DamageFlow on GameKernel {
         done: done,
       );
       if (effect is RollEffect) {
-        final rollers = _effectTargets(
+        final rollers = _effectRecipients(
           actor,
           [target.instanceId],
           effect.target,
@@ -399,11 +402,14 @@ extension _DamageFlow on GameKernel {
     bool secondary = false,
     bool piercesContinuation = false,
     bool redirected = false,
+    bool applyDuelMultiplier = true,
   }) {
     void finish(_DamagePlan result) {
       if (!result.finalMultiplierApplied) {
         result.finalMultiplierApplied = true;
-        if (state.duel && result.kind != DamageKind.lifeLoss) {
+        if (state.duel &&
+            applyDuelMultiplier &&
+            result.kind != DamageKind.lifeLoss) {
           final factor = rules.duelDamageMultiplier;
           result.amount = (result.amount * factor).round().clamp(0, 1000000000);
           result.scoreTrace?.transform(
@@ -423,6 +429,7 @@ extension _DamageFlow on GameKernel {
       packet: packet,
       secondary: secondary,
       piercesContinuation: piercesContinuation,
+      applyDuelMultiplier: applyDuelMultiplier,
       statusOrigin: _currentTrigger == null
           ? _effectStatus
           : _currentTrigger?.status,
@@ -493,6 +500,7 @@ extension _DamageFlow on GameKernel {
           secondary: secondary,
           piercesContinuation: piercesContinuation,
           redirected: true,
+          applyDuelMultiplier: applyDuelMultiplier,
         );
         return;
       }
@@ -545,7 +553,7 @@ extension _DamageFlow on GameKernel {
       for (final trait in holder.traits) {
         final aura = trait.definition.damageAura;
         if (aura != null &&
-            _effectTargets(holder, [
+            _effectRecipients(holder, [
               target.instanceId,
             ], aura.scope).contains(target) &&
             _conditionMatches(aura.when, holder, target)) {
@@ -814,6 +822,7 @@ extension _DamageFlow on GameKernel {
         secondary: plan.secondary,
         piercesContinuation: plan.piercesContinuation,
         redirected: true,
+        applyDuelMultiplier: plan.applyDuelMultiplier,
       );
     }
 
@@ -832,6 +841,8 @@ extension _DamageFlow on GameKernel {
     bool secondary = false,
     bool redirected = false,
     bool deferDeaths = false,
+    List<Map<String, Object?>>? resultEvents,
+    bool applyDuelMultiplier = true,
   }) {
     _prepareDamage(
       source,
@@ -839,6 +850,14 @@ extension _DamageFlow on GameKernel {
       amount,
       kind,
       (plan) {
+        void capture(_DamagePlan p) {
+          p.resultEvents = resultEvents;
+          for (final share in p.shares) {
+            capture(share);
+          }
+        }
+
+        if (resultEvents != null) capture(plan);
         _offerDamageSkills([plan], () {
           _runPlan(plan, () {
             if (_settlingAttack || deferDeaths) {
@@ -854,6 +873,7 @@ extension _DamageFlow on GameKernel {
       packet: packet,
       secondary: secondary,
       redirected: redirected,
+      applyDuelMultiplier: applyDuelMultiplier,
     );
   }
 
@@ -873,6 +893,7 @@ extension _DamageFlow on GameKernel {
     _effectStatus = plan.statusOrigin;
     _independentDamage = plan.independent;
     _damageDepth++;
+    final resultStart = state.events.length;
     try {
       _damageComponent(
         plan.source,
@@ -886,6 +907,11 @@ extension _DamageFlow on GameKernel {
         redirected: true,
         prepared: plan,
       );
+      final outcome = state.events
+          .skip(resultStart)
+          .where((e) => e.type == 'damage')
+          .firstOrNull;
+      if (outcome != null) plan.resultEvents?.add(outcome.data);
     } finally {
       _damageDepth--;
       _effectStatus = oldOrigin;
@@ -963,7 +989,8 @@ extension _DamageFlow on GameKernel {
       complete();
       return;
     }
-    if (_restoreSave(target)) {
+    if (_restoreSave(target) &&
+        (target.value(Stat.minHp) == 0 || !target.depleted)) {
       _performance.preventedDeath(target, target);
       complete();
       return;

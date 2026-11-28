@@ -1,6 +1,40 @@
 part of 'engine.dart';
 
 extension _AttackDuels on GameKernel {
+  Map<(ConditionalEffect, String), bool> _captureAttackDuelConditions(
+    CharacterInstance attacker,
+    List<String> targets,
+  ) {
+    if (_interactionRulesVersion < 26) return const {};
+    return Map.unmodifiable({
+      for (final trait in attacker.traits)
+        if (trait.definition.outgoingDuel case final rule?) ...{
+          ..._captureConditionalBranches(attacker, targets, rule.victory),
+          ..._captureConditionalBranches(attacker, targets, rule.after),
+        },
+    });
+  }
+
+  Map<(ConditionalEffect, String), bool> _attackDuelConditions(
+    CharacterInstance attacker,
+    PendingResolution pending,
+    String targetId,
+    List<EffectDefinition> effects,
+  ) {
+    if (_interactionRulesVersion < 26) return const {};
+    return {
+      // A redirected target or a newly granted trait has no declaration-time
+      // qualification. Never infer one from a status added later in this attack.
+      for (final effect in _walkEffects(effects).whereType<ConditionalEffect>())
+        if (effect.snapshot)
+          for (final target in _effectTargets(attacker, [
+            targetId,
+          ], effect.target))
+            (effect, target.instanceId): false,
+      ...pending.conditionalBranches,
+    };
+  }
+
   void _runAttackDuels(CharacterInstance attacker, PendingResolution pending) {
     // Each reaction is a flow step: damage-trigger choices complete before
     // another defender reacts or the original attack builds its packets.
@@ -12,6 +46,8 @@ extension _AttackDuels on GameKernel {
               final defender = _character(targetId);
               if (!attacker.alive ||
                   !defender.alive ||
+                  (pending.targets.length > 1 &&
+                      _blocksGroupEffects(defender)) ||
                   !attacker.traits.contains(trait) ||
                   _blocked(attacker, (s) => s.blockTraits)) {
                 return;
@@ -39,8 +75,25 @@ extension _AttackDuels on GameKernel {
                         [targetId],
                         rule.victory,
                         () {},
+                        conditionalBranches: _attackDuelConditions(
+                          attacker,
+                          pending,
+                          targetId,
+                          rule.victory,
+                        ),
                       ),
-                    () => _runAbility(attacker, [targetId], rule.after, () {}),
+                    () => _runAbility(
+                      attacker,
+                      [targetId],
+                      rule.after,
+                      () {},
+                      conditionalBranches: _attackDuelConditions(
+                        attacker,
+                        pending,
+                        targetId,
+                        rule.after,
+                      ),
+                    ),
                   ]);
                 },
                 damageRoll: true,
@@ -54,6 +107,8 @@ extension _AttackDuels on GameKernel {
               final defender = _character(targetId);
               if (!attacker.alive ||
                   !defender.alive ||
+                  (pending.targets.length > 1 &&
+                      _blocksGroupEffects(defender)) ||
                   !defender.traits.contains(trait) ||
                   _blocked(defender, (s) => s.blockTraits)) {
                 return;

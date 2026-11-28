@@ -1,7 +1,7 @@
 {
   "formatVersion": 2,
-  "version": "kernel-v2",
-  "wikiRevision": 41,
+  "version": "2611253",
+  "wikiRevision": 67,
   "templates": [
     {
       "id": "template_defensive",
@@ -59,6 +59,49 @@
     }
   ],
   "races": [
+    {
+      "id": "3584658e-ddfb-4adb-a1a5-9772c75e48bf",
+      "wikiId": "race_agent_tu",
+      "name": "代行人",
+      "family": "agent",
+      "initialMp": 3,
+      "maxMp": 8,
+      "regenMp": 1,
+      "regenInterval": 1
+    },
+    {
+      "id": "b1a5bde6-7fac-42dd-9da5-325e9e1fc08c",
+      "wikiId": "race_agent_asteron",
+      "name": "代行人",
+      "family": "agent",
+      "description": "释放技能后，回复1点行动点。",
+      "maxMp": 11,
+      "initialMp": 7,
+      "regenMp": 7,
+      "regenInterval": 3,
+      "triggers": [
+        {
+          "on": "skillUsed",
+          "effects": [
+            {
+              "op": "modifyMp",
+              "amount": 1,
+              "target": "self"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "3368046d-2486-41ee-bbc0-92157047262f",
+      "wikiId": "race_agent_aatin",
+      "name": "代行人",
+      "description": "",
+      "initialMp": 2,
+      "maxMp": 4,
+      "regenMp": 3,
+      "regenInterval": 2
+    },
     {
       "id": "f4c1a5fb-efdb-42fa-94a5-0dc4eb024d9d",
       "wikiId": "race_human",
@@ -122,6 +165,7 @@
     {
       "id": "f43b8164-352a-4a0e-9c92-5974211bc789",
       "wikiId": "race_machine",
+      "family": "machine",
       "name": "机械",
       "description": "",
       "initialMp": 10,
@@ -142,6 +186,7 @@
     {
       "id": "ac75b6e9-fa19-49f8-9953-7e4e537d4324",
       "wikiId": "race_ghost",
+      "family": "ghost",
       "name": "幽灵",
       "description": "",
       "initialMp": 30,
@@ -152,6 +197,7 @@
     {
       "id": "f656b565-76f0-4f71-9cb2-6e8917dcf4ee",
       "wikiId": "race_agent",
+      "family": "agent",
       "name": "代行人",
       "description": "",
       "initialMp": 2,
@@ -162,6 +208,7 @@
     {
       "id": "1708b7e4-dd80-467d-bc28-42b1742a53e5",
       "wikiId": "race_agent_ennoia",
+      "family": "agent",
       "name": "代行人",
       "description": "每2个角色轮次结束回复1点行动点（不计额外轮次）；每个全局回合至多以此方式回复3点",
       "initialMp": 1,
@@ -227,12 +274,13 @@
     {
       "id": "b0489013-c889-4d0c-bee0-112347550031",
       "wikiId": "race_agent_yanhuang",
+      "family": "agent",
       "name": "代行人",
       "description": "每有角色受到负面效果伤害时，回复1点行动点",
       "initialMp": 1,
       "maxMp": 8,
-      "regenMp": 0,
-      "regenInterval": 0,
+      "regenMp": 1,
+      "regenInterval": 1,
       "triggers": [
         {
           "on": "damageReceived",
@@ -259,6 +307,7 @@
     {
       "id": "aa1f1ca6-5d9e-4fa0-978c-4b2b410cf7a3",
       "wikiId": "race_lucifer_forth",
+      "family": "lucifer",
       "name": "卢悉孚",
       "description": "全局回合结束时，若本回合累计造成超过200点伤害，损失累计伤害/100（向下取整）点行动点",
       "initialMp": 3,
@@ -309,6 +358,7 @@
     {
       "id": "f626bd38-8f30-47da-be09-da2882c791ec",
       "wikiId": "race_lucifer_nyxumbra",
+      "family": "lucifer",
       "name": "卢悉孚",
       "description": "每个全局回合开始时，若上个全局回合实际回复不少于80点生命值，额外回复1点行动点（独立于自然回复）",
       "initialMp": 6,
@@ -340,6 +390,7 @@
     {
       "id": "508489a0-0460-457c-9e3f-2612566452c5",
       "wikiId": "race_lucifer_valedictus",
+      "family": "lucifer",
       "name": "卢悉孚",
       "description": "回合结束时，每有一名角色处于【梦境】状态，额外回复1点行动点",
       "initialMp": 2,
@@ -445,6 +496,7 @@
     },
     {
       "id": "b94fb2f4-8216-4b92-889a-5c7090367dd6",
+      "family": "machine",
       "name": "机械（无行动点）",
       "initialMp": 0,
       "maxMp": 0,
@@ -454,6 +506,7 @@
     {
       "id": "5d3a4fa5-0cc4-40fe-9380-61d6d9b17120",
       "wikiId": "race_program",
+      "family": "machine",
       "name": "程序",
       "initialMp": 4,
       "maxMp": 4,
@@ -464,6 +517,7 @@
     {
       "id": "a4f22d5f-2a84-4ac9-ad65-d3fb8b34c92d",
       "wikiId": "race_oni",
+      "family": "ghost",
       "name": "鬼",
       "description": "回复手牌数/2（向上取整）点行动点",
       "initialMp": 2,
@@ -489,6 +543,7 @@
     {
       "id": "e031604d-19d8-411f-a2d5-f377b1c58c7e",
       "wikiId": "race_agent_ting",
+      "family": "agent",
       "name": "代行人",
       "description": "行动点消耗完后，下一自身轮次开始回满；初始行动点5。",
       "initialMp": 5,
@@ -524,6 +579,55 @@
     }
   ],
   "characters": [
+    {
+      "id": "c02a5872-b017-4ea3-af93-db208793fd3b",
+      "wikiId": "character_tu_yu",
+      "name": "涂聿",
+      "templateId": "template_supportive",
+      "raceId": "3584658e-ddfb-4adb-a1a5-9772c75e48bf",
+      "traits": [
+        "de92b40a-40c0-4c8b-873d-5e6ff046abf6",
+        "8ae15bf2-d757-4540-8dd8-5a3616a92280"
+      ],
+      "skills": [],
+      "tags": [
+        "控制",
+        "资源"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "36dbdea0-2199-4dcc-8879-15d7d09ff3db",
+      "wikiId": "character_asteron",
+      "name": "辰辉",
+      "templateId": "template_supportive",
+      "raceId": "b1a5bde6-7fac-42dd-9da5-325e9e1fc08c",
+      "traits": [
+        "93f76a73-7322-4da4-bce4-0e7d80ddaf58",
+        "1e15392d-a1d9-4ec1-9eae-ece7574a9274"
+      ],
+      "skills": [],
+      "tags": [
+        "技能"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "2c3babff-e056-40f1-b4d6-5e74f84f10cb",
+      "wikiId": "character_jiang_daqiao",
+      "name": "江大桥",
+      "templateId": "template_balanced",
+      "raceId": "f4c1a5fb-efdb-42fa-94a5-0dc4eb024d9d",
+      "traits": [
+        "71be84a6-2ca4-48b0-9028-840009dee1da"
+      ],
+      "skills": [],
+      "tags": [
+        "干扰",
+        "控制"
+      ],
+      "aliases": []
+    },
     {
       "id": "06e5d564-6595-40ce-8b65-3822378ea2ba",
       "wikiId": "character_andrenin",
@@ -1020,8 +1124,7 @@
       "templateId": "template_challenging",
       "raceId": "f4c1a5fb-efdb-42fa-94a5-0dc4eb024d9d",
       "traits": [
-        "9834f33c-1cf8-4b5e-8a5b-3613bb98a4f4",
-        "5512f907-5a02-4999-9253-838d760414fe"
+        "9834f33c-1cf8-4b5e-8a5b-3613bb98a4f4"
       ],
       "skills": [],
       "tags": [
@@ -1225,11 +1328,12 @@
         "ef9fd9e1-8f40-4a73-8e51-294b7fd72579"
       ],
       "tags": [
-        "输出",
-        "控制"
+        "支援",
+        "消耗"
       ],
       "aliases": [
-        "米洛陶·马尔库斯\nMelotaur Marcus"
+        "米洛陶·马尔库斯",
+        "Melotaur Marcus"
       ]
     },
     {
@@ -2018,9 +2122,431 @@
         "输出"
       ],
       "aliases": []
+    },
+    {
+      "id": "b07e71d2-5f8e-481a-a0f4-f38ff6229a31",
+      "wikiId": "character_aatin",
+      "name": "亚汀",
+      "description": "",
+      "templateId": "template_balanced",
+      "raceId": "3368046d-2486-41ee-bbc0-92157047262f",
+      "traits": [
+        "43294639-41e8-4a5b-a7e1-a4725c72d1cb"
+      ],
+      "skills": [],
+      "tags": [
+        "输出"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "b9976ae6-5234-48d7-b0fa-22a16060963c",
+      "wikiId": "character_mina",
+      "name": "米娜凰",
+      "templateId": "template_balanced",
+      "raceId": "640619a2-ca09-4670-9c39-bb7437784d30",
+      "traits": [
+        "b50e5dd7-e526-4d79-96a5-8378227526eb"
+      ],
+      "skills": [
+        "1fc442dd-5ca7-499d-8515-baf1b9aec4d4"
+      ],
+      "tags": [
+        "资源"
+      ],
+      "aliases": []
+    },
+    {
+      "id": "1a007e16-0a60-45a6-b2ee-e0cc26536e39",
+      "wikiId": "character_shen_fengyu",
+      "name": "沈丰余",
+      "templateId": "template_balanced",
+      "raceId": "c41a5c6f-f413-4aae-a49e-fd4423757617",
+      "traits": [
+        "dbe6e7d1-0b1a-4702-9209-5442ad93e616",
+        "92dc0794-ee12-419d-be5e-25c7a8964409"
+      ],
+      "skills": [],
+      "tags": ["资源"],
+      "aliases": []
+    },
+    {
+      "id": "bbbf127f-0398-4894-a238-5c267600a2a4",
+      "wikiId": "character_protoco_1",
+      "name": "ProtoCo-1",
+      "templateId": "template_supportive",
+      "raceId": "f43b8164-352a-4a0e-9c92-5974211bc789",
+      "traits": [
+        "2cffcc6d-4df3-4f5e-b9b8-afddd85a7f0a"
+      ],
+      "skills": [],
+      "tags": [
+        "消耗",
+        "支援"
+      ],
+      "aliases": []
     }
   ],
   "traits": [
+    {
+      "id": "de92b40a-40c0-4c8b-873d-5e6ff046abf6",
+      "wikiId": "trait_karmic_hindrance",
+      "name": "业障",
+      "description": "个人轮次结束时，获得等同于#自身手牌数#2倍的【业】；攻击时，每携带1张手牌则#转移#自身3点$业$至攻击目标",
+      "triggers": [
+        {
+          "on": "turnEnd",
+          "effects": [
+            {
+              "op": "modifyMark",
+              "target": "self",
+              "markId": "mark_karma",
+              "amount": {
+                "ref": "self.handCount",
+                "factor": 2
+              }
+            }
+          ]
+        },
+        {
+          "on": "attackPreparing",
+          "when": {
+            "op": "all",
+            "args": [
+              {
+                "op": "gt",
+                "args": [
+                  {
+                    "ref": "event.handCardCount"
+                  },
+                  0
+                ]
+              },
+              {
+                "op": "gt",
+                "args": [
+                  {
+                    "query": "markCount",
+                    "markId": "mark_karma"
+                  },
+                  0
+                ]
+              }
+            ]
+          },
+          "effects": [
+            {
+              "op": "transferMarks",
+              "target": "self",
+              "to": "eventTarget",
+              "query": {
+                "markIds": [
+                  "mark_karma"
+                ]
+              },
+              "amount": {
+                "ref": "event.handCardCount",
+                "factor": 4
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "8ae15bf2-d757-4540-8dd8-5a3616a92280",
+      "wikiId": "trait_detachment",
+      "name": "无执",
+      "description": "个人轮次结束时，获得等同于#自身手牌上限-自身手牌数#的【空】",
+      "triggers": [
+        {
+          "on": "turnEnd",
+          "effects": [
+            {
+              "op": "modifyMark",
+              "target": "self",
+              "markId": "mark_emptiness",
+              "amount": {
+                "op": "max",
+                "args": [
+                  0,
+                  {
+                    "op": "subtract",
+                    "args": [
+                      {
+                        "ref": "self.maxHand"
+                      },
+                      {
+                        "ref": "self.handCount"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "93f76a73-7322-4da4-bce4-0e7d80ddaf58",
+      "wikiId": "trait_fourfold_invocation",
+      "name": "四相星召",
+      "description": "自身行动结算后，若打出的牌合计有至少4个标签（重复标签照计），从抽取结束后的通用技能池随机复制一个原始CD≥5的技能，使用1次后移除。",
+      "triggers": [
+        {
+          "on": "actionResolved",
+          "when": {
+            "op": "gte",
+            "args": [
+              {
+                "query": "eventTotalTagCount"
+              },
+              4
+            ]
+          },
+          "effects": [
+            {
+              "op": "copySkillFromPool",
+              "target": "self",
+              "minimumBaseCooldown": 5,
+              "uses": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1e15392d-a1d9-4ec1-9eae-ece7574a9274",
+      "wikiId": "trait_odd_recurrence",
+      "name": "奇律回环",
+      "description": "自身第奇数次释放技能时，若该技能的原始CD≥5，则自身所有技能CD-3，否则清空该技能当前CD。每个全局回合至多触发2次。",
+      "counters": [
+        {
+          "id": "skills_used",
+          "reset": "never"
+        }
+      ],
+      "triggers": [
+        {
+          "on": "skillUsed",
+          "recordOnly": true,
+          "accumulate": [
+            {
+              "counter": "skills_used",
+              "amount": 1
+            }
+          ],
+          "effects": []
+        },
+        {
+          "on": "skillUsed",
+          "guard": {
+            "op": "eq",
+            "args": [
+              {
+                "op": "modulo",
+                "args": [
+                  {
+                    "query": "counter",
+                    "counter": "skills_used"
+                  },
+                  2
+                ]
+              },
+              1
+            ]
+          },
+          "limit": {
+            "count": 2,
+            "per": "round"
+          },
+          "effects": [
+            {
+              "op": "conditional",
+              "target": "self",
+              "when": {
+                "op": "gte",
+                "args": [
+                  {
+                    "ref": "event.skillBaseCooldown"
+                  },
+                  5
+                ]
+              },
+              "effects": [
+                {
+                  "op": "modifyCooldown",
+                  "target": "self",
+                  "amount": -3
+                }
+              ],
+              "otherwise": [
+                {
+                  "op": "modifyCooldown",
+                  "target": "self",
+                  "usedSkillOnly": true,
+                  "reset": true
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "71be84a6-2ca4-48b0-9028-840009dee1da",
+      "wikiId": "trait_onerous_march",
+      "name": "负重前行",
+      "description": "非友方角色手牌净增加时，每增加1张使其防御力-3。其通过行动打出手牌或通过特质、技能使手牌生效时，每1张使其攻击力-3。两项分别累计，从各自第3张起，每张改为-5。全局回合开始时清空。",
+      "triggers": [
+        {
+          "on": "handCardsUsed",
+          "scope": "enemies",
+          "effects": [
+            {
+              "op": "modifyMark",
+              "markId": "mark_onerous_attack",
+              "target": "eventTarget",
+              "amount": {
+                "op": "subtract",
+                "args": [
+                  {
+                    "op": "multiply",
+                    "args": [
+                      5,
+                      {
+                        "ref": "event.amount"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "multiply",
+                    "args": [
+                      2,
+                      {
+                        "op": "min",
+                        "args": [
+                          {
+                            "ref": "event.amount"
+                          },
+                          {
+                            "op": "max",
+                            "args": [
+                              0,
+                              {
+                                "op": "subtract",
+                                "args": [
+                                  2,
+                                  {
+                                    "op": "floor",
+                                    "args": [
+                                      {
+                                        "op": "divide",
+                                        "args": [
+                                          {
+                                            "query": "markCount",
+                                            "subject": "selected",
+                                            "markId": "mark_onerous_attack"
+                                          },
+                                          3
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "on": "cardsGained",
+          "scope": "enemies",
+          "effects": [
+            {
+              "op": "modifyMark",
+              "markId": "mark_onerous_defense",
+              "target": "eventTarget",
+              "amount": {
+                "op": "subtract",
+                "args": [
+                  {
+                    "op": "multiply",
+                    "args": [
+                      5,
+                      {
+                        "ref": "event.amount"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "multiply",
+                    "args": [
+                      2,
+                      {
+                        "op": "min",
+                        "args": [
+                          {
+                            "ref": "event.amount"
+                          },
+                          {
+                            "op": "max",
+                            "args": [
+                              0,
+                              {
+                                "op": "subtract",
+                                "args": [
+                                  2,
+                                  {
+                                    "op": "floor",
+                                    "args": [
+                                      {
+                                        "op": "divide",
+                                        "args": [
+                                          {
+                                            "query": "markCount",
+                                            "subject": "selected",
+                                            "markId": "mark_onerous_defense"
+                                          },
+                                          3
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "43294639-41e8-4a5b-a7e1-a4725c72d1cb",
+      "wikiId": "trait_kindness",
+      "name": "“仁慈”",
+      "description": "超过自身基础攻击力的每1点攻击力会转化为1%的防御力穿透；自身每持有1张手牌，获得4%防御力穿透",
+      "attackOverflowPenetration": {
+        "markId": "mark_defense_penetration",
+        "percentPerAttack": 1,
+        "percentPerCard": 4
+      }
+    },
     {
       "id": "5ffcef17-ff49-4203-a74d-5691169692b3",
       "wikiId": "trait_rondo",
@@ -2079,18 +2605,6 @@
       ],
       "triggers": [
         {
-          "effects": [
-            {
-              "op": "applyStatus",
-              "target": "self",
-              "statusId": "639ea7cc-6e24-42e6-a354-a3d5379a7d65",
-              "stacks": 1,
-              "intensity": 4
-            }
-          ],
-          "on": "gameStart"
-        },
-        {
           "counterUpdates": [
             {
               "counter": "lostHp",
@@ -2099,7 +2613,7 @@
           ],
           "threshold": {
             "counter": "lostHp",
-            "every": 200
+            "every": 150
           },
           "effects": [
             {
@@ -2111,7 +2625,7 @@
           "on": "hpLost"
         }
       ],
-      "description": "每损失200点生命值，攻击力+5；开场时自身获得层数为1、强度为4的【重伤】"
+      "description": "每损失150点生命值，攻击力+5"
     },
     {
       "id": "1352f726-fc9f-415f-a006-db300652fc0e",
@@ -2320,21 +2834,21 @@
           },
           "stacks": {
             "tags": [
-              "秘法",
-              "命运"
+              "tag_mystique",
+              "tag_destiny"
             ],
             "query": "cardCount"
           },
           "intensity": {
             "tags": [
-              "秘法",
-              "命运"
+              "tag_mystique",
+              "tag_destiny"
             ],
             "query": "cardCount"
           }
         }
       ],
-      "description": "攻击时，为目标附加层数为1、强度为2的【霜冻】；使用$秘法$/$命运$卡牌时，使行动攻击目标【霜冻】层数+1、强度+1"
+      "description": "攻击时，为目标附加层数为1、强度为2的【霜冻】；使用$秘法$/$命运$卡牌时，使攻击目标【霜冻】层数+1、强度+1"
     },
     {
       "id": "316bfea3-1c28-4010-8444-e768d8caaeca",
@@ -2539,7 +3053,7 @@
             "args": [
               {
                 "tags": [
-                  "锋锐"
+                  "tag_sharp"
                 ],
                 "query": "cardCount"
               },
@@ -2556,7 +3070,7 @@
             "args": [
               {
                 "tags": [
-                  "锋锐"
+                  "tag_sharp"
                 ],
                 "query": "cardCount"
               },
@@ -2783,7 +3297,7 @@
       "id": "48071bcb-f135-4691-896f-caae1f22ff4e",
       "wikiId": "trait_plucking_pouch",
       "name": "探囊取物",
-      "description": "指定攻击对象后，随机抽取其一张手牌并展示，#可以选择#附加在本次攻击上，且附加道具不消耗行动点；若不附加，则返还至对应玩家手中",
+      "description": "指定攻击对象后，随机向全员揭露其1张未禁用的手牌。你可以选择取走该牌，免费追加到本次攻击附带卡牌队列的末尾；否则该牌保持原样。被禁用的手牌不能被取走或附加。",
       "borrowAttackCard": true
     },
     {
@@ -2887,7 +3401,7 @@
       "resourceAbilities": {
         "shieldDefenseFactor": 0.04,
         "shieldDefenseTurns": 1,
-        "defenseLossPerDamage": 0.02
+        "defenseLossPerDamage": 0.0225
       },
       "active": {
         "anytime": false,
@@ -2917,7 +3431,7 @@
       "description": "任意角色结束行动时，可选择记录$行为$（包含该次行动造成的伤害及该角色使用的一张牌），存入时计；时计存储$行为$上限为5",
       "mechanisms": {
         "action_recording": {
-          "capacity": 5,
+          "capacity": 3,
           "perRound": 2
         }
       }
@@ -3691,20 +4205,8 @@
       "id": "bdbd3bc9-dbc9-401e-bec8-1f5b2e10731f",
       "wikiId": "trait_spectralization",
       "name": "幽魂化",
-      "description": "#群体攻击#造成的伤害对奈普斯特无效；个人轮次开始阶段，清除自身#所有#状态效果",
-      "incomingAttack": {
-        "blockGroupAttackEffects": true
-      },
-      "damageGuards": [
-        {
-          "groupAttackOnly": true,
-          "kinds": [
-            "physical",
-            "magical"
-          ],
-          "factor": 0
-        }
-      ],
+      "description": "奈普斯特不能与其他角色一同被指定为目标，也不受以全体角色、全体友方、全体敌方或所有其他角色为范围的效果影响；个人轮次开始阶段，清除自身#所有#状态效果",
+      "blocksGroupEffects": true,
       "triggers": [
         {
           "effects": [
@@ -4075,85 +4577,39 @@
       "id": "9834f33c-1cf8-4b5e-8a5b-3613bb98a4f4",
       "wikiId": "trait_lingering_light",
       "name": "延光",
-      "description": "使用技能时，若目标为敌方角色，扣除目标该技能CD/3（向上取整）点MP；若目标为任意友方角色，为所有友方角色回复该技能CD/3（向上取整）点行动点",
+      "description": "行动后，若自身行动点小于等于目标行动点，则获得1点行动点并使目标所有技能CD+1",
       "triggers": [
         {
+          "on": "actionResolved",
+          "scope": "self",
           "effects": [
             {
               "op": "conditional",
               "target": "selected",
               "eachTarget": true,
               "when": {
-                "op": "relation",
-                "among": "enemies"
+                "op": "lte",
+                "args": [
+                  { "ref": "self.mp" },
+                  { "ref": "target.mp" }
+                ]
               },
               "effects": [
                 {
-                  "op": "modifyMp",
+                  "op": "modifyCooldown",
                   "target": "selected",
-                  "amount": {
-                    "op": "multiply",
-                    "args": [
-                      -1,
-                      {
-                        "op": "ceil",
-                        "args": [
-                          {
-                            "op": "divide",
-                            "args": [
-                              {
-                                "ref": "event.skillCooldown"
-                              },
-                              3
-                            ]
-                          }
-                        ]
-                      }
-                    ]
-                  }
-                }
-              ]
-            },
-            {
-              "op": "conditional",
-              "target": "self",
-              "when": {
-                "op": "livingCount",
-                "among": "allies",
-                "selectedOnly": true
-              },
-              "effects": [
+                  "amount": 1
+                },
                 {
                   "op": "modifyMp",
-                  "target": "allies",
-                  "amount": {
-                    "op": "ceil",
-                    "args": [
-                      {
-                        "op": "divide",
-                        "args": [
-                          {
-                            "ref": "event.skillCooldown"
-                          },
-                          3
-                        ]
-                      }
-                    ]
-                  }
+                  "target": "self",
+                  "amount": 1
                 }
               ]
             }
-          ],
-          "on": "skillUsed"
+          ]
         }
       ]
-    },
-    {
-      "id": "5512f907-5a02-4999-9253-838d760414fe",
-      "wikiId": "trait_radiant_fullness",
-      "name": "盈光",
-      "description": "使用技能时，不额外消耗行动点",
-      "waiveSkillSurcharge": true
     },
     {
       "id": "0efdc69a-ee13-4756-a89c-fc1d06bd0b62",
@@ -4960,37 +5416,31 @@
       "id": "04d07a2a-3f25-45df-95b1-401ffec3c254",
       "wikiId": "trait_shield_bash",
       "name": "盾击",
-      "description": "对带有【失衡】的目标攻击造成$冲击$；攻击时，指定攻击目标与自身【对决】，$对决$胜利使其【失衡】强度+10",
-      "outgoingDuel": {
-        "victory": [
-          {
-            "op": "addStatus",
-            "target": "selected",
-            "query": {
-              "statusId": "5eb2663e-2f67-4bcf-8af7-e513130e4c65"
-            },
-            "intensity": 10,
-            "initialStacks": 1
-          }
-        ],
-        "after": [
-          {
-            "op": "conditional",
-            "target": "selected",
-            "when": {
-              "op": "hasStatus",
-              "statusId": "5eb2663e-2f67-4bcf-8af7-e513130e4c65"
-            },
-            "effects": [
-              {
-                "op": "impact",
-                "target": "selected"
-              }
-            ],
-            "otherwise": []
-          }
-        ]
-      }
+      "description": "攻击时，使目标增加相当于5%目标攻击力（向下取整）的【失衡】强度",
+      "triggers": [
+        {
+          "on": "attackPreparing",
+          "effects": [
+            {
+              "op": "addStatus",
+              "target": "selected",
+              "query": {
+                "statusId": "5eb2663e-2f67-4bcf-8af7-e513130e4c65"
+              },
+              "intensity": {
+                "op": "divide",
+                "args": [
+                  {
+                    "ref": "target.attack"
+                  },
+                  20
+                ]
+              },
+              "initialStacks": 1
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "5369e6de-c275-4408-82ba-69a2711046c3",
@@ -6648,14 +7098,14 @@
       "id": "2b0c124d-c806-4f12-a482-dea93ea0f3fe",
       "wikiId": "trait_utopia_of_resolve",
       "name": "决意的乌托邦",
-      "description": "#禁疗#（不可无效化）；生命值首次低于300时，获得100点护盾和层数为1的【屏障】；生命值<300时，每打出一张$生机$卡牌可以获得50点护盾；生命值≥300时， 每打出一张$锋锐$/$生机$卡牌，自身流失100点HP，并摸1张牌；攻击时，可以使用有<生机>标签的约束卡",
+      "description": "#禁疗#（不可无效化）；生命值首次低于400时，获得100点护盾和层数为1的【屏障】；生命值<400时，每打出一张$生机$卡牌可以获得50点护盾；生命值≥400时， 每打出一张$锋锐$/$生机$卡牌，自身流失100点HP，并摸1张牌；攻击时，可以使用有<生机>标签的约束卡",
       "healingForbidden": true,
       "attackCompanionTags": [
         "tag_vital"
       ],
       "mechanisms": {
         "life_threshold": {
-          "below": 300,
+          "below": 400,
           "variable": "resolve_threshold_used",
           "effects": [
             {
@@ -6672,7 +7122,7 @@
           ]
         },
         "card_life_rule": {
-          "threshold": 300,
+          "threshold": 400,
           "highTags": [
             "tag_sharp",
             "tag_vital"
@@ -7212,6 +7662,60 @@
         }
       ],
       "description": "当场上有角色因【灼炎】损失生命值时，自身和友方角色获得等同于损失生命值的护盾"
+    },
+    {
+      "id": "b50e5dd7-e526-4d79-96a5-8378227526eb",
+      "wikiId": "trait_preparedness",
+      "name": "有备无患",
+      "description": "手牌上限为3；#摸牌阶段无法摸牌#，手牌数小于3时立刻摸牌补至3张（不可无效化）；个人轮次开始阶段，#可以选择#将任意张手牌标记为$储备粮$，#可以选择#去除任意数量的$储备粮$标记；至多存在3张$储备粮$，不计入手牌，不可被打出、抽取、弃置，可以被揭露",
+      "modifiers": {
+        "maxHand": -3
+      },
+      "handReserve": {
+        "stagingTag": "reserve_grain",
+        "minimumHand": 3,
+        "capacity": 3
+      }
+    },
+    {
+      "id": "dbe6e7d1-0b1a-4702-9209-5442ad93e616",
+      "wikiId": "trait_tripod_divide",
+      "name": "鼎足分羹",
+      "description": "任意角色的出牌行动结算后，若其打出#至少3张#牌，你#可以选择#其中的牌加入手牌，张数为本次出牌总数的1/3（向下取整）。",
+      "mechanisms": {
+        "played_card_recovery": {"divisor": 3}
+      }
+    },
+    {
+      "id": "92dc0794-ee12-419d-be5e-25c7a8964409",
+      "wikiId": "trait_shared_track",
+      "name": "韦编同辙",
+      "description": "自身通过行动累计打出#3张同名牌#后，从第4张起，该牌的效果$替换$为本次行动消耗的行动点-1（这张牌不消耗行动点，不可无效化）。",
+      "mechanisms": {
+        "repeat_card_replacement": {
+          "variable": "shen_card_plays",
+          "plays": 3
+        }
+      }
+    },
+    {
+      "id":"2cffcc6d-4df3-4f5e-b9b8-afddd85a7f0a",
+      "wikiId": "trait_transmission_protocol",
+      "name": "<01>传输协议",
+      "description": "",
+      "attackModifiers": [
+        {
+          "damageKind": "magical",
+          "mainDamageMultiplier": 0.45,
+          "propagation": {
+            "hops": 2,
+            "direction": "next",
+            "decayPercent": 10,
+            "noDecayWhen": {"op":"eq","args":[{"ref":"target.raceFamily"},"machine"]},
+            "healWhen": {"op":"relation","among":"allies"}
+          }
+        }
+      ]
     }
   ],
   "statuses": [
@@ -8078,37 +8582,29 @@
       "id": "5eb2663e-2f67-4bcf-8af7-e513130e4c65",
       "wikiId": "status_unbalanced",
       "name": "失衡",
-      "description": "受到$冲击$时，生命值上限-@10点，层数-1；\n若减少后的生命值上限小于当前HP，则获得层数为1的【混乱】",
+      "description": "受到$冲击$时，生命值下限+@10点，层数-1",
       "category": "normal",
       "hasIntensity": true,
       "negative": true,
       "decay": "none",
       "triggers": [
         {
+          "on": "impact",
           "effects": [
             {
               "op": "modifyStat",
               "target": "self",
-              "stat": "maxHp",
-              "amount": -10,
-              "onClamp": [
-                {
-                  "op": "applyStatus",
-                  "statusId": "d53fb959-7918-4cd2-80c4-74b19aebdc2b",
-                  "target": "self",
-                  "stacks": 1,
-                  "intensity": 1
-                }
-              ]
+              "stat": "minHp",
+              "amount": 10
             },
             {
               "op": "modifyOwnStatus",
               "stacks": -1
             }
-          ],
-          "on": "impact"
+          ]
         }
-      ]
+      ],
+      "minimumIntensity": 0
     },
     {
       "id": "40573e6d-e7a1-4566-ad44-7a230fda9817",
@@ -8823,6 +9319,17 @@
         }
       ],
       "description": "造成大于0的攻击伤害或独立伤害后，自身获得1层【束缚】，并向死藤来源交出自身最大生命值5%的生命；按附加座次衰减。"
+    },
+    {
+      "id": "status_reserve_energy",
+      "name": "后备能源",
+      "description": "攻击力暂时增加，每点强度提供3点攻击力。",
+      "isStatusEffect": false,
+      "decay": "anchoredRound",
+      "maxStacks": 1,
+      "modifiersPerIntensity": {
+        "attack": 3
+      }
     }
   ],
   "cards": [
@@ -9554,17 +10061,28 @@
       "tags": [
         "tag_sharp"
       ],
-      "onHit": [
+      "effects": [
         {
-          "op": "applyStatus",
-          "target": "self",
-          "statusId": "4d590b90-5ab3-4d2a-b473-98b2c22a730d",
-          "stacks": 1,
-          "intensity": 1
+          "op": "armTrigger",
+          "triggers": [
+            {
+              "on": "actionResolved",
+              "limit": { "count": 1 },
+              "effects": [
+                {
+                  "op": "applyStatus",
+                  "target": "self",
+                  "statusId": "4d590b90-5ab3-4d2a-b473-98b2c22a730d",
+                  "stacks": 1,
+                  "intensity": 1
+                }
+              ]
+            }
+          ]
         }
       ],
       "isLimited": false,
-      "description": "自身获得强度为1、层数为1的【磨砺】"
+      "description": "本次行动结算后，自身获得强度为1、层数为1的【磨砺】"
     },
     {
       "id": "3c852bbb-7038-4b3e-a5b0-0d1c96516bf3",
@@ -10025,7 +10543,7 @@
       "id": "d251ba17-bf71-4de8-b770-68db6b3d2e5b",
       "wikiId": "card_homology",
       "name": "同调",
-      "description": "自身和目标交换所有状态效果",
+      "description": "自身和目标交换所有状态效果，保留各状态原有的衰减节点",
       "tags": [
         "tag_mystique"
       ],
@@ -10198,7 +10716,7 @@
       "id": "d377457b-2e8d-4663-b468-48070eec1aca",
       "wikiId": "card_amber_blade",
       "name": "芒刀",
-      "description": "目标附加层数为1，强度为目标防御力/10(向下取整)的【重伤】",
+      "description": "目标附加层数为1，强度为3的【重伤】",
       "tags": [
         "tag_mystique",
         "tag_magic"
@@ -10209,15 +10727,7 @@
           "op": "applyStatus",
           "statusId": "639ea7cc-6e24-42e6-a354-a3d5379a7d65",
           "stacks": 1,
-          "intensity": {
-            "op": "multiply",
-            "args": [
-              {
-                "ref": "target.defense"
-              },
-              0.1
-            ]
-          },
+          "intensity": 3,
           "target": "selected"
         }
       ],
@@ -10826,7 +11336,7 @@
       "wikiId": "skill_corroded",
       "name": "侵蚀",
       "description": "指定1名角色，使其获得强度为3、层数为2的【侵蚀】",
-      "cooldown": 9,
+      "cooldown": 6,
       "exclusive": false,
       "minTargets": 1,
       "effects": [
@@ -10836,12 +11346,6 @@
           "stacks": 2,
           "intensity": 3,
           "target": "selected"
-        }
-      ],
-      "costs": [
-        {
-          "resource": "mp",
-          "amount": 1
         }
       ]
     },
@@ -10894,7 +11398,7 @@
       "id": "23971b8a-ea82-4931-9012-95cc5ce24a17",
       "wikiId": "skill_frost_shatter",
       "name": "裁冰裂霜",
-      "description": "指定至多2名角色，对其造成75点#物理伤害#并附加层数为1、强度为10的【游离】；若其持有层数为#X#、强度为#Y#的【霜冻】，则该伤害增加15(#X#+#Y#)；若其持有层数为#Z#的【冰封】，则该伤害增加30#Z#\n「伤害目标仅可选择敌方角色」",
+      "description": "指定至多2名角色，对其造成40点#物理伤害#并附加层数为1、强度为10的【游离】；若其持有层数为#X#、强度为#Y#的【霜冻】，则该伤害增加8(#X#+#Y#)；若其持有层数为#Z#的【冰封】，则该伤害增加16#Z#\n「伤害目标仅可选择敌方角色」",
       "exclusive": true,
       "cooldown": 2,
       "minTargets": 1,
@@ -10907,7 +11411,7 @@
           "amount": {
             "op": "add",
             "args": [
-              75,
+              40,
               {
                 "op": "multiply",
                 "args": [
@@ -10916,7 +11420,7 @@
                     "subject": "selected",
                     "query": "statusStacks"
                   },
-                  15
+                  8
                 ]
               },
               {
@@ -10927,7 +11431,7 @@
                     "subject": "selected",
                     "query": "statusStrength"
                   },
-                  15
+                  8
                 ]
               },
               {
@@ -10938,7 +11442,7 @@
                     "subject": "selected",
                     "query": "statusStacks"
                   },
-                  30
+                  16
                 ]
               }
             ]
@@ -11021,58 +11525,97 @@
       "id": "ef9fd9e1-8f40-4a73-8e51-294b7fd72579",
       "wikiId": "skill_shield_dance",
       "name": "盾舞",
-      "description": "消耗5点防御力，自身攻击力+5，回复任意一名角色15%最大生命值，并使其【失衡】强度*2",
-      "cooldown": 2,
+      "description": "指定1名角色，若为非友方角色则对其造成一次$冲击$并偷取其5点攻击力，若为友方角色则消耗自身5点攻击力、使其攻击力+10并为其回复相当于自身攻击力160%的生命值",
+      "cooldown": 3,
       "minTargets": 1,
       "maxTargets": 1,
       "effects": [
         {
-          "op": "modifyStat",
-          "target": "self",
-          "stat": "attack",
-          "amount": 5
-        },
-        {
-          "op": "heal",
+          "op": "conditional",
           "target": "selected",
-          "amount": {
-            "op": "multiply",
-            "args": [
-              {
-                "ref": "target.maxHp"
-              },
-              0.15
-            ]
-          }
-        },
-        {
-          "op": "editStatus",
-          "target": "selected",
-          "query": {
-            "statusId": "5eb2663e-2f67-4bcf-8af7-e513130e4c65"
+          "when": {
+            "op": "relation",
+            "among": "allies"
           },
-          "mode": "set",
-          "intensity": {
-            "op": "multiply",
-            "args": [
-              {
-                "subject": "selected",
-                "statusId": "5eb2663e-2f67-4bcf-8af7-e513130e4c65",
-                "query": "statusStrength"
+          "effects": [
+            {
+              "op": "conditional",
+              "target": "self",
+              "when": {
+                "op": "gte",
+                "args": [
+                  {
+                    "ref": "self.attack"
+                  },
+                  5
+                ]
               },
-              2
-            ]
-          }
+              "effects": [
+                {
+                  "op": "modifyStat",
+                  "target": "self",
+                  "stat": "attack",
+                  "amount": -5
+                },
+                {
+                  "op": "modifyStat",
+                  "target": "selected",
+                  "stat": "attack",
+                  "amount": 10
+                },
+                {
+                  "op": "heal",
+                  "target": "selected",
+                  "amount": {
+                    "op": "multiply",
+                    "args": [
+                      {
+                        "ref": "self.attack"
+                      },
+                      1.6
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "otherwise": [
+            {
+              "op": "impact",
+              "target": "selected"
+            },
+            {
+              "op": "steal",
+              "attack": 5
+            }
+          ]
         }
       ],
       "costs": [
         {
-          "resource": "stat",
-          "id": "defense",
-          "amount": 5
+          "resource": "mp",
+          "amount": 1
         }
       ],
-      "exclusive": true
+      "exclusive": true,
+      "targetWhen": {
+        "op": "any",
+        "args": [
+          {
+            "op": "relation",
+            "among": "enemies"
+          },
+          {
+            "op": "gte",
+            "args": [
+              {
+                "ref": "self.attack"
+              },
+              5
+            ]
+          }
+        ]
+      }
     },
     {
       "id": "a2b4ada7-801e-4709-97ed-3624d0afceac",
@@ -11398,10 +11941,7 @@
       "effects": [
         {
           "op": "swapHands",
-          "target": "selected"
-        },
-        {
-          "op": "equalizeHand",
+          "equalizeActor": true,
           "target": "selected"
         }
       ],
@@ -11469,28 +12009,12 @@
       "maxTargets": 0,
       "effects": [
         {
-          "op": "reverseTurnOrder"
-        },
-        {
-          "op": "applyStatus",
-          "target": "self",
-          "statusId": "status_anti_gravity_cost_cap"
-        },
-        {
-          "op": "schedule",
-          "target": "self",
-          "phase": "roundStart",
-          "after": 1,
-          "effects": [
-            {
-              "op": "removeStatuses",
-              "target": "selected",
-              "statusId": "status_anti_gravity_cost_cap"
-            }
-          ]
+          "op": "toggleAntiGravity",
+          "definitionId": "3786058e-770b-4f3f-a7b6-1ecb27d937de",
+          "cardMpCap": 3
         }
       ],
-      "description": "下一轮及之后的行动顺序反转，且本回合使用道具卡消耗的行动点至多为3",
+      "description": "开启反重力场地。本回合施放者每次使用道具卡消耗的行动点至多为3，从下个全局回合起行动顺序反转。场地生效时再次施放会解除场地，从下个全局回合起恢复正常顺序。",
       "comment": ""
     },
     {
@@ -11563,7 +12087,7 @@
       "id": "794694ab-a36b-4720-9e52-c6b64945306e",
       "wikiId": "skill_mizar",
       "name": "开阳",
-      "cooldown": 3,
+      "cooldown": 4,
       "minTargets": 0,
       "maxTargets": 0,
       "effects": [
@@ -11690,7 +12214,7 @@
                 },
                 {
                   "op": "draw",
-                  "target": "self",
+                  "target": "selected",
                   "amount": 2
                 }
               ],
@@ -11857,6 +12381,7 @@
       "name": "最后的希望",
       "cooldown": 10,
       "timing": "diceResponse",
+      "allowOwnDiceResponse": true,
       "minTargets": 0,
       "maxTargets": 0,
       "effects": [
@@ -11864,7 +12389,7 @@
           "op": "setDiceResult"
         }
       ],
-      "description": "修改一次骰点结果",
+      "description": "修改一次骰点结果，可以响应自己的掷骰",
       "comment": "任意时刻发动",
       "costs": [
         {
@@ -12160,15 +12685,15 @@
       "id": "79a87283-283c-4b67-971d-660dc76c114b",
       "wikiId": "skill_chase",
       "name": "追击",
-      "description": "获得一个额外回合，但额外回合内攻击目标只能为指定角色\n「攻击造成伤害后，目标生命值≤300可发动」",
-      "cooldown": 3,
+      "description": "获得一个额外回合，但额外回合内攻击目标只能为指定角色",
+      "cooldown": 4,
       "timing": "settlement",
       "minTargets": 0,
       "maxTargets": 0,
       "checkpoint": {
         "at": "afterAttack",
         "filter": {
-          "maximumTargetHp": 300
+          "maximumTargetHp": 600
         },
         "effects": [],
         "extraTurns": 1
@@ -12723,7 +13248,7 @@
       "id": "d2243dd0-5485-43a2-a0b3-1014dbb0d939",
       "wikiId": "skill_three_immortals_return",
       "name": "三仙归洞",
-      "description": "指定1名角色，使其执行以下两个选项之一：\n\t $1$ 随机弃掉2张牌，回复2点行动点\n\t $2$ 失去2点行动点，摸2张牌",
+      "description": "指定1名角色，由蓝文策选择令其执行以下两个选项之一：\n\t $1$ 随机弃掉2张牌，回复2点行动点\n\t $2$ 失去2点行动点，摸2张牌",
       "exclusive": true,
       "cooldown": 2,
       "minTargets": 1,
@@ -12731,7 +13256,7 @@
       "effects": [
         {
           "op": "selectOption",
-          "chooser": "target",
+          "chooser": "actor",
           "options": [
             {
               "id": "discard_for_mp",
@@ -12761,7 +13286,7 @@
                 {
                   "op": "draw",
                   "target": "selected",
-                  "amount": 2
+                  "count": 2
                 }
               ]
             }
@@ -13109,7 +13634,7 @@
       "id": "d8b2ce75-db51-49f6-a498-963c8897822b",
       "wikiId": "skill_deicide",
       "name": "斩神",
-      "description": "流失20%当前生命值，获得相当于10%最大生命值的护盾（均向上取整）；生命值≥300时，本次攻击攻击力+10；生命值<300时，本次攻击骰点必定为最大值，并视为原始点数，无法修改",
+      "description": "流失20%当前生命值，获得相当于10%最大生命值的护盾（均向上取整）；生命值≥400时，本次攻击攻击力+10；生命值<400时，本次攻击骰点必定为最大值，并视为原始点数，无法修改",
       "exclusive": true,
       "cooldown": 2,
       "minTargets": 0,
@@ -13504,6 +14029,63 @@
           "markId": "mark_dark_energy"
         }
       ]
+    },
+    {
+      "id": "1fc442dd-5ca7-499d-8515-baf1b9aec4d4",
+      "wikiId": "skill_reserve_energy",
+      "name": "后备能源",
+      "description": "弃置#X#张“储备粮”，回复25#X#点生命值，获得1回合的3#X#点攻击力；若弃置了$约束卡$，则立即执行其效果",
+      "exclusive": true,
+      "cooldown": 0,
+      "wikiCooldownCode": -403,
+      "cooldownValue": {
+        "ref": "input.number"
+      },
+      "minTargets": 0,
+      "maxTargets": 0,
+      "numberParameter": {
+        "minimum": 1,
+        "maximum": 3,
+        "maximumValue": {
+          "query": "stagingCardCount",
+          "stagingTags": [
+            "reserve_grain"
+          ]
+        }
+      },
+      "effects": [
+        {
+          "op": "spendStagedCards",
+          "stagingTag": "reserve_grain",
+          "count": {
+            "ref": "input.number"
+          },
+          "activateLimited": true,
+          "after": [
+            {
+              "op": "heal",
+              "target": "self",
+              "amount": {
+                "op": "multiply",
+                "args": [
+                  25,
+                  {
+                    "ref": "input.number"
+                  }
+                ]
+              }
+            },
+            {
+              "op": "applyStatus",
+              "target": "self",
+              "statusId": "status_reserve_energy",
+              "intensity": {
+                "ref": "input.number"
+              }
+            }
+          ]
+        }
+      ]
     }
   ],
   "deck": [
@@ -13697,6 +14279,50 @@
   ],
   "marks": [
     {
+      "id": "mark_karma",
+      "name": "业",
+      "description": "每有8点$业$，自身手牌上限-1；自身弃牌阶段时，每弃1张牌，减少4点$业$",
+      "sourceScoped": false,
+      "countStep": 8,
+      "modifiersPerCount": {
+        "maxHand": -1
+      },
+      "discardDecayPerCard": 4
+    },
+    {
+      "id": "mark_emptiness",
+      "name": "空",
+      "description": "每有8点$空$，个人轮次开始时获得1点行动点",
+      "sourceScoped": false,
+      "countStep": 8,
+      "turnStartMpPerStep": 1
+    },
+    {
+      "id": "mark_onerous_attack",
+      "name": "负重·攻击降低",
+      "description": "表示本全局回合因【负重前行】降低的攻击力，于下一个全局回合开始时清空。",
+      "clearAtRoundStart": true,
+      "modifiersPerCount": {
+        "attack": -1
+      }
+    },
+    {
+      "id": "mark_onerous_defense",
+      "name": "负重·防御降低",
+      "description": "表示本全局回合因【负重前行】降低的防御力，于下一个全局回合开始时清空。",
+      "clearAtRoundStart": true,
+      "modifiersPerCount": {
+        "defense": -1
+      }
+    },
+    {
+      "id": "mark_defense_penetration",
+      "name": "穿透百分比",
+      "description": "表示忽略目标防御力的百分比，随当前攻击修正和手牌数量变化。",
+      "maxCount": 100,
+      "sourceScoped": false
+    },
+    {
       "id": "mark_prey",
       "wikiUuid": "4d294568-c6e2-4cd5-a5f0-f0a7540014fc",
       "wikiId": "status_prey",
@@ -13775,6 +14401,15 @@
     }
   ],
   "variables": [
+    {
+      "id": "shen_card_plays",
+      "namespace": "trait_shared_track",
+      "type": "map",
+      "scope": "owner",
+      "visibility": "owner",
+      "reset": "never",
+      "maxEntries": 256
+    },
     {
       "id": "lin_aixue_sequence_position",
       "namespace": "trait_quintal_genesis",

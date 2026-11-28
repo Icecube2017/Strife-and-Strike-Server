@@ -11,8 +11,9 @@ export 'package:sns_kernel/src/mechanisms/legacy_trait_adapter.dart';
 export 'package:sns_kernel/src/timing.dart';
 
 part 'query_definitions.dart';
+part 'content_extension_definitions.dart';
 
-enum Stat { attack, defense, maxHp, maxMp, maxHand }
+enum Stat { attack, defense, maxHp, maxMp, maxHand, minHp }
 
 enum DamageKind { physical, magical, real, lifeLoss }
 
@@ -64,6 +65,7 @@ enum TriggerTiming {
   cardPlayed,
   cardsDrawn,
   cardsGained,
+  handCardsUsed,
   cardsLost,
   diceRolled,
   damageDealt,
@@ -122,6 +124,7 @@ enum VariableSource {
   eventTarget,
   eventDefinition,
   eventRecord,
+  reference,
 }
 
 enum VariableComparison {
@@ -247,6 +250,7 @@ enum ValueField {
   defense,
   mp,
   handCount,
+  stagingCardCount,
   shield,
   globalRound,
   markTotal,
@@ -259,8 +263,12 @@ enum ValueField {
   damageReceivedThisGlobalRound,
   healedPreviousGlobalRound,
   eventTagCount,
+  eventTotalTagCount,
+  eventDistinctTagCount,
+  eventTagOccurrences,
   eventAmount,
   eventSkillCooldown,
+  eventSkillBaseCooldown,
   eventAttackBaseDamage,
   eventStatusIntensity,
   eventStatusStackDelta,
@@ -276,6 +284,8 @@ enum ValueField {
   markCount,
   cardCount,
   cardTagCount,
+  cardDistinctTagCount,
+  cardTagOccurrences,
   statusStacks,
   statusStrength,
   variableNumber,
@@ -290,6 +300,7 @@ enum ValueField {
 final class EffectValue {
   const EffectValue({
     this.reference,
+    this.when,
     this.collection,
     this.among = EffectTarget.enemies,
     this.includeDead = false,
@@ -315,6 +326,7 @@ final class EffectValue {
     this.factor = 1,
   });
   final String? reference;
+  final ConditionDefinition? when;
   final CollectionQuery? collection;
   final EffectTarget among;
   final bool includeDead;
@@ -477,6 +489,9 @@ final class AttackModifier {
     this.finalDamageBonus = 0,
     this.finalDamageValue,
     this.finalDamageMultiplier = 1,
+    this.mainDamageMultiplier = 1,
+    this.damageKind,
+    this.propagation,
     this.ignoreDefenseAmount = 0,
     this.ignoreDefenseRatio = 0.0,
     this.clearDodge = false,
@@ -495,6 +510,25 @@ final class AttackModifier {
   final int finalDamageBonus;
   final EffectValue? finalDamageValue;
   final double finalDamageMultiplier;
+  final double mainDamageMultiplier;
+  final DamageKind? damageKind;
+  final AttackPropagation? propagation;
+}
+
+final class AttackPropagation {
+  const AttackPropagation({
+    required this.hops,
+    this.decayPercent = 0,
+    this.direction = SeatDirection.next,
+    this.noDecayWhen,
+    this.healWhen,
+  });
+
+  final int hops;
+  final int decayPercent;
+  final SeatDirection direction;
+  final ConditionDefinition? noDecayWhen;
+  final ConditionDefinition? healWhen;
 }
 
 final class TriggerDefinition {
@@ -670,6 +704,7 @@ enum MpRegenPhase { turnStart, turnEnd }
 final class RaceDefinition {
   const RaceDefinition({
     required this.id,
+    this.family,
     required this.initialMp,
     required this.maxMp,
     required this.regenMp,
@@ -682,6 +717,7 @@ final class RaceDefinition {
     this.triggers = const [],
   });
   final String id;
+  final String? family;
   final int initialMp;
   final int maxMp;
   final int regenMp;
@@ -865,6 +901,43 @@ final class ResourceAbilities {
   final bool legacyDefenseDiscard;
 }
 
+final class AttackOverflowPenetration {
+  const AttackOverflowPenetration({
+    required this.markId,
+    required this.percentPerAttack,
+    required this.percentPerCard,
+  });
+
+  final String markId;
+  final int percentPerAttack, percentPerCard;
+
+  ({double attack, int percent}) resolve({
+    required double attack,
+    required int baseAttack,
+    required int handCount,
+  }) {
+    final overflow = (attack - baseAttack).clamp(0.0, 1000000000.0).floor();
+    return (
+      attack: attack.clamp(0.0, baseAttack.toDouble()),
+      percent: (overflow * percentPerAttack + handCount * percentPerCard).clamp(
+        0,
+        100,
+      ),
+    );
+  }
+}
+
+final class HandReserveRule {
+  const HandReserveRule({
+    required this.tag,
+    required this.minimumHand,
+    required this.capacity,
+  });
+
+  final String tag;
+  final int minimumHand, capacity;
+}
+
 final class TraitDefinition {
   TraitDefinition({
     required this.id,
@@ -879,8 +952,11 @@ final class TraitDefinition {
     this.attackDiceSequence,
     this.attackDiceRule,
     this.attackFormula,
+    this.attackOverflowPenetration,
+    this.handReserve,
     this.incomingAttack,
     this.incomingAttackTargetWhen,
+    this.blocksGroupEffects = false,
     this.attackAura,
     this.attackHpThreshold,
     this.attackDamageMultiplier = 1,
@@ -998,8 +1074,11 @@ final class TraitDefinition {
   final AttackDiceSequence? attackDiceSequence;
   final AttackDiceRule? attackDiceRule;
   final AttackFormula? attackFormula;
+  final AttackOverflowPenetration? attackOverflowPenetration;
+  final HandReserveRule? handReserve;
   final IncomingAttackRule? incomingAttack;
   final ConditionDefinition? incomingAttackTargetWhen;
+  final bool blocksGroupEffects;
   final AttackAura? attackAura;
   final double? attackHpThreshold;
   final double attackDamageMultiplier;
@@ -1114,6 +1193,31 @@ sealed class EffectDefinition {
   final EffectPhase executionPhase;
 }
 
+final class SpendStagedCards extends EffectDefinition {
+  const SpendStagedCards({
+    required this.tag,
+    required this.count,
+    this.after = const [],
+    this.activateLimited = false,
+  }) : super(EffectTarget.self);
+
+  final String tag;
+  final EffectValue count;
+  final List<EffectDefinition> after;
+  final bool activateLimited;
+}
+
+final class RevealStagedCards extends EffectDefinition {
+  const RevealStagedCards({
+    this.tag,
+    this.public = false,
+    EffectTarget target = EffectTarget.selected,
+  }) : super(target);
+
+  final String? tag;
+  final bool public;
+}
+
 final class ModifyStat extends EffectDefinition {
   const ModifyStat(
     this.stat,
@@ -1225,6 +1329,14 @@ final class ReverseTurnOrder extends EffectDefinition {
   const ReverseTurnOrder() : super(EffectTarget.self);
 }
 
+final class ToggleAntiGravity extends EffectDefinition {
+  const ToggleAntiGravity({required this.definitionId, required this.cardMpCap})
+    : super(EffectTarget.self);
+
+  final String definitionId;
+  final int cardMpCap;
+}
+
 final class GrantActions extends EffectDefinition {
   const GrantActions(
     this.count, {
@@ -1315,12 +1427,14 @@ final class ModifyCooldown extends EffectDefinition {
   const ModifyCooldown(
     this.amount, {
     this.usedSkillOnly = false,
+    this.reset = false,
     this.skillId,
     this.value,
     this.query = const SkillQuery(),
     EffectTarget target = EffectTarget.self,
   }) : super(target);
   final int amount;
+  final bool reset;
   final String? skillId;
   final EffectValue? value;
   final SkillQuery query;
@@ -1428,7 +1542,7 @@ final class ChooseEffect extends EffectDefinition {
 }
 
 /// Select distinct characters without mutating the selected objects.
-enum GeneratedCardUse { nextAttack, action }
+enum GeneratedCardUse { nextAttack, action, nextAction }
 
 final class GenerateChosenCard extends EffectDefinition {
   const GenerateChosenCard({
@@ -1560,7 +1674,8 @@ final class EqualizeHand extends EffectDefinition {
 }
 
 final class SwapHands extends EffectDefinition {
-  const SwapHands() : super(EffectTarget.selected);
+  const SwapHands({this.equalizeActor = false}) : super(EffectTarget.selected);
+  final bool equalizeActor;
 }
 
 final class SwapStatuses extends EffectDefinition {
@@ -1865,6 +1980,7 @@ final class SkillDefinition {
     this.preselectAll = false,
     this.beforeAttack = false,
     this.beforeCards = false,
+    this.allowOwnDiceResponse = false,
     this.excludeSelfTarget = false,
     this.lifeCost = 0,
     this.lifeCostValue,
@@ -1903,6 +2019,7 @@ final class SkillDefinition {
   final bool preselectAll;
   final bool beforeAttack;
   final bool beforeCards;
+  final bool allowOwnDiceResponse;
   final bool excludeSelfTarget;
   final int lifeCost;
   final EffectValue? lifeCostValue;
@@ -1924,7 +2041,7 @@ final class SkillDefinition {
 
 enum MarkVisibility { public, owner }
 
-/// Data only: no triggers, modifiers, automatic decay or status immunity.
+/// Counters outside the status and cleanse system.
 final class MarkDefinition {
   const MarkDefinition({
     required this.id,
@@ -1934,6 +2051,11 @@ final class MarkDefinition {
     this.visibility = MarkVisibility.public,
     this.group,
     this.groupLimit,
+    this.clearAtRoundStart = false,
+    this.modifiersPerCount = const {},
+    this.countStep = 1,
+    this.turnStartMpPerStep = 0,
+    this.discardDecayPerCard = 0,
   });
   final String id;
   final int? maxCount;
@@ -1942,6 +2064,13 @@ final class MarkDefinition {
   final MarkVisibility visibility;
   final String? group;
   final int? groupLimit;
+  final bool clearAtRoundStart;
+  final Map<Stat, int> modifiersPerCount;
+  final int countStep;
+  final int turnStartMpPerStep;
+  final int discardDecayPerCard;
+
+  int completedSteps(int count) => count ~/ countStep;
 }
 
 final class ModifyMark extends EffectDefinition {
@@ -2030,6 +2159,7 @@ final class StatusDefinition {
     this.expireOnAction = false,
     this.category = StatusCategory.normal,
     this.hasIntensity = true,
+    this.minimumIntensity = 1,
     this.swapBaseAttackDefense = false,
     this.blockNegative = false,
     this.consumeOnNegative = false,
@@ -2047,12 +2177,14 @@ final class StatusDefinition {
     this.cardMpCap,
     this.attackDiceSides,
     this.consumeOnAttackRoll = false,
+    this.nextRollResult,
     this.reinforceFirstCard = false,
     this.active,
     List<DamageGuard> damageGuards = const [],
     List<CounterDefinition> counters = const [],
     List<TriggerDefinition> triggers = const [],
     List<EffectDefinition> onHit = const [],
+    List<AttackModifier> attackModifiers = const [],
     this.decay = StatusDecay.anchoredRound,
     this.settleAtAnchor = false,
     this.followApplicationPhase = false,
@@ -2090,6 +2222,7 @@ final class StatusDefinition {
        counters = List.unmodifiable(counters),
        triggers = List.unmodifiable(triggers),
        onHit = List.unmodifiable(onHit),
+       attackModifiers = List.unmodifiable(attackModifiers),
        modifiersPerIntensity = Map.unmodifiable(modifiersPerIntensity),
        turnStart = List.unmodifiable(turnStart),
        turnEnd = List.unmodifiable(turnEnd);
@@ -2117,6 +2250,9 @@ final class StatusDefinition {
   final int? cardMpCap;
   final int? attackDiceSides;
   final bool consumeOnAttackRoll;
+
+  /// Fixes one nominal die per layer when this character next rolls.
+  final int? nextRollResult;
   final bool reinforceFirstCard;
   final StatusAction? active;
   final List<DamageGuard> damageGuards;
@@ -2124,10 +2260,12 @@ final class StatusDefinition {
   final List<TriggerDefinition> triggers;
   final StatusCategory category;
   final bool hasIntensity;
+  final int minimumIntensity;
   final String id;
   final String? exclusiveGroup;
   final bool expireOnAction;
   final List<EffectDefinition> onHit;
+  final List<AttackModifier> attackModifiers;
   final StatusDecay decay;
 
   /// Settle at the attachment seat before decay instead of at the owner's turn.
@@ -2410,6 +2548,9 @@ enum ValueOperation {
   max,
   floor,
   ceil,
+  abs,
+  clamp,
+  ifElse,
 }
 
 enum ChoiceChooser { actor, target }

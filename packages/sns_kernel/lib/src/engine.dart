@@ -51,6 +51,7 @@ part 'card_effects.dart';
 part 'card_trait_mechanisms.dart';
 part 'choice_provenance.dart';
 part 'content_operations.dart';
+part 'content_extension_engine.dart';
 part 'damage_flow.dart';
 part 'dice_flow.dart';
 part 'hand_choices.dart';
@@ -65,6 +66,7 @@ part 'public_skill_modules.dart';
 part 'recovery_engine.dart';
 part 'response_engine.dart';
 part 'scenario_initialization.dart';
+part 'staging_engine.dart';
 part 'rule_expressions.dart';
 part 'skill_modules.dart';
 part 'special_traits.dart';
@@ -189,13 +191,17 @@ final class GameKernel {
   final Queue<CharacterInstance> _generatedRequests = Queue();
   CharacterInstance? _automaticActor;
   final List<void Function()> _automaticRestores = [];
-  int _interactionRulesVersion = 23;
+  static const _latestInteractionRulesVersion = 32;
+  int _interactionRulesVersion = _latestInteractionRulesVersion;
   // Presentation layout is versioned independently of combat timing policies.
   bool _privateRecordViews = true;
   String? _endingAnchorPlayerId;
   Map<String, Object?>? _choiceSourceContext;
   bool _previewMode = false;
+  bool _skipHandChoicesForPendingPreview = false;
+  bool _previewSkippedHandChoice = false;
   final Set<String> _previewHiddenHands = {};
+  final Map<String, int> _previewUnknownHandCounts = {};
   final int Function(int)? _randomInt;
   final List<Map<String, Object?>> _recoveryInputs = [];
   final List<Map<String, int>> _recoveryRandom = [];
@@ -373,7 +379,23 @@ final class GameKernel {
     }
 
     void checkOnHit(List<EffectDefinition> effects) {
+      bool needsSeatBinding(EffectDefinition effect) => switch (effect) {
+        SelectCharacters() => true,
+        ConditionalEffect() =>
+          effect.effects.any(needsSeatBinding) ||
+              effect.otherwise.any(needsSeatBinding),
+        RollEffect() =>
+          effect.effects.any(needsSeatBinding) ||
+              effect.otherwise.any(needsSeatBinding),
+        _ => false,
+      };
+
       check(effects);
+      if (effects.any(needsSeatBinding)) {
+        throw StateError(
+          'Seat selection needs an effects block with local bindings',
+        );
+      }
       for (final effect in effects) {
         if (effect.target != EffectTarget.self &&
             effect.target != EffectTarget.selected) {
@@ -383,7 +405,10 @@ final class GameKernel {
     }
 
     for (final mark in catalog.marks.values) {
-      if ((mark.playerCountBonus != null &&
+      if (mark.countStep < 1 ||
+          mark.turnStartMpPerStep < 0 ||
+          mark.discardDecayPerCard < 0 ||
+          (mark.playerCountBonus != null &&
               (mark.playerCountBonus! < 0 || mark.maxCount != null)) ||
           (mark.maxCount != null && mark.maxCount! < 1) ||
           (mark.groupLimit != null &&
@@ -417,6 +442,14 @@ final class GameKernel {
       }
     }
     for (final skill in catalog.skills.values) {
+      if (skill.allowOwnDiceResponse &&
+          (skill.timing != SkillTiming.diceResponse ||
+              skill.effects.isEmpty ||
+              skill.effects.any((effect) => effect is! SetDiceResult))) {
+        throw StateError(
+          'Invalid permission to respond to own dice: ${skill.id}',
+        );
+      }
       if (!skill.replayPolicy.damageFactor.isFinite ||
           skill.replayPolicy.damageFactor < 0 ||
           !skill.replayPolicy.healingFactor.isFinite ||
@@ -560,12 +593,23 @@ final class GameKernel {
       }
     }
     for (final status in catalog.statuses.values) {
+      if (status.minimumIntensity < 0 ||
+          status.minimumIntensity > 1 ||
+          (status.minimumIntensity == 0 && !status.hasIntensity) ||
+          (status.maxIntensity != null &&
+              status.maxIntensity! < status.minimumIntensity)) {
+        throw StateError('Invalid status intensity bounds');
+      }
       if (status.attackDiceSides != null && status.attackDiceSides! <= 0) {
         throw StateError('Invalid status attack dice sides');
+      }
+      if (status.nextRollResult != null && status.nextRollResult! < 1) {
+        throw StateError('Invalid next roll result: ${status.id}');
       }
       if (status.cardMpCap != null && status.cardMpCap! < 0) {
         throw StateError('Invalid card MP cap');
       }
+      _checkAttackModifiers(status.attackModifiers);
       if (status.active != null) {
         if (status.active!.lifeCostPerIntensity < 0) {
           throw StateError('Invalid status cost');
@@ -679,6 +723,25 @@ final class GameKernel {
           (trait.defaultAttackDiceSides! < 1 ||
               trait.defaultAttackDiceSides! > 1000000)) {
         throw StateError('Invalid default attack dice');
+      }
+      if (trait.attackOverflowPenetration case final rule?) {
+        final mark = _require(catalog.marks, rule.markId);
+        if (rule.percentPerAttack < 0 ||
+            rule.percentPerAttack > 100 ||
+            rule.percentPerCard < 0 ||
+            rule.percentPerCard > 100 ||
+            mark.visibility != MarkVisibility.public) {
+          throw StateError('Invalid attack overflow penetration rule');
+        }
+      }
+      if (trait.handReserve case final rule?) {
+        if (rule.tag.isEmpty ||
+            rule.minimumHand < 1 ||
+            rule.minimumHand > 32 ||
+            rule.capacity < 1 ||
+            rule.capacity > 32) {
+          throw StateError('Invalid hand reserve rule');
+        }
       }
       if (trait.incomingAttack?.finalDamageReductionValue case final value?) {
         check([DamageEffect(0, value: value)]);
@@ -1066,6 +1129,9 @@ final class GameKernel {
     void Function(int)? costQuote,
   }) {
     final actor = player.character;
+    if (actor.nextActionCard != null && !identical(_automaticActor, actor)) {
+      throw StateError('Use the prepared card action');
+    }
     if (actor.actionsRemaining <= 0 && !identical(_automaticActor, actor)) {
       throw StateError('No actions remaining');
     }
@@ -1085,6 +1151,9 @@ final class GameKernel {
     if (validateOnly) return;
     if (_offerTimeReserve(actor, () => _attack(player, command))) return;
     if (_mentalActionGate(actor, () => _attack(player, command))) return;
+    final duelConditions = _captureAttackDuelConditions(actor, [
+      target.instanceId,
+    ]);
     if (!identical(_automaticActor, actor)) {
       _scoreActionFee(
         actor,
@@ -1121,6 +1190,7 @@ final class GameKernel {
                 [target.instanceId],
                 cards,
                 actionId: actionId,
+                conditionalBranches: duelConditions,
               );
             });
           },
@@ -1155,7 +1225,16 @@ final class GameKernel {
     if (_blocked(actor, (s) => s.blockCards)) {
       throw StateError('Cards are blocked');
     }
-    final cards = _selectCards(actor, command.cardInstanceIds);
+    final generated = identical(_automaticActor, actor)
+        ? null
+        : actor.nextActionCard;
+    if (generated?.disabled == true) {
+      throw StateError('Prepared card is disabled');
+    }
+    final handCards = generated != null && command.cardInstanceIds.isEmpty
+        ? const <CardInstance>[]
+        : _selectCards(actor, command.cardInstanceIds);
+    final cards = [...handCards, if (generated != null) generated];
     if (_interactionRulesVersion >= 2 &&
         _interactionRulesVersion < 9 &&
         cards.any((c) => !c.definition.isLimited) &&
@@ -1187,9 +1266,13 @@ final class GameKernel {
         _blocked(actor, (s) => s.blockAttack || s.blockAttackCards)) {
       throw StateError('Attack is blocked');
     }
-    final executionCards = attacks
+    final replacements = _repeatCardReplacements(actor, cards);
+    final projected = attacks
         ? _projectCardGroup(actor, cards)
         : cards.map((c) => _effectiveCard(actor, c)).toList();
+    final executionCards = [
+      for (final card in projected) replacements[card.instanceId] ?? card,
+    ];
     final effects = [
       for (final card in executionCards)
         ..._cardEffectsFor(
@@ -1233,11 +1316,12 @@ final class GameKernel {
     final freeTags = _blocked(actor, (s) => s.blockTraits)
         ? <String>{}
         : actor.traits.expand((t) => t.definition.freeCardTags).toSet();
-    final rawCost = cards.fold(
+    final rawCost = handCards.fold(
       0,
       (sum, card) =>
           sum +
-          (card.definition.tags.any(freeTags.contains)
+          (replacements.containsKey(card.instanceId) ||
+                  card.definition.tags.any(freeTags.contains)
               ? 0
               : card.definition.mpCost +
                     card.definition.actionCostBonus *
@@ -1252,7 +1336,7 @@ final class GameKernel {
     var discount = 0;
     if (!_blocked(actor, (s) => s.blockTraits) &&
         actor.traits.any((t) => t.definition.cardMaxTagDiscount)) {
-      final maximumTags = cards.fold(
+      final maximumTags = handCards.fold(
         0,
         (n, card) =>
             card.definition.tags.length > n ? card.definition.tags.length : n,
@@ -1265,7 +1349,9 @@ final class GameKernel {
       final cap = status.definition.cardMpCap;
       if (cap != null && cost > cap) cost = cap;
     }
-    cost += _targetSurcharge(targets);
+    final surcharge = _targetSurcharge(targets);
+    final beforeField = cost + surcharge;
+    cost = state.capFieldCardCost(actor, beforeField);
     if (identical(_automaticActor, actor)) cost = 0;
     _checkMp(actor, cost, allowNegative: false);
     costQuote?.call(actor.noMp ? 0 : cost);
@@ -1286,28 +1372,36 @@ final class GameKernel {
         'cardInstanceIds': command.cardInstanceIds,
         'targetIds': targets,
         'actionCost': 1,
+        if (generated != null)
+          'generatedCardDefinitionId': generated.definition.id,
       },
     )) {
       return;
     }
     if (_offerTimeReserve(actor, () => _playCards(player, command))) return;
     if (_mentalActionGate(actor, () => _playCards(player, command))) return;
+    final duelConditions = attacks
+        ? _captureAttackDuelConditions(actor, targets)
+        : const <(ConditionalEffect, String), bool>{};
     if (!identical(_automaticActor, actor)) {
       _scoreActionFee(
         actor,
         rawCost,
-        cost - _targetSurcharge(targets),
+        beforeField - surcharge,
         cards: true,
+        fieldDiscount: beforeField - cost,
       );
     }
     if (!identical(_automaticActor, actor)) _commitActionAllowance(actor);
     _payMp(actor, cost);
     _rewardTargetFees(targets);
-    if (actor.cardLifeCost > 0 && !identical(_automaticActor, actor)) {
-      actor.hp -= cards.length * actor.cardLifeCost;
+    if (actor.cardLifeCost > 0 &&
+        handCards.isNotEmpty &&
+        !identical(_automaticActor, actor)) {
+      actor.hp -= handCards.length * actor.cardLifeCost;
       _event('actionLifePaid', {
         'actorId': actor.instanceId,
-        'amount': cards.length * actor.cardLifeCost,
+        'amount': handCards.length * actor.cardLifeCost,
       });
       _normalize(actor);
     }
@@ -1327,11 +1421,23 @@ final class GameKernel {
       });
     }
     // Declaration commits the physical cards once, even when later cancelled.
-    for (final card in cards) {
+    for (final card in handCards) {
       actor.hand.remove(card);
+    }
+    if (generated != null) actor.nextActionCard = null;
+    for (final card in cards) {
       state.discardPile.add(card);
     }
-    _beginObservedAction(actor, targets, cards, paidMp: actor.noMp ? 0 : cost);
+    _beginObservedAction(
+      actor,
+      targets,
+      cards,
+      playsCards: true,
+      declaredHandCards: handCards.map((card) => card.instanceId).toSet(),
+      paidMp: actor.noMp ? 0 : cost,
+    );
+    _countRepeatedCardPlays(actor, cards);
+    _handCardsUsed(actor, handCards.length);
     _event('actionCommitted', {'actorId': actor.instanceId});
     void resolve(String? actionId, List<CardInstance> played) {
       void finish() {
@@ -1345,7 +1451,13 @@ final class GameKernel {
                 return;
               }
               if (attacks) {
-                _declareAttack(player.id, targets, played, actionId: actionId!);
+                _declareAttack(
+                  player.id,
+                  targets,
+                  played,
+                  actionId: actionId!,
+                  conditionalBranches: duelConditions,
+                );
               } else {
                 _openResponse(
                   PendingResolution(
@@ -1367,7 +1479,7 @@ final class GameKernel {
         actor,
         targets,
         played,
-        handLossCount: cards.length,
+        handLossCount: handCards.length,
         actionId: actionId,
         complete: finish,
       );
@@ -1389,12 +1501,21 @@ final class GameKernel {
     String? actionId,
     required void Function() complete,
   }) {
-    if (!response && _observedAction?.actor == actor) {
-      _observedAction!.cards = List.of(cards);
-    }
     final recorded = cards
         .where((c) => !_preyModule.wasActivated(actionId, c.instanceId))
         .toList();
+    final tagCounts = <String, int>{};
+    for (final tag in recorded.expand((c) => c.definition.tags)) {
+      tagCounts.update(tag, (count) => count + 1, ifAbsent: () => 1);
+    }
+    final observed = _observedAction;
+    if (!response && observed != null && observed.actor == actor) {
+      observed.cards = List.of(cards);
+      observed.cardTagCounts = tagCounts;
+      if (observed.playedCards != null) {
+        observed.playedCards = List.unmodifiable(recorded);
+      }
+    }
     if (recorded.isEmpty) {
       complete();
       return;
@@ -1407,11 +1528,9 @@ final class GameKernel {
       if (targets.length == 1) 'targetId': targets.single,
       'handLossCount': handLossCount,
       'cards': List<String>.unmodifiable(recorded.map((c) => c.instanceId)),
-      'tagCounts': Map<String, int>.unmodifiable({
-        for (final tag in recorded.expand((c) => c.definition.tags).toSet())
-          tag: recorded.where((c) => c.definition.tags.contains(tag)).length,
-      }),
+      'tagCounts': Map<String, int>.unmodifiable(tagCounts),
     });
+    if (handLossCount > 0) _refillReserveHand(actor);
     final steps = <void Function()>[];
     for (final card in recorded) {
       steps.add(
@@ -1440,6 +1559,7 @@ final class GameKernel {
     List<String> targets,
     List<CardInstance> cards, {
     required String actionId,
+    Map<(ConditionalEffect, String), bool> conditionalBranches = const {},
   }) {
     final actor = _player(playerId).character;
     var sides = rules.defaultDiceSides;
@@ -1497,6 +1617,7 @@ final class GameKernel {
           'result': rolled.finalTotal,
           'rollId': rolled.id,
           'roll': rolled.toJson(),
+          ..._attackRollJudgements(rolled),
         });
         return rolled;
       },
@@ -1530,6 +1651,7 @@ final class GameKernel {
           attackPowerBonus: _declaredAttackPower.remove(actionId) ?? 0,
           baseDiceSides: baseDiceSides,
           forcedDiceSides: diceOverrides.lastOrNull?.definition.attackDiceSides,
+          conditionalBranches: conditionalBranches,
         );
         _event('attackDeclared', {
           'actorId': _player(playerId).character.instanceId,
@@ -1876,7 +1998,7 @@ final class GameKernel {
       if (targets.length == 1) 'targetId': targets.single,
       'instanceId': skill.instanceId,
       'cooldown': skill.cooldown,
-    });
+    }, triggerSkillBaseCooldown: skill.definition.cooldown);
     final divisor = _skillRefundDivisor(actor);
     if (divisor != null) {
       _effects(actor, [], [ModifyMp(skill.cooldown ~/ divisor)]);
@@ -1894,12 +2016,43 @@ final class GameKernel {
   final Set<EffectDefinition> _oncePerAttackEffects = Set.identity();
 
   void _resolveAttack(CharacterInstance actor, PendingResolution pending) {
+    final attached = _observedAction?.attachedHandCards ?? const <String>{};
+    final activated = pending.cards
+        .where(
+          (card) =>
+              attached.contains(card.instanceId) ||
+              _preyModule.wasActivated(pending.id, card.instanceId),
+        )
+        .length;
+    if (_handCardsUsed(actor, activated)) {
+      _flowSteps([_drainTriggers, () => _resolveAttackEffects(actor, pending)]);
+    } else {
+      _resolveAttackEffects(actor, pending);
+    }
+  }
+
+  void _resolveAttackEffects(
+    CharacterInstance actor,
+    PendingResolution pending,
+  ) {
     _redirectSupportAttack(actor, pending);
     _runCardEffects(actor, pending.targets, pending.cards, () {
       _flowSteps([
         () {
           if (!actor.alive) return;
           _attackPowerAdjustment += pending.attackPowerBonus;
+          final observed = _observedAction;
+          final handCardCount = observed != null && observed.actor == actor
+              ? pending.cards
+                    .where(
+                      (card) =>
+                          observed.declaredHandCards.contains(
+                            card.instanceId,
+                          ) ||
+                          observed.attachedHandCards.contains(card.instanceId),
+                    )
+                    .length
+              : 0;
           _event('attackPreparing', {
             'actionId': pending.id,
             'tagCounts': Map<String, int>.unmodifiable({
@@ -1912,12 +2065,16 @@ final class GameKernel {
             'actorId': actor.instanceId,
             'targets': List<String>.unmodifiable(pending.targets),
             if (pending.targets.length == 1) 'targetId': pending.targets.single,
-          });
+          }, triggerHandCardCount: handCardCount);
         },
         () {
           if (!actor.alive) return;
           for (final targetId in pending.targets) {
-            if (!_character(targetId).alive) continue;
+            final target = _character(targetId);
+            if (!target.alive ||
+                (pending.targets.length >= 2 && _blocksGroupEffects(target))) {
+              continue;
+            }
             _event('attackReceived', {
               'sourceId': actor.instanceId,
               'targetId': targetId,
@@ -1971,7 +2128,7 @@ final class GameKernel {
       for (final trait in holder.traits) {
         final aura = trait.definition.attackAura;
         if (aura != null &&
-            _effectTargets(holder, const [], aura.scope).contains(actor)) {
+            _effectRecipients(holder, const [], aura.scope).contains(actor)) {
           auras.add((holder, aura));
         }
       }
@@ -2009,7 +2166,10 @@ final class GameKernel {
       final strengthened = strengthenedTargets.contains(targetId);
       _attackDiceFinal =
           attackerDice + _fruitAttackModule.adjustmentFor(pending.id, targetId);
-      if (!target.alive) continue;
+      if (!target.alive ||
+          (pending.targets.length >= 2 && _blocksGroupEffects(target))) {
+        continue;
+      }
       final ignoreCardFinal =
           !_blocked(target, (s) => s.blockTraits) &&
           target.traits.any(
@@ -2036,6 +2196,9 @@ final class GameKernel {
       final scoreFinalBase = finalMultiplier;
       final scorePieces = <_AttackScorePiece>[];
       var kind = DamageKind.physical;
+      DamageKind? kindOverride;
+      AttackPropagation? propagation;
+      var mainDamageFactor = 1.0;
       var pierces = false;
       var diceBonus =
           _pendingDiceBonus(actor, pending) +
@@ -2067,7 +2230,13 @@ final class GameKernel {
             scale,
           );
           finalMultiplier *= scoreFactor;
+          mainDamageFactor *= _scaledMultiplier(
+            modifier.mainDamageMultiplier,
+            scale,
+          );
         }
+        kindOverride = modifier.damageKind ?? kindOverride;
+        propagation = modifier.propagation ?? propagation;
         scorePieces.add(
           _AttackScorePiece(
             _scoreOwner(
@@ -2158,6 +2327,12 @@ final class GameKernel {
           applyModifier(modifier, scoreSource: entry.$1.instanceId);
         }
       }
+      for (final status in actor.statuses) {
+        for (final modifier in status.definition.attackModifiers) {
+          applyModifier(modifier, scoreSource: status.sourceId);
+        }
+      }
+      kind = kindOverride ?? kind;
       if (kind == DamageKind.real || kind == DamageKind.lifeLoss) {
         finalBonus -= actor.statuses.fold<int>(
           0,
@@ -2227,8 +2402,8 @@ final class GameKernel {
           }
         }
       }
-      if (pending.diceLocked) {
-        effectiveDice = pending.maximumDiceResult;
+      if (pending.fixedMaximumDiceResult case final fixed?) {
+        effectiveDice = fixed;
         calculatedRoll = calculatedRoll?.modified(
           RollModification(
             DiceAdjustment.replace,
@@ -2247,7 +2422,11 @@ final class GameKernel {
             final aura = trait.definition.attackAura;
             if (aura != null &&
                 (!aura.strengthenedOnly || strengthened) &&
-                _effectTargets(holder, const [], aura.scope).contains(actor)) {
+                _effectRecipients(
+                  holder,
+                  const [],
+                  aura.scope,
+                ).contains(actor)) {
               finalMultiplier *= aura.finalDamageMultiplier;
               scorePieces.add(
                 _AttackScorePiece(
@@ -2263,7 +2442,21 @@ final class GameKernel {
           }
         }
       }
-      if (formula != null) kind = formula.kind;
+      kind = kindOverride ?? formula?.kind ?? kind;
+      final attackPower = actor.attackOverflowPenetration?.resolve(
+        attack: (actor.attackBeforeOverflow + attackBonus) * attackMultiplier,
+        baseAttack: actor.baseAttack,
+        handCount: _projectedHandCount(actor),
+      );
+      final formulaAttack = attackPower?.attack ?? actor.value(Stat.attack);
+      final formulaAttackBonus = attackPower == null ? attackBonus : 0;
+      final formulaAttackMultiplier = attackPower == null
+          ? attackMultiplier
+          : 1.0;
+      if (attackPower != null) {
+        ignoredDefenseRatio = (ignoredDefenseRatio + attackPower.percent / 100)
+            .clamp(0.0, 1.0);
+      }
       final effectiveDefense = ignoreDefense
           ? 0
           : (target.value(Stat.defense) * (1 - ignoredDefenseRatio) -
@@ -2272,19 +2465,19 @@ final class GameKernel {
       var amount = formula != null
           ? ((effectiveDice + 1) *
                     0.5 *
-                    ((actor.value(Stat.attack) + attackBonus) *
-                            attackMultiplier +
+                    ((formulaAttack + formulaAttackBonus) *
+                            formulaAttackMultiplier +
                         formula.attackOffset))
                 .floor()
                 .clamp(0, 1000000000)
           : ruleDamage(
               finalDice: effectiveDice.clamp(0, 1000000).toDouble(),
               useLegacyDamageFormula: rules.useLegacyDamageFormula,
-              attack: actor.value(Stat.attack),
+              attack: formulaAttack,
               defense: effectiveDefense,
-              attackBonus: attackBonus,
+              attackBonus: formulaAttackBonus,
               defenseBonus: defenseBonus,
-              attackMultiplier: attackMultiplier,
+              attackMultiplier: formulaAttackMultiplier,
               defenseMultiplier: defenseMultiplier,
               finalBonus: finalBonus,
               finalMultiplier: finalMultiplier,
@@ -2300,11 +2493,11 @@ final class GameKernel {
             : 'current',
         'finalDice': effectiveDice,
         if (calculatedRoll != null) 'diceRoll': calculatedRoll.toJson(),
-        'attack': actor.value(Stat.attack),
+        'attack': formulaAttack,
         'defense': target.value(Stat.defense),
-        'attackBonus': attackBonus,
+        'attackBonus': formulaAttackBonus,
         'defenseBonus': defenseBonus,
-        'attackMultiplier': attackMultiplier,
+        'attackMultiplier': formulaAttackMultiplier,
         'defenseMultiplier': defenseMultiplier,
         'ignoreDefense': ignoreDefense,
         'ignoredDefense': ignoredDefense,
@@ -2321,11 +2514,11 @@ final class GameKernel {
           : ruleDamage(
               finalDice: effectiveDice.clamp(0, 1000000).toDouble(),
               useLegacyDamageFormula: rules.useLegacyDamageFormula,
-              attack: actor.value(Stat.attack),
+              attack: formulaAttack,
               defense: effectiveDefense,
-              attackBonus: attackBonus,
+              attackBonus: formulaAttackBonus,
               defenseBonus: defenseBonus,
-              attackMultiplier: attackMultiplier,
+              attackMultiplier: formulaAttackMultiplier,
               defenseMultiplier: defenseMultiplier,
             );
       final armedFactor = pending.armedAttacks.fold<double>(
@@ -2346,14 +2539,14 @@ final class GameKernel {
         kind: kind,
       );
       scoreTrace?.transform(
-        (v) => (v * armedFactor).round(),
+        (v) => (v * armedFactor * mainDamageFactor).round(),
         owner: _scoreOwner(
           actor.instanceId,
           actor,
           ContributionRoute.enhancement,
         ),
       );
-      amount = (amount * armedFactor).round();
+      amount = (amount * armedFactor * mainDamageFactor).round();
       _attackDamage = amount;
       if (kind == DamageKind.physical || kind == DamageKind.magical) {
         final reduction = _incomingDamageReduction(actor, target);
@@ -2569,6 +2762,7 @@ final class GameKernel {
           baseDamage: baseDamage,
           attachmentDamageMultiplier: armedFactor * preyFactor,
           kind: kind,
+          propagation: propagation,
           groupAttack: pending.targets.length >= 2,
           piercesContinuation: pierces,
           ignoreDodge: ignoreDodge,
@@ -2605,12 +2799,12 @@ final class GameKernel {
             actor.armedMarkAction = null;
             if (!_blocked(actor, (s) => s.blockTraits)) {
               for (final id in pending.targets) {
-                if (_enhanceWithMarks(
-                  actor,
-                  _character(id),
-                  action,
-                  negative: true,
-                )) {
+                final target = _character(id);
+                if (pending.targets.length >= 2 &&
+                    _blocksGroupEffects(target)) {
+                  continue;
+                }
+                if (_enhanceWithMarks(actor, target, action, negative: true)) {
                   break;
                 }
               }
@@ -2831,9 +3025,29 @@ final class GameKernel {
           final hit = main.hit || groupGuarded;
           void prepare(int index) {
             if (index == resolvedEffects.length) {
+              final chain = packet.propagation;
+              final primaryDamage = chain == null
+                  ? null
+                  : <Map<String, Object?>>[];
+              main.resultEvents = primaryDamage;
               _offerDamageSkills(
                 plans,
-                () => _runPlan(main, () => attachments(0, hit: hit)),
+                () => _runPlan(main, () {
+                  void finish() => attachments(0, hit: hit);
+                  final damage = primaryDamage?.firstOrNull;
+                  if (chain == null || damage == null) {
+                    finish();
+                    return;
+                  }
+                  _propagateAttack(
+                    actor,
+                    main.target,
+                    packet,
+                    chain,
+                    damageBeforeShield(damage),
+                    finish,
+                  );
+                }),
               );
               return;
             }
@@ -2874,6 +3088,68 @@ final class GameKernel {
     });
   }
 
+  void _propagateAttack(
+    CharacterInstance source,
+    CharacterInstance firstTarget,
+    AttackPacket primary,
+    AttackPropagation rule,
+    int amount,
+    void Function() complete,
+  ) {
+    final downstream = _seatedAfter(firstTarget, rule.direction).iterator;
+
+    void next(int remaining, int value) {
+      if (remaining == 0 || value <= 0 || !downstream.moveNext()) {
+        complete();
+        return;
+      }
+      final recipient = downstream.current;
+      final propagated =
+          rule.noDecayWhen != null &&
+              _conditionMatches(rule.noDecayWhen, source, recipient)
+          ? value
+          : value * (100 - rule.decayPercent) ~/ 100;
+      if (propagated == 0) {
+        complete();
+        return;
+      }
+      if (rule.healWhen != null &&
+          _conditionMatches(rule.healWhen, source, recipient)) {
+        _heal(source, recipient, propagated, applyDuelMultiplier: false);
+        next(remaining - 1, propagated);
+        return;
+      }
+      if (!_enemy(source, recipient)) {
+        next(remaining - 1, propagated);
+        return;
+      }
+      final packet = AttackPacket(
+        id: state.id('attackPacket'),
+        actionId: primary.actionId,
+        sourceId: source.instanceId,
+        targetId: recipient.instanceId,
+        amount: propagated,
+        kind: primary.kind,
+        piercesContinuation: primary.piercesContinuation,
+        onHit: const [],
+      );
+      _damageAsync(
+        source,
+        recipient,
+        propagated,
+        packet.kind,
+        () => next(remaining - 1, propagated),
+        attack: true,
+        piercesContinuation: packet.piercesContinuation,
+        packet: packet,
+        secondary: true,
+        applyDuelMultiplier: false,
+      );
+    }
+
+    next(rule.hops, amount);
+  }
+
   void _finishPacket(AttackPacket packet, String outcome) =>
       _event('attackPacketResolved', {
         'packetId': packet.id,
@@ -2887,7 +3163,7 @@ final class GameKernel {
   /// RULE.md: dice factor (final dice + 1)/2; defense scales before adding 50.
   static int ruleDamage({
     required double finalDice,
-    required int attack,
+    required num attack,
     required num defense,
     bool useLegacyDamageFormula = false,
     int attackBonus = 0,
@@ -3003,6 +3279,7 @@ final class GameKernel {
     CharacterInstance target,
   ) =>
       target.alive &&
+      (skill.minTargets <= 1 || !_blocksGroupEffects(target)) &&
       (!_skillExcludesSelfTarget(skill) || target != actor) &&
       (_interactionRulesVersion < 23 ||
           !_selectedEffectsHarm(skill.effects) ||
@@ -3021,6 +3298,9 @@ final class GameKernel {
     }
     for (final id in targets) {
       final target = _target(id);
+      if (targets.length > 1 && _blocksGroupEffects(target)) {
+        throw StateError('Target can only be selected alone');
+      }
       if (_skillExcludesSelfTarget(skill) &&
           target == (actor ?? state.activePlayer.character)) {
         throw StateError('Skill requires another character');
@@ -3054,7 +3334,9 @@ final class GameKernel {
   ) sync* {
     for (final effect in effects) {
       yield effect;
-      if (effect is WithTargets) {
+      if (effect is ResolveEffect) {
+        yield* _walkEffects([effect.effect]);
+      } else if (effect is WithTargets) {
         yield* _walkEffects(effect.effects);
       } else if (effect is DisableHandCards) {
         yield* _walkEffects(effect.otherwise);
@@ -3076,6 +3358,8 @@ final class GameKernel {
         yield* _walkEffects(effect.onClamp);
       } else if (effect is ScheduleEffect) {
         yield* _walkEffects(effect.effects);
+      } else if (effect is SpendStagedCards) {
+        yield* _walkEffects(effect.after);
       }
     }
   }
@@ -3130,8 +3414,23 @@ final class GameKernel {
           modifier.ignoreDefenseRatio < 0 ||
           modifier.ignoreDefenseRatio > 1 ||
           !modifier.finalDamageMultiplier.isFinite ||
-          modifier.finalDamageMultiplier < 0) {
+          modifier.finalDamageMultiplier < 0 ||
+          !modifier.mainDamageMultiplier.isFinite ||
+          modifier.mainDamageMultiplier < 0 ||
+          modifier.damageKind == DamageKind.lifeLoss) {
         throw StateError('Invalid attack modifier');
+      }
+      if (modifier.propagation case final rule?) {
+        if (rule.hops < 1 || rule.decayPercent < 0 || rule.decayPercent > 100) {
+          throw StateError('Invalid attack propagation');
+        }
+        for (final condition in [rule.noDecayWhen, rule.healWhen].nonNulls) {
+          _checkChoiceCondition(condition);
+          _checkVariableContext(
+            ConditionalEffect(condition, const []),
+            allowEvent: false,
+          );
+        }
       }
     }
   }
@@ -3139,6 +3438,15 @@ final class GameKernel {
   void _checkEffects(List<EffectDefinition> effects) {
     for (final effect in effects) {
       _checkQueryEffect(effect);
+      if (effect is ToggleAntiGravity &&
+          (effect.cardMpCap < 0 || effect.definitionId.isEmpty)) {
+        throw StateError('Invalid anti-gravity field');
+      }
+      if (effect is SpendStagedCards) {
+        if (effect.tag.isEmpty) throw StateError('Missing staging tag');
+        _checkValue(effect.count);
+        _checkEffects(effect.after);
+      }
       if (effect is TransferMp &&
           (effect.amount < 0 || effect.amount > 1000000)) {
         throw StateError('Invalid MP transfer amount');
@@ -3473,6 +3781,8 @@ final class GameKernel {
                         (v.reference?.startsWith('local.') ?? false) ||
                         v.field == ValueField.cardCount ||
                         v.field == ValueField.cardTagCount ||
+                        v.field == ValueField.cardDistinctTagCount ||
+                        v.field == ValueField.cardTagOccurrences ||
                         ((v.field == ValueField.statusStacks ||
                                 v.field == ValueField.statusStrength) &&
                             v.statusId == null),
@@ -3537,6 +3847,10 @@ final class GameKernel {
   }) {
     for (final effect in effects) {
       _checkPreviewEffect(effect);
+      if (_isContentExtension(effect)) {
+        _executeContentExtension(actor, selected, effect, multiplier);
+        continue;
+      }
       if (effect is MoveCards) {
         _moveQueryCards(
           actor,
@@ -3546,7 +3860,7 @@ final class GameKernel {
         );
         continue;
       }
-      final targets = _effectTargets(
+      final targets = _effectRecipients(
         actor,
         selected,
         effect.target,
@@ -3555,6 +3869,27 @@ final class GameKernel {
       for (final target in targets) {
         if (!target.alive) continue;
         switch (effect) {
+          case SpendStagedCards():
+            throw StateError('Spending staged cards requires an ability frame');
+          case RevealStagedCards():
+            for (final staged in state.cardCustody.staging) {
+              if (staged.holderId == target.instanceId &&
+                  (effect.tag == null || staged.tags.contains(effect.tag))) {
+                state.cardCustody.reveal(
+                  staged,
+                  viewerId: effect.public ? null : actor.instanceId,
+                );
+              }
+            }
+          case ResolveEffect():
+            throw StateError('Result binding requires an ability frame');
+          case TransferResource():
+          case RestrictionEffect():
+          case QueryJobs():
+          case CancelJobs():
+          case GrantSkill():
+          case ChangeSkills():
+            _executeContentExtension(actor, selected, effect, multiplier);
           case TransferShield():
             final amount = target.shield.clamp(0, effect.limit);
             _performance.shieldRemoved(actor, target, amount);
@@ -3609,6 +3944,7 @@ final class GameKernel {
           case MoveCards():
             throw StateError('Card moves require collection scope');
           case ChooseObjects():
+          case SelectCharacters():
             throw StateError('Object choices require an ability frame');
           case EditStatus():
             _editStatuses(actor, target, effect, multiplier);
@@ -3693,6 +4029,7 @@ final class GameKernel {
               attackPacket,
             );
           case ModifyStat():
+            if (effect.stat == Stat.minHp && target.defenseLife) continue;
             if (attackPacket != null &&
                 effect.oncePerAction &&
                 !_oncePerAttackEffects.add(effect)) {
@@ -3701,6 +4038,7 @@ final class GameKernel {
             final change =
                 _amount(effect.amount, effect.value, actor, target) *
                 multiplier;
+            if (effect.stat == Stat.minHp && change == 0) continue;
             final previousValue = target.value(effect.stat);
             target.permanentModifiers.update(
               effect.stat,
@@ -3711,31 +4049,36 @@ final class GameKernel {
                 effect.stat == Stat.maxHp &&
                 target.hp > target.value(Stat.maxHp);
             _normalize(target);
-            if (target.value(effect.stat) != previousValue) {
+            final result = target.value(effect.stat);
+            final delta = result - previousValue;
+            if (delta != 0) {
               _performance.otherEffect(
                 actor,
                 target,
-                positive: target.value(effect.stat) > previousValue,
+                positive: effect.stat == Stat.minHp ? delta < 0 : delta > 0,
                 kind: 'stat',
               );
-              _performance.statChange(
-                actor,
-                target,
-                effect.stat,
-                target.value(effect.stat) - previousValue,
-              );
+              _performance.statChange(actor, target, effect.stat, delta);
             }
-            _event('statModified', {
-              'sourceId': actor.instanceId,
-              'targetId': target.instanceId,
-              'stat': effect.stat.name,
-              'amount':
-                  _interactionRulesVersion >= 6 &&
-                      (effect.stat == Stat.maxHp || effect.stat == Stat.maxMp)
-                  ? target.value(effect.stat) - previousValue
-                  : change,
-              'result': target.value(effect.stat),
-            });
+            final convertsOverflow =
+                effect.stat == Stat.attack &&
+                target.attackOverflowPenetration != null;
+            if (!convertsOverflow || delta != 0) {
+              _event('statModified', {
+                'sourceId': actor.instanceId,
+                'targetId': target.instanceId,
+                'stat': effect.stat.name,
+                'amount':
+                    convertsOverflow ||
+                        effect.stat == Stat.minHp ||
+                        (_interactionRulesVersion >= 6 &&
+                            (effect.stat == Stat.maxHp ||
+                                effect.stat == Stat.maxMp))
+                    ? delta
+                    : change,
+                'result': result,
+              });
+            }
             if (clipped) {
               _effects(
                 actor,
@@ -3915,6 +4258,17 @@ final class GameKernel {
             });
           case ReverseTurnOrder():
             state.reverseNextRound = !state.reverseNextRound;
+          case ToggleAntiGravity():
+            final activating = state.antiGravityField == null;
+            state.antiGravityField = activating
+                ? (
+                    definitionId: effect.definitionId,
+                    sourceId: actor.instanceId,
+                    round: state.round,
+                    cardMpCap: effect.cardMpCap,
+                  )
+                : null;
+            state.reverseNextRound = state.reversedOrder != activating;
           case ScheduleEffect():
             final progress = switch (effect.phase) {
               SchedulePhase.turnStart => target.turnsStarted,
@@ -4201,10 +4555,17 @@ final class GameKernel {
               final oldCooldown = skill.cooldown;
               _setSkillCooldown(
                 skill,
-                (skill.cooldown +
-                        _amount(effect.amount, effect.value, actor, target) *
-                            multiplier)
-                    .clamp(0, 1000000),
+                effect.reset
+                    ? 0
+                    : (skill.cooldown +
+                              _amount(
+                                    effect.amount,
+                                    effect.value,
+                                    actor,
+                                    target,
+                                  ) *
+                                  multiplier)
+                          .clamp(0, 1000000),
               );
               _performance.cooldownChange(
                 actor,
@@ -4243,7 +4604,7 @@ final class GameKernel {
             final oldIntensity = status.intensity;
             final previousLimits = _resourceLimits(target);
             status.intensity = (status.intensity + effect.intensity).clamp(
-              1,
+              status.definition.minimumIntensity,
               status.definition.maxIntensity ?? 1000000,
             );
             status.stacks += effect.stacks;
@@ -4299,6 +4660,34 @@ final class GameKernel {
       }
     }
     _drainTriggers();
+  }
+
+  // A target pool used by a query or a single-target picker remains intact.
+  List<CharacterInstance> _effectRecipients(
+    CharacterInstance actor,
+    List<String> selected,
+    EffectTarget target, {
+    AttackPacket? attackPacket,
+  }) {
+    final targets = _effectTargets(
+      actor,
+      selected,
+      target,
+      attackPacket: attackPacket,
+    );
+    final group = switch (target) {
+      EffectTarget.all ||
+      EffectTarget.allies ||
+      EffectTarget.enemies ||
+      EffectTarget.others => true,
+      EffectTarget.selected || EffectTarget.selfOrSelected =>
+        selected.length > 1 && selected.any((id) => id != selected.first),
+      EffectTarget.highestHp => targets.length > 1,
+      _ => false,
+    };
+    return group
+        ? targets.where((c) => !_blocksGroupEffects(c)).toList()
+        : targets;
   }
 
   List<CharacterInstance> _effectTargets(
@@ -4562,6 +4951,14 @@ final class GameKernel {
               ),
       ValueField.eventAmount => _currentTrigger?.fact.amount ?? 0,
       ValueField.eventSkillCooldown => _currentTrigger?.fact.skillCooldown ?? 0,
+      ValueField.eventSkillBaseCooldown =>
+        _currentTrigger?.fact.skillBaseCooldown ?? 0,
+      ValueField.eventTotalTagCount =>
+        _currentTrigger?.fact.tags.values.fold<int>(0, (a, b) => a + b) ?? 0,
+      ValueField.eventDistinctTagCount =>
+        _currentTrigger?.fact.tags.length ?? 0,
+      ValueField.eventTagOccurrences =>
+        _currentTrigger?.fact.tags[value.tags.single] ?? 0,
       ValueField.eventStatusStackDelta =>
         _currentTrigger?.fact.statusStackDelta ?? 0,
       ValueField.eventStatusIntensity =>
@@ -4600,6 +4997,12 @@ final class GameKernel {
         0,
         (n, c) => n + c.definition.tags.length,
       ),
+      ValueField.cardDistinctTagCount =>
+        _effectCards.expand((c) => c.definition.tags).toSet().length,
+      ValueField.cardTagOccurrences =>
+        _effectCards
+            .where((c) => c.definition.tags.contains(value.tags.single))
+            .length,
       ValueField.cardCount =>
         _effectCards
             .where(
@@ -4621,6 +5024,13 @@ final class GameKernel {
       ValueField.defense => subject.value(Stat.defense),
       ValueField.mp => subject.mp,
       ValueField.handCount => subject.hand.length,
+      ValueField.stagingCardCount =>
+        _ownedStaging(subject)
+            .where(
+              (card) =>
+                  value.tags.isEmpty || value.tags.any(card.tags.contains),
+            )
+            .length,
       ValueField.shield => subject.shield,
       ValueField.globalRound => state.round,
       ValueField.markTotal =>
@@ -4698,6 +5108,7 @@ final class GameKernel {
     ApplyStatus effect,
     int multiplier, {
     String? anchorPlayerId,
+    bool? decayAtAnchorEnd,
     CharacterInstance? statisticsSource,
   }) {
     final definition = _require(catalog.statuses, effect.statusId);
@@ -4709,7 +5120,7 @@ final class GameKernel {
             ? state.players.firstWhere((p) => p.character == actor).id
             : state.activePlayer.id);
     if (effect.stacks <= 0 ||
-        effect.intensity <= 0 ||
+        effect.intensity < definition.minimumIntensity ||
         (statusEffect &&
             (state.round < state.blockStatusUntilRound ||
                 state.statusApplicationBlocks.isNotEmpty ||
@@ -4762,6 +5173,16 @@ final class GameKernel {
         return;
       }
     }
+    if (_interactionRulesVersion >= 24 &&
+        definition.category == StatusCategory.anomaly &&
+        target.statuses.any((s) => s.definition.id == definition.id)) {
+      _event('statusRejected', {
+        'targetId': target.instanceId,
+        'statusId': definition.id,
+        'reason': 'anomalyConflict',
+      });
+      return;
+    }
     if (definition.exclusiveGroup != null) {
       for (final old
           in target.statuses
@@ -4780,7 +5201,8 @@ final class GameKernel {
       }
       if (!target.alive) return;
     }
-    if (definition.category == StatusCategory.anomaly) {
+    if (_interactionRulesVersion < 24 &&
+        definition.category == StatusCategory.anomaly) {
       final existing = target.statuses
           .where((s) => s.definition.category == StatusCategory.anomaly)
           .firstOrNull;
@@ -4859,7 +5281,9 @@ final class GameKernel {
         ownerId: target.instanceId,
         sourceId: actor.instanceId,
         anchorPlayerId: effectiveAnchor,
-        decayAtAnchorEnd: _usesEndAnchorDecay(definition, effectiveAnchor),
+        decayAtAnchorEnd:
+            decayAtAnchorEnd ??
+            _usesEndAnchorDecay(definition, effectiveAnchor),
         stacks: remainingStacks,
         intensity: definition.hasIntensity ? effect.intensity : 1,
         damageLimit: effect.damageLimit,
@@ -4885,14 +5309,19 @@ final class GameKernel {
       status
         ..sourceId = actor.instanceId
         ..anchorPlayerId = effectiveAnchor
-        ..decayAtAnchorEnd = _usesEndAnchorDecay(definition, effectiveAnchor);
+        ..decayAtAnchorEnd =
+            decayAtAnchorEnd ??
+            _usesEndAnchorDecay(definition, effectiveAnchor);
     }
     if (!definition.hasIntensity) status.intensity = 1;
     if (definition.maxStacks != null && status.stacks > definition.maxStacks!) {
       status.stacks = definition.maxStacks!;
     }
     if (definition.maxIntensity != null) {
-      status.intensity = status.intensity.clamp(1, definition.maxIntensity!);
+      status.intensity = status.intensity.clamp(
+        definition.minimumIntensity,
+        definition.maxIntensity!,
+      );
     }
     _performance.statusChange(
       statisticsSource ?? actor,
@@ -5110,7 +5539,12 @@ final class GameKernel {
     return hit;
   }
 
-  void _heal(CharacterInstance source, CharacterInstance target, int amount) {
+  void _heal(
+    CharacterInstance source,
+    CharacterInstance target,
+    int amount, {
+    bool applyDuelMultiplier = true,
+  }) {
     if (!target.alive || amount <= 0) return;
     if (_summonHealingBlocked(target) ||
         target.traits.any((t) => t.definition.healingForbidden)) {
@@ -5146,7 +5580,9 @@ final class GameKernel {
       var normalScaled =
           (amount *
                   healingFactor.clamp(0, double.infinity) *
-                  (state.duel ? rules.duelHealingMultiplier : 1))
+                  (state.duel && applyDuelMultiplier
+                      ? rules.duelHealingMultiplier
+                      : 1))
               .floor();
       if (normalScaled > 0 && !_blocked(target, (s) => s.blockTraits)) {
         for (final t in target.traits) {
@@ -5186,6 +5622,7 @@ final class GameKernel {
 
   void _commitDeath(CharacterInstance target) {
     if (!target.alive) return;
+    if (_interactionRulesVersion >= 30) target.hpAtDeath = target.hp;
     target
       ..alive = false
       ..hp = 0;
@@ -5201,10 +5638,14 @@ final class GameKernel {
       });
     }
     _releaseDeadPrey(target);
+    _releaseDeadStaging(target);
     _event('characterDied', {'instanceId': target.instanceId});
   }
 
   void _normalize(CharacterInstance target) {
+    if (target.value(Stat.minHp) > 0 && target.lifeLocked) {
+      target.continuationEntered = true;
+    }
     if (target.hp > target.value(Stat.maxHp)) {
       target.hp = target.value(Stat.maxHp);
     }
@@ -5232,12 +5673,15 @@ final class GameKernel {
       _event('extraTurnStarted', {'actorId': actor.instanceId});
       _flowSteps([
         () => _mpRecoveryNode(actor),
+        () => _recoverMarkMpAtTurnStart(actor),
         () => _triggers(actor, TriggerTiming.turnStartEnd),
         () => _settleOwnerStartStatuses(actor),
+        () => _offerHandReserve(actor),
         () => _captureSave(actor),
         () {
           if (!actor.alive) return;
           state.phase = GamePhase.draw;
+          if (_handReserveTrait(actor) != null) return;
           if (!_blocked(actor, (s) => s.blockDrawPhase)) {
             _draw(actor, rules.cardsPerTurn);
           } else {
@@ -5596,6 +6040,7 @@ final class GameKernel {
           () => _supportStanceStart(actor),
           () => _triggers(actor, TriggerTiming.turnStartBeforeRecovery),
           () => _mpRecoveryNode(actor),
+          () => _recoverMarkMpAtTurnStart(actor),
           () => _runScheduled(SchedulePhase.turnStart, actor),
           () => _triggers(actor, TriggerTiming.turnStart),
           () => _flowSteps([
@@ -5627,6 +6072,7 @@ final class GameKernel {
           ]),
           () => _triggers(actor, TriggerTiming.turnStartEnd),
           () => _settleOwnerStartStatuses(actor),
+          () => _offerHandReserve(actor),
           () {
             if (_checkVictory()) return;
             if (!actor.alive) {
@@ -5635,10 +6081,12 @@ final class GameKernel {
             }
             _captureSave(actor);
             state.phase = GamePhase.draw;
-            if (!_blocked(actor, (s) => s.blockDrawPhase)) {
-              _draw(actor, rules.cardsPerTurn + _claimDiscardReserve(actor));
-            } else {
-              _scoreBlockedDrawPhase(actor, rules.cardsPerTurn);
+            if (_handReserveTrait(actor) == null) {
+              if (!_blocked(actor, (s) => s.blockDrawPhase)) {
+                _draw(actor, rules.cardsPerTurn + _claimDiscardReserve(actor));
+              } else {
+                _scoreBlockedDrawPhase(actor, rules.cardsPerTurn);
+              }
             }
             _flowSteps([
               () {
@@ -5665,6 +6113,7 @@ final class GameKernel {
   void _advanceSeat() {
     // RULE.md's personal "this round" ends when this owner's turn ends.
     state.activePlayer.character.damageThisRound = 0;
+    state.activePlayer.character.nextActionCard = null;
     state.activePlayer.character.turnsClosed++;
     _resetTriggerWindows();
     state.turn++;
@@ -5720,7 +6169,7 @@ final class GameKernel {
     _flowSteps([
       for (final job in due)
         () {
-          state.scheduledEffects.remove(job);
+          if (!state.scheduledEffects.remove(job)) return;
           final previous = _scheduledValues;
           _scheduledValues = job.capturedValues;
           try {
@@ -5799,6 +6248,7 @@ final class GameKernel {
     }
     _resetTriggerWindows();
     for (final player in state.players) {
+      _clearRoundMarks(player.character);
       for (final status
           in player.character.statuses
               .where((s) => s.definition.decay == StatusDecay.globalRound)
@@ -5877,12 +6327,24 @@ final class GameKernel {
     return true;
   }
 
-  void _draw(CharacterInstance actor, int count, {CharacterInstance? source}) {
+  void _draw(
+    CharacterInstance actor,
+    int count, {
+    CharacterInstance? source,
+    bool mandatory = false,
+    bool reportHandGain = true,
+  }) {
+    if (!mandatory &&
+        state.phase == GamePhase.draw &&
+        state.activePlayer.character == actor &&
+        _handReserveTrait(actor) != null) {
+      return;
+    }
     if (_previewMode && count > 0) {
       throw const PreviewBoundary('unknownDrawPile');
     }
     if (!actor.alive) return;
-    if (_blocked(actor, (s) => s.blockDraw)) {
+    if (!mandatory && _blocked(actor, (s) => s.blockDraw)) {
       _performance.blockedResource(
         actor,
         _scoreAvailableDraw(count),
@@ -5914,8 +6376,11 @@ final class GameKernel {
         resource: StatisticsResource.hand,
       );
     }
-    _handCountIncreased(actor, before);
+    if (reportHandGain) _handCountIncreased(actor, before);
   }
+
+  int _projectedHandCount(CharacterInstance actor) =>
+      actor.hand.length + (_previewUnknownHandCounts[actor.instanceId] ?? 0);
 
   /// One atomic hand operation, independent of where the cards came from.
   /// A trigger fact (not a second draw event) preserves legacy replay journals.
@@ -5936,6 +6401,22 @@ final class GameKernel {
         data: {'before': before, 'after': owner.hand.length},
       ),
     );
+  }
+
+  bool _handCardsUsed(CharacterInstance actor, int count) {
+    if (count <= 0 || !_hasTriggerListener(TriggerTiming.handCardsUsed)) {
+      return false;
+    }
+    _enqueueTrigger(
+      _TriggerFact(
+        TriggerTiming.handCardsUsed,
+        subject: actor.instanceId,
+        source: actor.instanceId,
+        target: actor.instanceId,
+        amount: count,
+      ),
+    );
+    return true;
   }
 
   List<CardInstance> _selectCards(CharacterInstance actor, List<String> ids) {
@@ -6005,7 +6486,13 @@ final class GameKernel {
     return target;
   }
 
-  void _event(String type, Map<String, Object?> data) {
+  void _event(
+    String type,
+    Map<String, Object?> data, {
+    Map<String, int>? triggerTags,
+    int? triggerSkillBaseCooldown,
+    int? triggerHandCardCount,
+  }) {
     if (_interactionRulesVersion >= 5 &&
         (type == 'cardsDiscarded' || type == 'cardsLost') &&
         data['cards'] is List) {
@@ -6048,7 +6535,24 @@ final class GameKernel {
     state.events.add(event);
     _statistics.record(event);
     _performance.record(event, state);
-    _queueFact(type, data);
+    _queueFact(
+      type,
+      data,
+      triggerTags: triggerTags,
+      triggerSkillBaseCooldown: triggerSkillBaseCooldown,
+      triggerHandCardCount: triggerHandCardCount,
+    );
+    if (type == 'cardsDiscarded' && state.phase == GamePhase.discard) {
+      final holder = state.activePlayer.character;
+      if (data['actorId'] == holder.instanceId && data['cards'] is List) {
+        _decayMarksForDiscard(holder, (data['cards'] as List).length);
+      }
+    }
+    if (_interactionRulesVersion >= 28 &&
+        (type == 'cardsLost' || type == 'cardsDiscarded') &&
+        data['actorId'] is String) {
+      _refillReserveHand(_character(data['actorId']! as String));
+    }
     _damageResourceFact(type, data);
     _collectReserveOverflow(type, data);
     _buddyMpBoundary(type, data);
@@ -6179,15 +6683,16 @@ final class GameKernel {
     'revealedCards': Map<String, String>.of(state.revealedCards),
     'cardCustody': [
       for (final held in state.cardCustody.entries)
-        {
-          'id': held.id,
-          'actionId': held.actionId,
-          'ownerId': held.owner.instanceId,
-          if (held.revealed) ...{
-            'instanceId': held.card.instanceId,
-            'definitionId': held.card.definition.id,
+        if (_interactionRulesVersion < 28 || !state.cardCustody.isStaged(held))
+          {
+            'id': held.id,
+            'actionId': held.actionId,
+            'ownerId': held.owner.instanceId,
+            if (held.revealed) ...{
+              'instanceId': held.card.instanceId,
+              'definitionId': held.card.definition.id,
+            },
           },
-        },
     ],
     'preparation': _preparationView(),
     'choice': _choiceView(),
@@ -6226,7 +6731,8 @@ final class GameKernel {
           'teamId': p.teamId,
           'characterId': p.character.instanceId,
           'definitionId': p.character.definition.id,
-          'hp': p.character.hp,
+          if (_blocksGroupEffects(p.character)) 'groupTargetProtected': true,
+          'hp': p.character.hpAtDeath ?? p.character.hp,
           'resourcePolicy': p.character.noMp
               ? 'healthActions'
               : p.character.defenseLife
@@ -6237,6 +6743,9 @@ final class GameKernel {
               {'amount': bonus.amount, 'expiresAtOwnTurn': bonus.expires},
           ],
           'maxHp': p.character.value(Stat.maxHp),
+          if (p.character.value(Stat.minHp) case final threshold
+              when threshold > 0)
+            'minHp': threshold,
           'attack': p.character.value(Stat.attack),
           'defense': p.character.value(Stat.defense),
           'actionsRemaining': p.character.actionsRemaining,
@@ -6245,6 +6754,10 @@ final class GameKernel {
           'shield': p.character.shield,
           'alive': p.character.alive,
           'handCount': p.character.hand.length,
+          if (_interactionRulesVersion >= 28)
+            if (_publicStaging(p.character) case final cards
+                when cards.isNotEmpty)
+              'staging': cards,
           'lastRevealedHand': state.revealedHands[p.character.instanceId]
               ?.map(Map<String, Object?>.of)
               .toList(),
@@ -6312,6 +6825,9 @@ final class GameKernel {
       'choice': _choiceView(playerId),
       'responseWindow': _privateResponseWindow(playerId),
       'marks': _markView(actor, playerId),
+      if (_interactionRulesVersion >= 28)
+        if (_privateStaging(actor) case final cards when cards.isNotEmpty)
+          'staging': cards,
       if (actor.armedStatusTransfer case final plan?)
         'armedStatusTransfer': {
           'statusInstanceId': plan.statusInstanceId,
@@ -6323,6 +6839,21 @@ final class GameKernel {
         for (final c in actor.preparedCards)
           {'instanceId': c.instanceId, 'definitionId': c.definition.id},
       ],
+      if (actor.nextActionCard case final card?)
+        'nextActionCard': {
+          'instanceId': card.instanceId,
+          'definitionId': card.definition.id,
+          'disabled': card.disabled,
+          'attackCompanion': _companionCard(actor, card),
+          'requiresTarget':
+              _tagNeedsTarget(actor, [card]) ||
+              _cardEffectsFor(
+                actor,
+                _repeatCardReplacements(actor, [card])[card.instanceId] ??
+                    _effectiveCard(actor, card),
+                includeNonAttackOnHit: card.definition.isLimited,
+              ).any((e) => e.target == EffectTarget.selected),
+        },
       'armedAttacks': [
         for (final a in actor.armedAttacks)
           {
@@ -6341,6 +6872,7 @@ final class GameKernel {
       'canAttack':
           actor.alive &&
           actor.actionsRemaining > 0 &&
+          actor.nextActionCard == null &&
           !_blocked(actor, (s) => s.blockAttack) &&
           (actor.noMp ||
               actor.mp >= _actionCost(actor, rules.normalAttackCost)),
@@ -6378,12 +6910,10 @@ final class GameKernel {
                   s.definition.active!.lifeCostPerIntensity * s.intensity,
             },
       ],
-      'restrictedCardTags': Map<String, int>.of(actor.restrictedCardTags),
-      if (actor.anchoredCardTags.isNotEmpty)
-        'anchoredCardTags': {
-          for (final entry in actor.anchoredCardTags.entries)
-            entry.key: entry.value.map((expiry) => expiry.toJson()).toList(),
-        },
+      'restrictedCardTags': _restrictedTagView(actor),
+      if (actor.anchoredCardTags.isNotEmpty ||
+          actor.tagRestrictions.any((r) => r.anchor != null))
+        'anchoredCardTags': _anchoredTagView(actor),
       'cards': [
         for (final c in actor.hand)
           {
@@ -6400,7 +6930,8 @@ final class GameKernel {
                   _tagNeedsTarget(actor, [c]) ||
                   _cardEffectsFor(
                     actor,
-                    _effectiveCard(actor, c),
+                    _repeatCardReplacements(actor, [c])[c.instanceId] ??
+                        _effectiveCard(actor, c),
                     includeNonAttackOnHit: _interactionRulesVersion >= 9,
                   ).any((e) => e.target == EffectTarget.selected),
             },

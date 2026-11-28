@@ -78,6 +78,9 @@ extension _ChoiceProvenance on GameKernel {
       playerId: choice.playerId,
       kind: choice.kind,
       options: choice.options,
+      minOptions: choice.minOptions,
+      maxOptions: choice.maxOptions,
+      selectMultiple: choice.selectMultiple,
       details: {
         ...choice.details,
         'source': {'kind': kind, 'definitionId': definition},

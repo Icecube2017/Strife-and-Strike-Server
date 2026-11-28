@@ -215,6 +215,11 @@ final class PendingDamagePreview {
       } on StateError {
         notes.add('partialSettlement');
         branches.add(_damage(game, start, complete: false));
+      } finally {
+        if (game.previewSkippedHandChoice) {
+          assumptions.add('assumesHandChoicesSkipped');
+          notes.add('handChoiceSkipped');
+        }
       }
     }
     if (queue.isNotEmpty) notes.add('branchBudgetExceeded');

@@ -30,6 +30,9 @@ final class _PreyKernelHost implements PreyHost {
     revealed: revealed,
   );
   @override
+  void stageCard(HeldCard card, String holderId) =>
+      kernel.state.cardCustody.stage(card, holderId, const ['mark_prey']);
+  @override
   CardInstance takeCard(HeldCard card) => kernel.state.cardCustody.take(card);
   @override
   void discardCard(CardInstance card) => kernel.state.discardPile.add(card);
@@ -533,7 +536,7 @@ extension _RerollModuleStages on GameKernel {
     complete,
     generate: generate,
     damageRoll: damageRoll,
-    locked: locked,
+    locked: locked || original.forcedValues.isNotEmpty,
   );
 }
 
@@ -543,8 +546,12 @@ extension _DamageRollChoiceModuleStages on GameKernel {
     RollResult Function() generate,
     void Function(RollResult) complete, {
     bool locked = false,
-  }) =>
-      _damageRollChoiceModule.choose(actor, generate, complete, locked: locked);
+  }) => _damageRollChoiceModule.choose(
+    actor,
+    generate,
+    complete,
+    locked: locked || _nextRollStatus(actor) != null,
+  );
 }
 
 MechanismRuntime _createMechanismModules(GameKernel kernel) {

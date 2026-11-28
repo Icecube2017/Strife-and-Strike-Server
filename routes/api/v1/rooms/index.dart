@@ -23,13 +23,24 @@ Future<Response> onRequest(RequestContext context) async {
     if (maxPlayers is! int) {
       throw const FormatException('maxPlayers must be integer');
     }
+    final mode = switch (body['mode']) {
+      null || 'brawl' => RoomMode.brawl,
+      'matching' => RoomMode.matching,
+      _ => throw const FormatException('Invalid room mode'),
+    };
+    if (mode == RoomMode.matching && body.containsKey('maxPlayers')) {
+      throw const FormatException('Matching room capacity is fixed');
+    }
     final user = context.read<AuthenticatedUser>();
     final response = await context.read<RoomService>().createRoom(
       CreateRoomRequest(
         hostPlayerId: user.id.toString(),
         hostPlayerName: user.displayName,
         maxPlayers: maxPlayers,
-        rules: RoomRules.fromJson(body['rules']),
+        mode: mode,
+        rules: mode == RoomMode.matching
+            ? RoomRules.matchingFromJson(body['rules'])
+            : RoomRules.fromJson(body['rules']),
       ),
     );
     return Response.json(

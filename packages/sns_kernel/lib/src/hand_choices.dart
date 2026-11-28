@@ -30,6 +30,11 @@ extension _HandChoices on GameKernel {
     ChooseCards effect,
     void Function(List<CardInstance>) complete,
   ) {
+    if (effect.destination == CardDestination.discard &&
+        _skipPendingPreviewHandChoice()) {
+      complete(const []);
+      return;
+    }
     final minimum = _amount(0, effect.minimum, actor, actor);
     final maximum = _amount(0, effect.maximum, actor, actor);
     if (minimum < 0 || maximum < minimum || maximum > 128) {
@@ -73,6 +78,16 @@ extension _HandChoices on GameKernel {
         playerId: player.id,
         kind: ChoiceKind.discardCard,
         options: options,
+        minOptions: (minimum - chosen.length).clamp(0, minimum),
+        maxOptions: (maximum - chosen.length).clamp(0, resolved.length),
+        selectMultiple: _interactionRulesVersion >= 31 && maximum > 1
+            ? (ids) => complete(
+                List.unmodifiable([
+                  ...chosen,
+                  for (final id in ids) resolved[id]!,
+                ]),
+              )
+            : null,
         details: {
           'min': minimum,
           'max': maximum,
@@ -125,12 +140,17 @@ extension _HandChoices on GameKernel {
   ) {
     final owners = _effectTargets(actor, selected, effect.target);
     final recipients = effect.destination == CardDestination.hand
-        ? _effectTargets(
+        ? _effectRecipients(
             actor,
             selected,
             effect.recipient,
           ).where((c) => c.alive).toList()
         : <CharacterInstance>[];
+    if (effect.destination == CardDestination.hand &&
+        recipients.isEmpty &&
+        _effectTargets(actor, selected, effect.recipient).any((c) => c.alive)) {
+      return;
+    }
     if (effect.destination == CardDestination.hand && recipients.length != 1) {
       throw StateError('Card transfer requires one recipient');
     }
@@ -216,7 +236,7 @@ extension _GeneratedChoices on GameKernel {
       ],
       (o) {
         final definition = catalog.cards[o['definitionId']]!;
-        if (effect.use == GeneratedCardUse.nextAttack ||
+        if (effect.use != GeneratedCardUse.action ||
             (!definition.attacks &&
                 !definition.effects.any(
                   (e) => e.target == EffectTarget.selected,

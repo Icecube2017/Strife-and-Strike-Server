@@ -41,6 +41,11 @@ Windows 自动终止该进程树。不会按 `dart.exe` 名称批量结束进程
 Windows 同步对象确认，遗留的 `state.json` 不会阻止再次启动。停止／重启会断开客户端
 连接；进行中的未提交请求可能中断，备份数据库仍应先正常停止服务器。
 脚本保留 `dart_frog dev` 的文件监听与热重载；完整重启会重新载入内容和配置。
+运行 `.\close_rooms.bat` 可强制关闭所有打开的房间。脚本会先停止同一端口的受管服务，
+在 SQLite 中释放房间号并移除这些房间关联的未完成对局，已结束对局的存档会保留。
+执行后用 `.\run.bat` 重新启动服务。自定义端口传 `-Port 3000`，也可以用
+`-DatabasePath <SQLite文件>` 指定数据库。
+
 管理脚本自检：`powershell -File tool/check_server_control.ps1`，使用随机端口和临时
 进程检查停止、重启、进程异常退出及端口冲突；加 `-RealServer` 可额外验证真实
 健康接口；应用源码、生成文件和数据库均隔离到临时目录，不会重启正在运行的正式服务。
@@ -65,6 +70,10 @@ Flutter 客户端启动内容接口：`GET /api/v1/content`，无需登录，只
 反向代理仍需要关闭事件流缓冲并允许长连接。客户端可以保存公开日志副本，服务器
 检查点和归档继续作为权威记录。
 
+Web 客户端跨域来源在 `config/web.json` 的 `allowedOrigins` 中设置。每项填写页面的
+协议、域名和端口，末尾不加斜杠。修改后重启服务。启动进程中的 `SNS_WEB_ORIGINS`
+如果已设置，会用其逗号分隔的列表覆盖文件。
+
 定义驱动游戏内核的入口、规则约定及阶段边界见 [KERNEL.md](docs/KERNEL.md)。
 运行 `dart run example/wiki_match.dart` 可在不启动 HTTP 或数据库的情况下使用执行 JSON 完成一局对战。
 内容编辑入口为 `content/content_items.json`，字段类型、默认值与配置示例见 [CONTENT_FIELDS.md](docs/CONTENT_FIELDS.md)。
@@ -73,20 +82,20 @@ Flutter 客户端启动内容接口：`GET /api/v1/content`，无需登录，只
 伤害与治疗统计的口径、事件钩子和输出结构见 [COMBAT_STATISTICS.md](docs/COMBAT_STATISTICS.md)。
 编写流程和复杂机制扩展思路见 [CONTENT_AUTHORING.md](docs/CONTENT_AUTHORING.md)。
 
-拉取云端 wiki：使用 Python 3.10+，无需安装依赖。在 `scripts/wiki.local.json`
-填写 `base_url`（Worker 服务地址）和 `token`，然后在本项目目录执行：
+服务端完整启动时会用 Python 3.10+ 拉取 Wiki。将 `python` 加入 PATH，
+在服务端的 `config/sync.local.json` 填写与 Assistant 相同的 `API_BASE_URL`
+和 `API_TOKEN`。配置文件已加入 `.gitignore`。也可以用同名环境变量覆盖。
 
-```sh
-python scripts/pull_wiki.py
-```
+启动时通过 `GET /api/data` 拉取 Wiki，成功后保存原始快照到
+`data/wiki/snapshot.json`，并生成 `data/wiki/presentation_zh_CN.json`。
+请求失败或超时后沿用上次成功的文案。首次拉取失败时使用
+`content/presentation_zh_CN.json`。热重载期间继续使用本次启动加载的资料。
+公开的 `GET /api/v1/content` 通过 `presentation` 返回文案及 `wikiRevision`。
+游戏规则仍由 `content/content_items.json` 或 `GAME_CONTENT_PATH` 提供。
 
-新检出项目时可复制 `scripts/wiki.example.json` 为 `scripts/wiki.local.json`。
-也可通过 `API_BASE_URL`、`API_TOKEN` 环境变量覆盖配置，或用 `--base-url` 指定地址。
-默认配置和输出路径相对于脚本所属项目，不受当前工作目录影响；显式传入的相对路径则相对于当前目录。
-输出为 `data/wiki/snapshot.json`，保留 revision、server_time 和全部 8 类原始数据。
-配置文件和默认输出目录已加入 `.gitignore`；如使用 `--config` / `--output` 自定义路径，需自行忽略这些路径。
-脚本只调用 `GET /api/data`，成功后原子替换本地快照，失败保留原数据；不做内容字段或引用校验，也不自动导入游戏内核。
-运行 `python scripts/pull_wiki.py --help` 查看参数。
+在服务端目录运行 `python scripts/pull_wiki.py --startup` 可以单独验证配置
+和更新两份缓存。运行中的服务在下次完整启动时载入。只下载原始快照可省略
+`--startup`，其他参数见 `python scripts/pull_wiki.py --help`。
 
 [dart_frog_lint_badge]: https://img.shields.io/badge/style-dart_frog_lint-1DF9D2.svg
 [dart_frog_lint_link]: https://pub.dev/packages/dart_frog_lint

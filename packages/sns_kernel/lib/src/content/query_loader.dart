@@ -1,5 +1,18 @@
 part of 'content_loader.dart';
 
+JobQuery _jobQuery(_Json q) {
+  _queryKeys(q, {'ids', 'selection', 'source', 'allSources', 'phase'});
+  return JobQuery(
+    ids: _strings(q, 'ids'),
+    selection: q['selection'] as String?,
+    source: q['source'] as String? ?? 'self.id',
+    allSources: _bool(q, 'allSources'),
+    phase: q['phase'] == null
+        ? null
+        : SchedulePhase.values.byName(q['phase'] as String),
+  );
+}
+
 void _queryKeys(_Json q, Set<String> allowed) {
   for (final key in q.keys) {
     if (!allowed.contains(key)) {
@@ -117,9 +130,6 @@ CollectionQuery _collectionQuery(_Json d, {bool selection = false}) {
       'chosen',
     });
   }
-  if (kind == CollectionKind.characters || kind == CollectionKind.records) {
-    _queryKeys(q, {'when', 'selection'});
-  }
   return CollectionQuery(
     kind: kind,
     aggregate: QueryAggregate.values.byName(
@@ -138,11 +148,17 @@ CollectionQuery _collectionQuery(_Json d, {bool selection = false}) {
         : const StatusQuery(),
     marks: kind == CollectionKind.marks ? _markQuery(q) : const MarkQuery(),
     skills: kind == CollectionKind.skills ? _skillQuery(q) : const SkillQuery(),
-    characters: CharacterQuery(
-      when: kind == CollectionKind.characters || kind == CollectionKind.records
-          ? _condition(q['when'])
-          : null,
-      selection: q['selection'] as String?,
-    ),
+    characters:
+        kind == CollectionKind.characters || kind == CollectionKind.records
+        ? _characterQuery(q)
+        : CharacterQuery(selection: q['selection'] as String?),
+  );
+}
+
+CharacterQuery _characterQuery(_Json q) {
+  _queryKeys(q, {'when', 'selection'});
+  return CharacterQuery(
+    when: _condition(q['when']),
+    selection: q['selection'] as String?,
   );
 }

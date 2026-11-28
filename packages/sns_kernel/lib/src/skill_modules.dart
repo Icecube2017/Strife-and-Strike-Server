@@ -43,9 +43,9 @@ extension _SkillModules on GameKernel {
   }
 
   bool _canPrepareSkillCards(CharacterInstance actor, SkillDefinition skill) {
-    final generatesAction = _walkEffects(
-      skill.effects,
-    ).any((e) => e is GenerateChosenCard && e.use == GeneratedCardUse.action);
+    final generatesAction = _walkEffects(skill.effects).any(
+      (e) => e is GenerateChosenCard && e.use != GeneratedCardUse.nextAttack,
+    );
     return generatesAction
         ? actor.actionsRemaining > 0 && !_blocked(actor, (s) => s.blockCards)
         : _canPrepareCards(actor);

@@ -19,6 +19,7 @@ final class AttackPacket {
     this.ignoreShield = false,
     this.clearDodge = false,
     this.clearShield = false,
+    this.propagation,
   }) : onHit = List.unmodifiable(onHit);
 
   final String id;
@@ -35,6 +36,7 @@ final class AttackPacket {
   final bool ignoreShield;
   final bool clearDodge;
   final bool clearShield;
+  final AttackPropagation? propagation;
   final List<AttackPacketEffect> onHit;
 }
 

@@ -1,0 +1,3064 @@
+{
+  "formatVersion": 1,
+  "locale": "zh-CN",
+  "data": {
+    "characters": [
+      {
+        "id": "c02a5872-b017-4ea3-af93-db208793fd3b",
+        "wikiId": "character_tu_yu",
+        "name": "涂聿"
+      },
+      {
+        "id": "36dbdea0-2199-4dcc-8879-15d7d09ff3db",
+        "wikiId": "character_asteron",
+        "name": "辰辉"
+      },
+      {
+        "id": "2c3babff-e056-40f1-b4d6-5e74f84f10cb",
+        "wikiId": "character_jiang_daqiao",
+        "name": "江大桥"
+      },
+      {
+        "id": "1a007e16-0a60-45a6-b2ee-e0cc26536e39",
+        "wikiId": "character_shen_fengyu",
+        "name": "沈丰余"
+      },
+      {
+        "id": "06e5d564-6595-40ce-8b65-3822378ea2ba",
+        "wikiId": "character_andrenin",
+        "name": "安德宁",
+        "description": ""
+      },
+      {
+        "id": "practice",
+        "name": "测试角色"
+      },
+      {
+        "id": "360aa0aa-90c3-4b34-a101-cfdeb105e797",
+        "wikiId": "character_chinro",
+        "name": "茵竹"
+      },
+      {
+        "id": "961092b3-bae5-4bee-bcf4-60e18c3c20e9",
+        "wikiId": "character_windflutter",
+        "name": "岚"
+      },
+      {
+        "id": "26e70835-163c-416e-8247-be819a9520fd",
+        "wikiId": "character_viento",
+        "name": "观风"
+      },
+      {
+        "id": "bb383d40-b059-420c-bd66-61cdd0468b9f",
+        "wikiId": "character_ember_blade",
+        "name": "焰心剑"
+      },
+      {
+        "id": "673cb5a5-1043-4343-a8ef-da535a8770f1",
+        "wikiId": "character_tower_guardian",
+        "name": "守塔人"
+      },
+      {
+        "id": "650ff904-e2ed-4f56-812d-3cf7a3562a1b",
+        "wikiId": "character_fang_han",
+        "name": "方寒"
+      },
+      {
+        "id": "2fae8423-88c7-41cf-8a82-27bc64ebd698",
+        "wikiId": "character_yu_mengde",
+        "name": "余梦得"
+      },
+      {
+        "id": "ac06b627-e781-4e88-9287-8f849b6ffc16",
+        "wikiId": "character_lancelot",
+        "name": "兰斯洛特"
+      },
+      {
+        "id": "b75488a2-b085-497e-aadb-5ea20b335445",
+        "wikiId": "character_engine_4",
+        "name": "EnGine-4"
+      },
+      {
+        "id": "b05dfd36-4156-4c8d-ab34-b6adc04de756",
+        "wikiId": "character_defen_5",
+        "name": "DeFen-5"
+      },
+      {
+        "id": "016739a7-1b7b-4e9b-928e-d84b8d14371b",
+        "wikiId": "character_ennoia",
+        "name": "埃诺雅"
+      },
+      {
+        "id": "1cb1c34c-2f8b-4e6a-b84c-22c0fba64bf3",
+        "wikiId": "character_cimme",
+        "name": "赐弥"
+      },
+      {
+        "id": "532a8940-fbb7-4be8-a0b5-0d0c60f49113",
+        "wikiId": "character_lin_aixue",
+        "name": "林叆雪"
+      },
+      {
+        "id": "1726e6ca-5aaf-4ea4-b4e4-251dc487a9b3",
+        "wikiId": "character_starcondon",
+        "name": "星凝"
+      },
+      {
+        "id": "0e575463-ebaa-483c-bb69-74919a75e95e",
+        "wikiId": "character_ophelia",
+        "name": "奥菲莉娅"
+      },
+      {
+        "id": "5a810b01-8f74-4702-8af0-f11bc55550a5",
+        "wikiId": "character_an_shanding",
+        "name": "安山定"
+      },
+      {
+        "id": "a233f53d-8dfb-4f8c-b3b9-6eae1dee0731",
+        "wikiId": "character_starduster",
+        "name": "星尘"
+      },
+      {
+        "id": "7cae8def-3867-45f8-82ec-5d488506ad5c",
+        "wikiId": "character_froth",
+        "name": "沫"
+      },
+      {
+        "id": "50816f6f-7107-48a3-827b-b4dc28846813",
+        "wikiId": "character_gentou",
+        "name": "舸灯"
+      },
+      {
+        "id": "04ae7c34-cb6a-4b4e-995e-997632ef224e",
+        "wikiId": "character_yun",
+        "name": "云云子"
+      },
+      {
+        "id": "ded63836-f374-4872-978e-9c33d3f8b588",
+        "wikiId": "character_pi_123",
+        "name": "π123"
+      },
+      {
+        "id": "b115ef09-396c-49c0-a437-01b9d4d0e5e7",
+        "wikiId": "character_tussiu",
+        "name": "图西乌·那错天"
+      },
+      {
+        "id": "ba7d0486-988d-4444-b0bd-9c48cbaa39c1",
+        "wikiId": "character_nepst",
+        "name": "奈普斯特"
+      },
+      {
+        "id": "7f9ef6ab-2321-4364-9062-d8b96ba3c2a6",
+        "wikiId": "character_zephyr",
+        "name": "湍云"
+      },
+      {
+        "id": "9574116c-69c0-4aeb-af62-6847d7053c58",
+        "wikiId": "character_fan_qiu",
+        "name": "樊求"
+      },
+      {
+        "id": "eba61aab-059d-443a-940b-d5e7e8478f56",
+        "wikiId": "character_neko",
+        "name": "妮卡欧"
+      },
+      {
+        "id": "cf233f57-781b-4cbd-99ca-41937e22724b",
+        "wikiId": "character_lor",
+        "name": "洛尔"
+      },
+      {
+        "id": "a0f6f7a5-e37c-4517-873d-98a91b489bc7",
+        "wikiId": "character_tang_jingyan",
+        "name": "唐菁延"
+      },
+      {
+        "id": "a332a530-e103-476c-9f46-3a876cea47fb",
+        "wikiId": "character_pigeon",
+        "name": "恪玥"
+      },
+      {
+        "id": "92a3e2d4-1932-4e9d-a85f-5c0691e5b90c",
+        "wikiId": "character_clouddamp",
+        "name": "云津"
+      },
+      {
+        "id": "45b2ec2b-8d16-4659-b78d-c198fc6a3ef7",
+        "wikiId": "character_stonehoof",
+        "name": "石蹄"
+      },
+      {
+        "id": "8a522467-31dd-423c-8e44-731da694daa1",
+        "wikiId": "character_antithesis",
+        "name": "安提忒斯"
+      },
+      {
+        "id": "47904bdf-6e58-46d7-8f5f-7b7eb510ad8a",
+        "wikiId": "character_refre_3",
+        "name": "ReFre-3"
+      },
+      {
+        "id": "671b75cb-d93d-4a79-8671-08421a5619f1",
+        "wikiId": "character_vivace",
+        "name": "红跃"
+      },
+      {
+        "id": "9197be7b-ce5e-4f96-bf69-9c055c4146de",
+        "wikiId": "character_shigure",
+        "name": "时雨",
+        "description": ""
+      },
+      {
+        "id": "85c93d89-3ff3-41af-8181-18dede774ae4",
+        "wikiId": "character_enkan",
+        "name": "炎焕",
+        "description": ""
+      },
+      {
+        "id": "1c5fda6e-2d67-4a37-bafa-e5e8502b81ec",
+        "wikiId": "character_zhu_yecheng",
+        "name": "祝烨诚",
+        "description": ""
+      },
+      {
+        "id": "1949192f-9d93-4eb9-809b-8fa4f24baba4",
+        "wikiId": "character_quetzalcoatl",
+        "name": "科亚特尔",
+        "description": ""
+      },
+      {
+        "id": "af4ea4aa-4fdb-4f23-ae44-0a788ffdc01a",
+        "wikiId": "character_steelshell",
+        "name": "钢壳",
+        "description": ""
+      },
+      {
+        "id": "b530e9d3-ab9d-4cae-a525-6cc76d9335d5",
+        "wikiId": "character_fu_ying",
+        "name": "符楹",
+        "description": ""
+      },
+      {
+        "id": "99ceafea-7d61-4fcf-8704-ad237840ed5d",
+        "wikiId": "character_othello",
+        "name": "奥赛罗",
+        "description": ""
+      },
+      {
+        "id": "fd18a91d-0413-4af2-837e-087deae3ee98",
+        "wikiId": "character_normal_12",
+        "name": "NorMal-12",
+        "description": ""
+      },
+      {
+        "id": "048c86f8-6d8e-4436-a74b-e9a41a560ed4",
+        "wikiId": "character_valedictus",
+        "name": "卿别",
+        "description": ""
+      },
+      {
+        "id": "c72376de-95d0-4d5b-8fb7-dc3338a79acf",
+        "wikiId": "character_dr_min",
+        "name": "敏博士",
+        "description": ""
+      },
+      {
+        "id": "c7b68ed0-5cba-4832-8d2f-65bc7b3fce4e",
+        "wikiId": "character_dimpsy",
+        "name": "红黎",
+        "description": ""
+      },
+      {
+        "id": "771fe61e-03d0-423f-8d4b-521493a72c96",
+        "wikiId": "character_zhu_yeming",
+        "name": "祝烨明",
+        "description": ""
+      },
+      {
+        "id": "1c228ef6-24b8-4875-aa3e-f48796740dd3",
+        "wikiId": "character_seiwaku",
+        "name": "星惑",
+        "description": ""
+      },
+      {
+        "id": "b12e70ae-0767-4ab0-8010-94ae62e1b77d",
+        "wikiId": "character_yan_ruoqing",
+        "name": "颜若卿",
+        "description": ""
+      },
+      {
+        "id": "827488e7-5ab7-4431-b03a-038685123c82",
+        "wikiId": "character_moonseek",
+        "name": "向月",
+        "description": ""
+      },
+      {
+        "id": "738f1032-2f72-439a-a506-3fe253b48ee6",
+        "wikiId": "character_darkstar",
+        "name": "黯星"
+      },
+      {
+        "id": "c76173c7-70d9-44be-929d-1483d22635e9",
+        "wikiId": "character_loveless",
+        "name": "恋慕"
+      },
+      {
+        "id": "31d4a2cd-6087-45a1-b47e-858df8d565df",
+        "wikiId": "character_k97",
+        "name": "K97"
+      },
+      {
+        "id": "cadbcd87-5fa5-4faa-ac0c-d281f733f6ea",
+        "wikiId": "character_flowwind",
+        "name": "扶风"
+      },
+      {
+        "id": "8dec1b37-f223-48b5-8269-19a46882798d",
+        "wikiId": "character_gao_miao",
+        "name": "高淼"
+      },
+      {
+        "id": "42b9e1b1-df5e-4703-9bb9-ceb386aef49b",
+        "wikiId": "character_sumoggu",
+        "name": "长霾"
+      },
+      {
+        "id": "c226731b-2dab-44df-866b-04b6d2babea0",
+        "wikiId": "character_kiyu",
+        "name": "晖夕"
+      },
+      {
+        "id": "5e15fec7-0fff-4e77-b246-5d01c9e54add",
+        "wikiId": "character_sweven",
+        "name": "斯威芬"
+      },
+      {
+        "id": "4fbbdcdf-2636-42eb-95d2-f63a8cf42656",
+        "wikiId": "character_mr_nice",
+        "name": "“好好先生”"
+      },
+      {
+        "id": "290990ca-31b2-4c36-965c-cb6277d432db",
+        "wikiId": "character_mondrian",
+        "name": "蒙德里安"
+      },
+      {
+        "id": "796a814a-c999-48f9-8d94-13d9ddb79f80",
+        "wikiId": "character_apophis",
+        "name": "阿波菲斯"
+      },
+      {
+        "id": "f0d653ab-49b1-4911-99e2-9bdf56f07258",
+        "wikiId": "character_long_yuche",
+        "name": "龙宇澈"
+      },
+      {
+        "id": "85b1656b-a14c-4aaf-8b97-38e5c636c14c",
+        "wikiId": "character_eris_make",
+        "name": "祝言夙"
+      },
+      {
+        "id": "0dea29a9-c1bb-4957-926e-cf9a2174cd08",
+        "wikiId": "character_tang_yade",
+        "name": "唐亚德"
+      },
+      {
+        "id": "37485258-2c7f-4dc4-b5e7-e06458985776",
+        "wikiId": "character_lei_gang",
+        "name": "雷刚"
+      },
+      {
+        "id": "c520f603-05cb-4c48-93ae-ff7264fffa4b",
+        "wikiId": "character_lu_feng",
+        "name": "陆风"
+      },
+      {
+        "id": "17175eee-9c0d-4056-a9a5-26f6ab36ff4e",
+        "wikiId": "character_ting_xinyu",
+        "name": "亭歆雨"
+      },
+      {
+        "id": "c63f8225-a812-4c1b-83d7-eeadfc1173eb",
+        "wikiId": "character_ran_xu",
+        "name": "染序"
+      },
+      {
+        "id": "2a47ed78-c2f8-415e-9837-a2eb3c29e338",
+        "wikiId": "character_trifolawn",
+        "name": "枳芒"
+      },
+      {
+        "id": "7bcd3631-be24-4a51-815d-f7098324e6e3",
+        "wikiId": "character_si_ku",
+        "name": "司库"
+      },
+      {
+        "id": "40bc0f16-ea1e-4998-8c9c-7d8722378f36",
+        "wikiId": "character_karak",
+        "name": "卡拉卡"
+      },
+      {
+        "id": "055dcd81-56cf-4b5f-8118-bcfa57f18317",
+        "wikiId": "character_daybreak",
+        "name": "曙光"
+      },
+      {
+        "id": "2a78a93d-1dd4-40e5-afee-1457190a1efd",
+        "wikiId": "character_yukimura",
+        "name": "雪村"
+      },
+      {
+        "id": "440a9de2-79a2-43b2-a338-1c02ff6d3675",
+        "wikiId": "character_ember",
+        "name": "红烬"
+      },
+      {
+        "id": "75ae7110-d23d-41e6-96a0-71d05b8b967e",
+        "wikiId": "character_ye",
+        "name": "叶姬"
+      },
+      {
+        "id": "2762a90e-8e7a-419e-8d44-592de26f8625",
+        "wikiId": "character_nyxumbra",
+        "name": "太夕"
+      },
+      {
+        "id": "604ec845-e634-4ae0-9c2f-399abb3a1b3e",
+        "wikiId": "character_phantos",
+        "name": "方塔索"
+      },
+      {
+        "id": "3219c961-343d-49e7-9c56-9c0d6e9c750b",
+        "wikiId": "character_bai_xie",
+        "name": "白谢"
+      },
+      {
+        "id": "c6854f61-470b-4eb9-9e45-49face31b64f",
+        "wikiId": "character_shen_shuhua",
+        "name": "沈姝华"
+      },
+      {
+        "id": "728435c6-e382-46c3-bb92-d6ef288e0116",
+        "wikiId": "character_turbach",
+        "name": "翠灵"
+      },
+      {
+        "id": "29ac759b-292b-4f9b-a820-891985cf890a",
+        "wikiId": "character_lan_wence",
+        "name": "蓝文策"
+      },
+      {
+        "id": "c151dea3-94cb-4e42-8350-db359ec72476",
+        "wikiId": "character_lan_wenxi",
+        "name": "蓝文曦"
+      },
+      {
+        "id": "0cb485b6-2c7b-4192-b466-fdc44219d405",
+        "wikiId": "character_zhu_yanhuang",
+        "name": "祝炎凰"
+      },
+      {
+        "id": "b07e71d2-5f8e-481a-a0f4-f38ff6229a31",
+        "wikiId": "character_aatin",
+        "name": "亚汀",
+        "description": ""
+      },
+      {
+        "id": "b9976ae6-5234-48d7-b0fa-22a16060963c",
+        "wikiId": "character_mina",
+        "name": "米娜凰"
+      },
+      {
+        "id": "bbbf127f-0398-4894-a238-5c267600a2a4",
+        "wikiId": "character_protoco_1",
+        "name": "ProtoCo-1"
+      }
+    ],
+    "cards": [
+      {
+        "id": "3533c722-806f-447c-bc54-55a96c6d2a8d",
+        "wikiId": "card_apollo_arrow",
+        "name": "阿波罗之箭",
+        "description": "目标防御力为非友方单位中最低时，本次攻击伤害+75"
+      },
+      {
+        "id": "26878df8-26bb-4075-90da-e3563297e0e6",
+        "wikiId": "card_octastal",
+        "name": "八重镜",
+        "description": "本次攻击骰点变为D8"
+      },
+      {
+        "id": "abe01579-8e4d-430e-a2ab-40d8cbeda198",
+        "wikiId": "card_hexastal",
+        "name": "六方棱",
+        "description": "本次攻击骰点变为D6"
+      },
+      {
+        "id": "39f8cfc7-addd-4f17-814b-1e6f6e26b16f",
+        "wikiId": "card_decastal",
+        "name": "十面璃",
+        "description": "本次攻击骰点变为D10"
+      },
+      {
+        "id": "29a503a2-ba39-4a55-a8e8-2fb146f01ced",
+        "wikiId": "card_rapier",
+        "name": "长剑",
+        "description": "自身攻击力+15"
+      },
+      {
+        "id": "f955eb8b-f788-4925-bdd2-cf3c91b45449",
+        "wikiId": "card_blade",
+        "name": "短刀",
+        "description": "自身攻击力+10"
+      },
+      {
+        "id": "bbd0b3a5-4615-485e-82c6-0d93e137de6c",
+        "wikiId": "card_slowness_spell",
+        "name": "钝化术",
+        "description": "目标附加强度为1、层数为2的【迟缓】"
+      },
+      {
+        "id": "c57ff4a6-f928-4b65-a411-16ef23c1de17",
+        "wikiId": "card_high_cap",
+        "name": "高帽子",
+        "description": "目标附加层数为1的【骑虎难下】"
+      },
+      {
+        "id": "2e845be5-d58f-471f-ae31-a66bbba7d3e6",
+        "wikiId": "card_high_energy_can",
+        "name": "高能罐头",
+        "description": "自身行动点上限+2，行动点+1"
+      },
+      {
+        "id": "19254248-ae48-497e-9eea-025f0468a5a7",
+        "wikiId": "card_inspire",
+        "name": "鼓舞",
+        "description": "自身回复10%最大生命值，本次攻击攻击力+10"
+      },
+      {
+        "id": "cac9ceee-4d29-4026-8e93-f19b66dfb458",
+        "wikiId": "card_cryotheum",
+        "name": "寒绝凝冰",
+        "description": "目标附加强度为5、层数为2的【霜冻】"
+      },
+      {
+        "id": "57586787-4dc6-4e76-b83d-54a18b420494",
+        "wikiId": "card_amulet",
+        "name": "护身符",
+        "description": "自身防御力+10"
+      },
+      {
+        "id": "430c757f-6029-484b-ad8e-bba553c111e9",
+        "wikiId": "card_regenerating",
+        "name": "缓生",
+        "description": "自身获得强度为6、层数为2的【再生】"
+      },
+      {
+        "id": "d2340228-771f-40bf-9f5e-d0d4cbeba5a0",
+        "wikiId": "card_chaotic_drill",
+        "name": "混沌电钻",
+        "description": "目标附加层数为1的【混乱】"
+      },
+      {
+        "id": "f3d17897-0a1d-4fe4-8f3f-db2d82cfae28",
+        "wikiId": "card_arctic_heart",
+        "name": "极北之心",
+        "description": "自身所有技能CD-2"
+      },
+      {
+        "id": "efda34f3-7477-4971-a27e-07bd549628d1",
+        "wikiId": "card_arrow",
+        "name": "箭",
+        "description": "本次攻击伤害+25"
+      },
+      {
+        "id": "9dab7bc9-31c7-41bb-a87d-cd772ed10b37",
+        "wikiId": "card_mace",
+        "name": "狼牙棒",
+        "description": "本次攻击伤害+30，目标附加层数为2的【破盾】"
+      },
+      {
+        "id": "7d1ef72a-1b40-439b-8466-babbb3fb4f88",
+        "wikiId": "card_echo_glimpse",
+        "name": "聆音掠影",
+        "description": "目标附加层数为1的【恍惚】"
+      },
+      {
+        "id": "04a71ae6-aa03-414c-9ef3-1cbae41a3332",
+        "wikiId": "card_strength_spell",
+        "name": "蛮力术",
+        "description": "自身获得强度为3、层数为2的【力量】"
+      },
+      {
+        "id": "9cce5bd6-af5f-4f1c-be70-aca28fcd8c18",
+        "wikiId": "card_strength_spell_ii",
+        "name": "蛮力术II",
+        "description": "自身获得强度为6、层数为2的【力量】"
+      },
+      {
+        "id": "e6cdfa20-66bc-4849-817f-96e6924c7f1f",
+        "wikiId": "card_nano_permeation",
+        "name": "纳米渗透",
+        "description": "本次攻击伤害+55，攻击时无视目标的50%防御力"
+      },
+      {
+        "id": "cfa07b86-644c-45c6-84e2-d2898f5f1bc6",
+        "wikiId": "card_clover_blessing",
+        "name": "三叶草之祝",
+        "description": "本次攻击的骰点+2"
+      },
+      {
+        "id": "1d20d472-2244-4afa-bab3-800c7820927a",
+        "wikiId": "card_flover_wish",
+        "name": "四叶草之愿",
+        "description": "本次攻击的骰点+4"
+      },
+      {
+        "id": "c61e0c3b-1305-4a82-bd2a-73d88f362ccb",
+        "wikiId": "card_rippling_water",
+        "name": "水波荡漾",
+        "description": "目标附加强度为3、层数为1的【氤氲】"
+      },
+      {
+        "id": "650685d3-bd4d-4118-bc3e-a5ca70e978b7",
+        "wikiId": "card_curing",
+        "name": "瞬疗",
+        "description": "自身回复120点生命值"
+      },
+      {
+        "id": "a5812cee-a0ce-46ea-a63f-6b156de23b50",
+        "wikiId": "card_critical_strike",
+        "name": "无敌贯通",
+        "description": "本次攻击造成#真实伤害#，且无视【战斗续行】\n攻击被#闪避#时可以立刻打出"
+      },
+      {
+        "id": "632149cc-1c67-4688-938b-aa33e47b9c7e",
+        "wikiId": "card_sisyphus_stone",
+        "name": "西西弗斯之石头",
+        "description": "目标附加强度为1，层数为1的【消磨】"
+      },
+      {
+        "id": "cb47e1b8-64aa-4387-8cde-8f5e488c3e25",
+        "wikiId": "card_swift_spell",
+        "name": "迅捷术",
+        "description": "自身获得强度为1、层数为2的【迅捷】"
+      },
+      {
+        "id": "3001894e-f302-409b-8943-80d0203b2bef",
+        "wikiId": "card_pyrotheum",
+        "name": "炎极烈火",
+        "description": "目标附加强度为4、层数为3的【灼炎】"
+      },
+      {
+        "id": "2055b599-b5ef-4ca8-bb8e-56b519ea0f85",
+        "wikiId": "card_fragment",
+        "name": "遗失碎片",
+        "description": "本次攻击伤害+20，摸两张牌"
+      },
+      {
+        "id": "86ddc8ce-1f67-4772-9a4c-b742a95d08d8",
+        "wikiId": "card_invisibility_spell",
+        "name": "隐身术",
+        "description": "自身获得层数为1的【闪避】；受到攻击时可以立刻打出"
+      },
+      {
+        "id": "433fc3a2-5b77-47b5-9ed6-2da451ca6ade",
+        "wikiId": "card_illusory_spell",
+        "name": "幻形术",
+        "description": "自身获得2层【法术闪避】"
+      },
+      {
+        "id": "61aa82fd-422d-42b8-84a7-dcb1df32b92b",
+        "wikiId": "card_shield",
+        "name": "圆盾",
+        "description": "自身防御力+5，获得60点护盾"
+      },
+      {
+        "id": "4c26a0fd-6efd-4ec9-b330-620630dd63c9",
+        "wikiId": "card_end_halberd",
+        "name": "终焉长戟",
+        "description": "本次攻击伤害+50%"
+      },
+      {
+        "id": "dc0053cb-c0e6-4909-bc52-32316b9a8d57",
+        "wikiId": "card_violent_violet",
+        "name": "飞鸟·紫烈",
+        "description": "本次攻击伤害增加100%上家防御力点数"
+      },
+      {
+        "id": "3d480cec-0920-4fd5-980b-cb0984934d1a",
+        "wikiId": "card_crimson_swoop",
+        "name": "林鸟·赤掠",
+        "description": "本次攻击伤害增加50%上家攻击力点数"
+      },
+      {
+        "id": "6c0691df-9aac-41cd-82a5-9d47c40f587e",
+        "wikiId": "card_rest",
+        "name": "休憩",
+        "description": "本次行动消耗的行动点-2"
+      },
+      {
+        "id": "dc386216-897a-4d92-8f8c-36950f9ae867",
+        "wikiId": "card_passing_gaze",
+        "name": "过往凝视",
+        "description": "本次攻击附带35点#法术伤害#，目标附加层数为1、强度为10的【游离】"
+      },
+      {
+        "id": "fa6f3472-f83c-491d-b750-287f2ba035f0",
+        "wikiId": "card_glory_road",
+        "name": "荣光循途",
+        "description": "本次行动结算后，自身获得强度为1、层数为1的【磨砺】"
+      },
+      {
+        "id": "3c852bbb-7038-4b3e-a5b0-0d1c96516bf3",
+        "wikiId": "card_babel_tower",
+        "name": "巴别塔",
+        "description": "1回合内所有玩家均不可附加状态"
+      },
+      {
+        "id": "98515587-c2f5-4070-b2e4-03533dc8d0f1",
+        "wikiId": "card_filching",
+        "name": "抽薪",
+        "description": "获得目标1张手牌，摸1张牌"
+      },
+      {
+        "id": "09919fcb-28be-44d6-b707-58432a92a326",
+        "wikiId": "card_damocles_sword",
+        "name": "达摩克利斯之剑",
+        "description": "本回合结束时，使生命值最高的角色流失120点生命值"
+      },
+      {
+        "id": "a3f3d63c-9af8-4156-8993-72ba2cb551d2",
+        "wikiId": "card_corrupt_pendant",
+        "name": "堕灵吊坠",
+        "description": "偷取目标60点生命值和5点攻击力"
+      },
+      {
+        "id": "cc1e030f-3e93-42c7-9067-249f75f81873",
+        "wikiId": "card_bow",
+        "name": "复合弓",
+        "description": "弃掉全部手牌；每弃掉1张牌，攻击附加40点#法术伤害#"
+      },
+      {
+        "id": "c9662173-4d61-4762-bc7d-835e7941e445",
+        "wikiId": "card_epilogue",
+        "name": "后日谈",
+        "description": "使自身或目标持有的一个状态层数+1"
+      },
+      {
+        "id": "87f467e6-7d75-44bd-a2dc-01e46ef15fe7",
+        "wikiId": "card_disruption_field",
+        "name": "混乱力场",
+        "description": "流失10%当前生命值，令其他角色进行D4判定，对点数最小者造成30*(最大点数+1)点#物理伤害#"
+      },
+      {
+        "id": "82d29f8e-6584-4ac0-9887-572141f05da4",
+        "wikiId": "card_aurora_concussion",
+        "name": "极光震荡",
+        "description": "流失50点生命值，所有非友方角色进行D2判定，若D2=1则附加层数为1的【脱力】"
+      },
+      {
+        "id": "b7bced63-bb5a-4d21-ae24-b52051e1154b",
+        "wikiId": "card_shelter",
+        "name": "加护",
+        "description": "生命值上限+200；回复10%已损失生命值，下次受到攻击时防御力+10"
+      },
+      {
+        "id": "3511f94b-7d40-47af-9c0b-bfd4cafd4eda",
+        "wikiId": "card_demon_hunter_blade",
+        "name": "猎魔灵刃",
+        "description": "目标的【闪避】不生效，攻击被#闪避#时可以立刻打出；触发上述效果时，本次攻击附带50%伤害值点#法术伤害#，并清空【闪避】"
+      },
+      {
+        "id": "cbcd0246-89ed-4598-9a9c-cfece640a041",
+        "wikiId": "card_pandora_box",
+        "name": "潘多拉魔盒",
+        "description": "自身进行D6判定，若D6=3/6则全体角色回复60点生命值，否则全体角色受到150点#法术伤害#"
+      },
+      {
+        "id": "dcde7373-4bed-42b7-873b-112a75ec5101",
+        "wikiId": "card_shard_crystal",
+        "name": "破片水晶",
+        "description": "流失2D4*5点生命值，对所有非友方角色造成40+D8*10点#物理伤害#"
+      },
+      {
+        "id": "128c4d9b-b258-4459-888a-a5d71f59605c",
+        "wikiId": "card_hologram",
+        "name": "全息投影",
+        "description": "从技能池中抽取一个技能，使用一次后该技能失效"
+      },
+      {
+        "id": "7daa4c2d-9598-42b0-8b32-212bbf155227",
+        "wikiId": "card_melt_orb",
+        "name": "融甲宝珠",
+        "description": "目标的护盾不生效；若目标有护盾，则本次攻击伤害+50%，并清空护盾"
+      },
+      {
+        "id": "07738eca-eeac-49d4-84a9-676130d565ed",
+        "wikiId": "card_refreshment",
+        "name": "刷新",
+        "description": "清空自身一个技能的CD"
+      },
+      {
+        "id": "3a2b30ee-093a-4d8c-8f0d-7f52c9d09425",
+        "wikiId": "card_aether_shroud",
+        "name": "天穹尘埃",
+        "description": "目标附加层数为1的【障目】"
+      },
+      {
+        "id": "d251ba17-bf71-4de8-b770-68db6b3d2e5b",
+        "wikiId": "card_homology",
+        "name": "同调",
+        "description": "自身和目标交换所有状态效果，保留各状态原有的衰减节点"
+      },
+      {
+        "id": "5100512a-e73b-4bdc-a537-672a26ae32ba",
+        "wikiId": "card_eden_garden",
+        "name": "失乐园",
+        "description": "下一名使用技能的非友方角色附加强度为2、层数为1的【脆弱】"
+      },
+      {
+        "id": "bc6733dd-4a61-451a-b221-3d6db6a8c649",
+        "wikiId": "card_flame_spear",
+        "name": "炎枪",
+        "description": "自身获得层数为1的【烛焱】"
+      },
+      {
+        "id": "a51abc90-ee64-4dec-ba57-254bb8693d91",
+        "wikiId": "card_frost_shield",
+        "name": "霜御",
+        "description": "自身获得层数为1的【蚀凛】"
+      },
+      {
+        "id": "e66f9571-728e-4b9d-aea8-b6ce1ce6870f",
+        "wikiId": "card_declaration",
+        "name": "昭示",
+        "description": "揭露目标的手牌和技能，并弃置其1张手牌"
+      },
+      {
+        "id": "160226c8-3f5a-4266-91fd-70956759f13c",
+        "wikiId": "card_refraction_crystal",
+        "name": "折射水晶",
+        "description": "自身进行D2判定，若D2=1则本次攻击伤害+40，D2=2则本次攻击伤害-20"
+      },
+      {
+        "id": "c46e6e1a-a212-4d40-abc6-e86b50066126",
+        "wikiId": "card_cyan_arrow",
+        "name": "青矢",
+        "description": "目标附加层数为2，强度等同于目标手牌数的【撕裂】"
+      },
+      {
+        "id": "d377457b-2e8d-4663-b468-48070eec1aca",
+        "wikiId": "card_amber_blade",
+        "name": "芒刀",
+        "description": "目标附加层数为1，强度为目标防御力/10(向下取整)的【重伤】"
+      },
+      {
+        "id": "c65866bc-01b0-46cb-9f94-d48940706660",
+        "wikiId": "card_pale_sword",
+        "name": "素剑",
+        "description": "自身获得层数为2，强度为5的【蓄力】"
+      },
+      {
+        "id": "78b74215-b4ec-4694-abfa-4c5ba426f07d",
+        "wikiId": "card_black_darts",
+        "name": "玄镖",
+        "description": "目标附加层数为2，强度为1的【不安】"
+      },
+      {
+        "id": "b9a6a5f4-badf-413d-8116-6e681defd447",
+        "wikiId": "card_scarlet_darts",
+        "name": "赤镖",
+        "description": "自身获得层数为2，强度为1的【激昂】"
+      },
+      {
+        "id": "025ce6d9-0178-4c72-b08f-bfdb5cbdca87",
+        "wikiId": "card_mending_stone",
+        "name": "补天石",
+        "description": "与【青矢】、【芒刀】、【素剑】、【玄镖】、【赤镖】一同打出时，使其将要附加的状态效果层数*2\n单独打出时，交换自身与目标的手牌"
+      },
+      {
+        "id": "2657a37e-1fbe-4b98-8426-b8dab2b6cd6f",
+        "wikiId": "card_mandala_timepiece",
+        "name": "曼陀罗怀表",
+        "description": "清除自身所有负面效果；个人轮次结束时，获得1层【梦境】"
+      },
+      {
+        "id": "5152e214-d392-4871-a853-d845553efdf0",
+        "wikiId": "card_concentration_spell",
+        "name": "凝神术",
+        "description": "自身获得强度为2，层数为2的【坚毅】"
+      },
+      {
+        "id": "ad9ec3dc-e89b-4396-92a9-8cf914350e88",
+        "wikiId": "card_flow_deflection",
+        "name": "流向偏转",
+        "description": "偷取目标1点行动点"
+      },
+      {
+        "id": "40f837da-a3fb-45b1-b16b-41c8d7425a12",
+        "wikiId": "card_cardiotonic",
+        "name": "强心剂",
+        "description": "本回合结束时，使生命值最低的角色回复120点生命值"
+      },
+      {
+        "id": "880e3e0d-5de5-4f67-9026-b584f512f11f",
+        "wikiId": "card_shackles",
+        "name": "枷锁",
+        "description": "目标所有技能CD+1"
+      },
+      {
+        "id": "6c933e01-bbc1-46f9-8ab2-0edc39d44a25",
+        "wikiId": "card_irreversible",
+        "name": "覆水难收",
+        "description": "从弃牌堆中随机获得2张牌"
+      },
+      {
+        "id": "4305e733-75fb-4db3-972d-28c4b9f31497",
+        "wikiId": "card_burn_the_boats",
+        "name": "破釜沉舟",
+        "description": "弃掉全部手牌；每弃掉1张牌，自身回复45点生命值"
+      }
+    ],
+    "skills": [
+      {
+        "id": "0d7bd1f7-15b6-4bdb-9923-27b21f97949e",
+        "wikiId": "skill_nebula",
+        "name": "氤氲",
+        "description": "指定1名角色，为其附加强度为5、层数为2的【氤氲】"
+      },
+      {
+        "id": "071a49fb-977f-4a54-b828-44d501695309",
+        "wikiId": "skill_crimson_inferno",
+        "name": "赤焱炼狱",
+        "description": "指定至多3名角色，为其附加强度为5、层数为1的【灼炎】"
+      },
+      {
+        "id": "eb5b3797-54d5-4629-91ca-decd2340e219",
+        "wikiId": "skill_dream_keeper",
+        "name": "护梦者",
+        "description": "指定1名角色，为其附加强度为2、层数为1的【虚弱】和强度为1、层数为1的【迟缓】"
+      },
+      {
+        "id": "541cdc8d-292c-4d9f-9d41-145e09cb1ace",
+        "wikiId": "skill_sacrificial_love",
+        "name": "奉献之爱",
+        "description": "所有角色获得50点护盾，所有友方角色额外获得50点护盾"
+      },
+      {
+        "id": "45a88b7c-9ef7-4ef7-bf13-0832361d6c91",
+        "wikiId": "skill_rage_pilot",
+        "name": "怒海引路",
+        "description": "指定1名角色，为其回复相当于自身攻击力125%的生命值"
+      },
+      {
+        "id": "7ec4cd12-083a-480e-a396-20a29f633f19",
+        "wikiId": "skill_purification",
+        "name": "净化",
+        "description": "指定1名角色，清除其全部状态效果"
+      },
+      {
+        "id": "d2ab3e9b-40fa-4227-823e-ba794e9e3a53",
+        "wikiId": "skill_blood_thirst",
+        "name": "嗜血",
+        "description": "回复相当于本回合造成伤害50%的生命值"
+      },
+      {
+        "id": "1ae94376-edbb-4374-9fd7-a2ad85f90afd",
+        "wikiId": "skill_stellar",
+        "name": "外星人",
+        "description": "指定1名角色，为其附加层数为1的【星牢】"
+      },
+      {
+        "id": "70751515-15bf-428b-b395-3bb752f395da",
+        "wikiId": "skill_barrier",
+        "name": "屏障",
+        "description": "自身获得150点护盾，并获得层数为1的【屏障】"
+      },
+      {
+        "id": "f2e5b5bd-edec-4ef2-848f-2e7c30ebc21d",
+        "wikiId": "skill_laser",
+        "name": "镭射",
+        "description": "指定1名角色，对其造成30点#物理伤害#，并附加强度为2、层数为1的【脆弱】"
+      },
+      {
+        "id": "b6da3d1f-ce04-4e10-bdd8-df5bc14b2e6f",
+        "wikiId": "skill_burn_out",
+        "name": "透支",
+        "description": "自身获得强度为5、层数为1的【透支】"
+      },
+      {
+        "id": "21c754f8-a873-4b99-9060-c47c1e7ba691",
+        "wikiId": "skill_singularity",
+        "name": "奇点",
+        "description": "指定1名角色，使其损失250点生命值"
+      },
+      {
+        "id": "54ff5efb-3aca-4838-9a99-4e7c9320fdd8",
+        "wikiId": "skill_corroded",
+        "name": "侵蚀",
+        "description": "指定1名角色，使其获得强度为3、层数为2的【侵蚀】"
+      },
+      {
+        "id": "4042f339-e403-4781-a6ab-84d4e3cf0659",
+        "wikiId": "skill_data_transmit",
+        "name": "数据传输",
+        "description": "$复制$场上出现过的技能并使用\n本技能CD与复制的技能的CD相同；每个技能仅能复制一次",
+        "cd": -404
+      },
+      {
+        "id": "027eec18-7299-405e-8010-c2f774080540",
+        "wikiId": "skill_anabasis",
+        "name": "溯洄",
+        "description": "消耗1点行动点与时计中的一则$行为$，指定1名角色，选择正向或反向重现：\n\t $正向重现$ 对该角色造成相当于$行为$50%伤害的#物理伤害#并附带$行为$内道具卡的效果\n\t $反向重现$ 为该角色回复相当于$行为$伤害25%的生命值并附带<行为>内道具卡的镜像道具效果\n「若镜像道具不存在则道具卡无效果」",
+        "comment": "镜像道具：炎极烈火/寒绝凝冰，鼓舞/加护，短刀/圆盾，长剑/护身符，钝化术/迅捷术，飞鸟·紫烈/林鸟·赤掠，炎枪/霜御，蛮力术/凝神术，阿波罗之箭/强心剂，极北之心/枷锁，赤镖/玄镖"
+      },
+      {
+        "id": "23971b8a-ea82-4931-9012-95cc5ce24a17",
+        "wikiId": "skill_frost_shatter",
+        "name": "裁冰裂霜",
+        "description": "指定至多2名角色，对其造成40点#物理伤害#并附加层数为1、强度为10的【游离】；若其持有层数为#X#、强度为#Y#的【霜冻】，则该伤害增加8(#X#+#Y#)；若其持有层数为#Z#的【冰封】，则该伤害增加16#Z#"
+      },
+      {
+        "id": "5280fd26-bac1-4291-95e6-66e2e0265664",
+        "wikiId": "skill_ice_splinter",
+        "name": "冰芒",
+        "description": "指定1名角色，对其造成80点#法术伤害#，并使其【霜冻】强度+3、层数+1"
+      },
+      {
+        "id": "34178392-4f96-4190-94fe-35cd81a7589b",
+        "wikiId": "skill_apocalyptic_court",
+        "name": "天启之庭",
+        "description": "指定至多3名角色，为其附加强度为D4、层数为2的【伊甸园】"
+      },
+      {
+        "id": "ef9fd9e1-8f40-4a73-8e51-294b7fd72579",
+        "wikiId": "skill_shield_dance",
+        "name": "盾舞",
+        "description": "指定1名角色，若为非友方角色则对其造成一次$冲击$并偷取其5点攻击力，若为友方角色则消耗自身5点攻击力、使其攻击力+10并为其回复相当于自身攻击力160%的生命值"
+      },
+      {
+        "id": "a2b4ada7-801e-4709-97ed-3624d0afceac",
+        "wikiId": "skill_order_aegis",
+        "name": "秩序结界",
+        "description": "$光明$ 指定至多3名角色，对其造成40点#法术伤害#，每命中一名角色自身回复40点生命值；自身获得层数为1的【凝光】",
+        "comment": "技能CD单独计算"
+      },
+      {
+        "id": "e411720b-f031-47a5-911f-2cfef1c87741",
+        "wikiId": "skill_chaos_incursion",
+        "name": "邪能侵袭",
+        "description": "$暗影$ 指定1名角色，对其造成75点#法术伤害#；自身获得层数为1的【堕暗】",
+        "comment": "技能CD单独计算"
+      },
+      {
+        "id": "b8387bac-a909-4f82-986f-5fb3b5bc6e72",
+        "wikiId": "skill_spare_move",
+        "name": "余裕手",
+        "description": "立刻改变一名角色的棋子颜色，自身摸1张牌"
+      },
+      {
+        "id": "0305b4d3-bdf1-4a88-b410-a35777dc911c",
+        "wikiId": "skill_mass_energy_conversion_gamma",
+        "name": "<04>质能转换-γ",
+        "description": "强制场上所有有行动点的角色消耗1点行动点并获得强度为2、层数为1的【再生】，对行动点不足的角色造成154点#法术伤害#并使其并获得1点行动点"
+      },
+      {
+        "id": "92c3833f-078a-4e60-b7b7-39de865caaad",
+        "wikiId": "skill_requiem",
+        "name": "安魂乐章",
+        "description": "指定1名陷入【梦境】的角色，使其获得如下效果：下一次攻击目标指定为卿别，且受到的#物理/法术伤害#增加75点，持续2回合"
+      },
+      {
+        "id": "1dae6086-c73d-4518-807d-85749a415a92",
+        "wikiId": "skill_inversion",
+        "name": "镜像",
+        "description": "指定1名角色，使其获得层数为3的【镜映】\n「若效果持续期间受伤害≥300则提前结束该效果」"
+      },
+      {
+        "id": "a5aefa40-17e8-416f-8e0d-4b97268fc664",
+        "wikiId": "skill_phase_transition",
+        "name": "相转移",
+        "description": "指定1名角色，将本回合受到的所有#物理/法术/真实伤害#以#物理伤害#形式转移给目标",
+        "comment": "任意时刻发动"
+      },
+      {
+        "id": "1a978fb5-f0ca-48cd-a982-3d9e7602d165",
+        "wikiId": "skill_heaven_delivery",
+        "name": "天国邮递员",
+        "description": "指定1名角色，自身与该角色回复1点行动点，且下回合开始阶段时额外摸1张牌"
+      },
+      {
+        "id": "ef4850a1-95b4-4454-b6fa-39ef79412e76",
+        "wikiId": "skill_trading",
+        "name": "交易",
+        "description": "指定1名角色，与其交换所有手牌；若交换后手牌数少于目标，则持续摸牌直至手牌数与目标相同 "
+      },
+      {
+        "id": "8937ae0c-b25a-43b1-bb7c-ddcd4e5571c0",
+        "wikiId": "skill_lunar",
+        "name": "太阴",
+        "description": "指定1名角色，随机弃掉其2张手牌"
+      },
+      {
+        "id": "506fe435-8c09-417f-98e2-954e3d6e65d9",
+        "wikiId": "skill_flash_shade",
+        "name": "瞬影",
+        "description": "获得一个额外个人轮次"
+      },
+      {
+        "id": "3786058e-770b-4f3f-a7b6-1ecb27d937de",
+        "wikiId": "skill_anti_gravity",
+        "name": "反重力",
+        "description": "开启反重力场地。本回合施放者每次使用道具卡消耗的行动点至多为3，从下个全局回合起行动顺序反转。场地生效时再次施放会解除场地，从下个全局回合起恢复正常顺序。"
+      },
+      {
+        "id": "895524e0-d6f6-4568-bd67-b5a849a49a24",
+        "wikiId": "skill_velocity",
+        "name": "极速",
+        "description": "本回合行动消耗行动点-3，下回合行动消耗行动点+3"
+      },
+      {
+        "id": "d6d1008f-1f1f-41df-89d1-43cbfe1a647c",
+        "wikiId": "skill_reticence",
+        "name": "沉默",
+        "description": "无效化一次技能，且令技能发动者随机弃3张牌\n「其他角色技能发动时可发动」",
+        "comment": "任意时刻发动"
+      },
+      {
+        "id": "794694ab-a36b-4720-9e52-c6b64945306e",
+        "wikiId": "skill_mizar",
+        "name": "开阳",
+        "description": "从弃牌堆中取1张牌加入手牌"
+      },
+      {
+        "id": "6fc9909a-c34a-464c-9599-003b6ef2f39d",
+        "wikiId": "skill_perusing",
+        "name": "博览",
+        "description": "复制一张卡包内总数≥4的道具卡"
+      },
+      {
+        "id": "11c9fd45-a96d-4d76-ab36-d2c882177d61",
+        "wikiId": "skill_soul_rancor",
+        "name": "魂怨",
+        "description": "选择任意目标造成40点#法术伤害#，共计4次"
+      },
+      {
+        "id": "3001fb3b-c043-4157-bef4-39f5c94dc4dc",
+        "wikiId": "skill_airstrike",
+        "name": "空袭",
+        "description": "随机选择1名角色，使其受到100点#法术伤害#，若该玩家为自身或友方角色，则令其摸2张牌"
+      },
+      {
+        "id": "e2895d6e-2556-4905-b59d-515c2e570c6b",
+        "wikiId": "skill_karma_reversal",
+        "name": "逆转乾坤",
+        "description": "指定1名角色，其与自身交换生命值，手牌，行动点"
+      },
+      {
+        "id": "d8bde610-e53c-4761-bce1-d170d869b7df",
+        "wikiId": "skill_psionia",
+        "name": "灵能注入",
+        "description": "消耗50点生命值，自身本次攻击骰点变为D8\n「攻击前使用」"
+      },
+      {
+        "id": "0fbc3bd1-3dda-4e46-b92e-67b04b1ed06d",
+        "wikiId": "skill_kill_ceasing",
+        "name": "止杀",
+        "description": "获得指定角色2张手牌并使其【脱力】层数+1\n「其他角色本回合内造成伤害≥200点时可发动」",
+        "comment": "任意时刻发动"
+      },
+      {
+        "id": "ccf0f767-5191-4cd5-b493-7f8197d665a8",
+        "wikiId": "skill_reinforcement",
+        "name": "强化",
+        "description": "$强化$此回合发动的第一张道具牌效果"
+      },
+      {
+        "id": "791faa9f-362b-43e3-a430-41fece6d6c88",
+        "wikiId": "skill_blender",
+        "name": "破壁机",
+        "description": "无效化一次行动附带的一张道具卡\n「任意角色行动后可发动」",
+        "comment": "任意时刻发动"
+      },
+      {
+        "id": "7667ab5a-a9c7-418c-98be-54ec5e0e4934",
+        "wikiId": "skill_final_hope",
+        "name": "最后的希望",
+        "description": "修改一次骰点结果，可以响应自己的掷骰",
+        "comment": "任意时刻发动"
+      },
+      {
+        "id": "934b872c-c6b4-47cd-8c89-7931949501df",
+        "wikiId": "skill_benevolence",
+        "name": "仁慈",
+        "description": "造成伤害-100%，自身执行以下个选项项之一：\n\t $1$ 回复12%最大生命值\n\t $2$ 摸2张牌\n「单次造成伤害≥100时可发动」"
+      },
+      {
+        "id": "20ec95c9-6802-47aa-b734-ca3aa521faf0",
+        "wikiId": "skill_intimidation",
+        "name": "恐吓",
+        "description": "受到伤害-35%，并为伤害来源附加强度为1，层数为1的【不安】\n「受到攻击伤害时可发动」",
+        "comment": "任意时刻发动"
+      },
+      {
+        "id": "99efa1e1-f5c8-4095-9677-f23fcbb147ea",
+        "wikiId": "skill_threshold",
+        "name": "阈限",
+        "description": "消耗80点生命值，使得受到伤害-100%\n「受到单次物理/法术伤害≥160时可发动」",
+        "comment": "任意时刻发动"
+      },
+      {
+        "id": "b147943b-1ef7-45b0-b6e3-96ea7ec13db7",
+        "wikiId": "skill_undying",
+        "name": "不死",
+        "description": "回复至200生命值并获得持续1回合的400点护盾\n「自身生命值≤0时可发动；不受【游离】影响」",
+        "comment": "任意时刻发动"
+      },
+      {
+        "id": "689d093f-20ca-4da5-a798-89173c0e4cc0",
+        "wikiId": "skill_devotion",
+        "name": "奉献",
+        "description": "指定1名角色，消耗100#X#点生命值，使其回复100#X#点生命值；#X#≥2时摸#X#-1张牌"
+      },
+      {
+        "id": "21387aa0-e4c6-48ca-a5dc-35d0532a5d4e",
+        "wikiId": "skill_fission",
+        "name": "分裂",
+        "description": "额外指定1名角色，自身本次攻击伤害-20%，攻击结束后对该角色造成相当于100%本次攻击伤害值的伤害（视为行动伤害）\n「攻击前使用」"
+      },
+      {
+        "id": "fe1f06eb-3227-49a3-a32b-276e4bde079f",
+        "wikiId": "skill_last_stand",
+        "name": "背水一战",
+        "description": "本次攻击骰点两次并取和；下一次受到该次攻击的目标的攻击时，该角色同样获得上述效果\n「攻击前使用」"
+      },
+      {
+        "id": "79a87283-283c-4b67-971d-660dc76c114b",
+        "wikiId": "skill_chase",
+        "name": "追击",
+        "description": "获得一个额外回合，但额外回合内攻击目标只能为指定角色\n「攻击造成伤害后，目标生命值≤300可发动」"
+      },
+      {
+        "id": "d100fe90-0266-424c-bef0-f0a6bd0233b2",
+        "wikiId": "skill_heart_vigil",
+        "name": "守心",
+        "description": "指定1名角色，为其附加强度4，层数2的【灼炎】，并吸收其护盾（最多150点）"
+      },
+      {
+        "id": "92b00a73-fdd0-4786-8cb0-9b2a4936fdc4",
+        "wikiId": "skill_unwavering_guard",
+        "name": "不可动摇的守护",
+        "description": "自身防御力+5；若生命值低于500点，自身获得层数为1，强度为4的【坚毅】"
+      },
+      {
+        "id": "23a28e1b-f114-4b6a-aabe-ed3d39884d55",
+        "wikiId": "skill_wildfire_momentum",
+        "name": "燎原之势",
+        "description": "指定1名角色，将其身上的一个非【灼炎】的负面状态转化为层数相同、强度为5的【灼炎】"
+      },
+      {
+        "id": "5c10bb38-0959-4506-b9cf-662d4ea77062",
+        "wikiId": "skill_dream_grasp",
+        "name": "入梦之手",
+        "description": "指定至多3名角色，并为未指定的角色附加层数为1的【梦境】"
+      },
+      {
+        "id": "ae201d83-8bb2-43e6-b61a-087d75600083",
+        "wikiId": "skill_timber_sheep",
+        "name": "木头羊",
+        "description": "立刻获得#X#点mp\n「CD X」",
+        "cd": -403
+      },
+      {
+        "id": "3fc8f8a5-683b-4506-8f8f-934a5daa7a7a",
+        "wikiId": "skill_soul_tremor",
+        "name": "灵魂震荡",
+        "description": "消耗#X#点行动点，指定1名角色减少#X#点行动点，并为其层数为2，强度为#X#的【消磨】\n「X≤2」"
+      },
+      {
+        "id": "4070c2fb-b936-40c3-8c5a-f53351109d42",
+        "wikiId": "skill_massacre",
+        "name": "屠杀",
+        "description": "单次造成伤害≥200时，额外进行一个轮次，自身攻击力+5，生命值+100；额外轮次内触发时仅获得增益"
+      },
+      {
+        "id": "b5baf7a0-09ab-4ea2-b588-a2158c97d7a3",
+        "wikiId": "skill_give_and_take",
+        "name": "“礼尚往来”",
+        "description": "指定1名送过【见面礼】的角色，偷取其相当于自身上回合受到伤害总量50%的生命值"
+      },
+      {
+        "id": "2a0f2f8c-3308-4696-85ce-6c6f71e0a5ab",
+        "wikiId": "skill_sacrifice",
+        "name": "牺牲",
+        "description": "献祭所有$光灵$，每只$光灵$使自身攻击力+5， 防御力+5，持续2回合；技能结束后，流失200点生命值"
+      },
+      {
+        "id": "d2243dd0-5485-43a2-a0b3-1014dbb0d939",
+        "wikiId": "skill_three_immortals_return",
+        "name": "三仙归洞",
+        "description": "指定1名角色，使其执行以下两个选项之一：\n\t $1$ 随机弃掉2张牌，回复2点行动点\n\t $2$ 失去2点行动点，摸2张牌"
+      },
+      {
+        "id": "ac4251b5-2a64-46f7-af89-526d6b104e98",
+        "wikiId": "skill_earth_break",
+        "name": "破土",
+        "description": "指定1名角色在其身上召唤一株存在2回合的$死藤$，该角色造成1次伤害后会激活$死藤$，为该角色附加1层【束缚】，并为自身$偷取$该角色5%最大生命值"
+      },
+      {
+        "id": "876c0e7d-6b0c-4665-be49-dc336efb77b7",
+        "wikiId": "skill_icy_oblivion_135_bars",
+        "name": "冰灭的135小节",
+        "description": "指定至多3名角色，对其附加层数为1的【冰封】，每指定一名角色，消耗100点生命值；场上每存在1层【霜冻】，消耗生命值-50点"
+      },
+      {
+        "id": "e1ca0a26-8d64-4347-85b9-3cf5486f93c6",
+        "wikiId": "skill_eternity",
+        "name": "永恒",
+        "description": "指定1名角色，自身弃掉#X#张牌，使其持有的一个状态层数+#X#\n「X≤3」",
+        "cd": -501
+      },
+      {
+        "id": "d2ebf2f3-c88a-4f2b-9d5c-6e5c52b3d56c",
+        "wikiId": "skill_seventh_frost",
+        "name": "八寒之七",
+        "description": "消耗50#X#点生命值选定目标身上的一个延时状态转变为#X#层【润化】「进行攻击前可使用；X≤原状态层数」"
+      },
+      {
+        "id": "fb3e11c2-1919-4da4-a098-58f46cfcba53",
+        "wikiId": "skill_replenishment",
+        "name": "补给",
+        "description": "生命值>250时，消耗250点生命值，摸1张牌、指定一名其他角色回复250点生命并将至多任意2张手牌给予该角色"
+      },
+      {
+        "id": "d6d4df7e-d1a5-421c-971c-a9366c6d0460",
+        "wikiId": "skill_veritas_non_falsitas",
+        "name": "去伪存真",
+        "description": "自身执行以下两个选项之一：\n\t $1$ 消耗50#X#点生命值，摸#X#张牌\n\t $2$ 弃掉#X#张带有$命运$/$秘法$/$感知$/$幻相$标签的卡牌，回复75#X#点生命值\n「X≤4」"
+      },
+      {
+        "id": "d8b2ce75-db51-49f6-a498-963c8897822b",
+        "wikiId": "skill_deicide",
+        "name": "斩神",
+        "description": "流失20%当前生命值，获得相当于10%最大生命值的护盾（均向上取整）；生命值≥400时，本次攻击攻击力+10；生命值<400时，本次攻击骰点必定为最大值，并视为原始点数，无法修改",
+        "comment": "生命值<300时该技能CD为6"
+      },
+      {
+        "id": "298089af-4ec3-479f-970b-c30974193aed",
+        "wikiId": "skill_kindle_eye",
+        "name": "点睛",
+        "description": "下次攻击时使用的前两个攻击特效增加额外效果\n\t $素$ 层数为2、强度为3的【重伤】\n\t $玄$ 层数为2、强度为2的【不安】\n\t $赤$ 层数为2、强度为2的【脆弱】\n\t $青$ 自身获得150点生命值上限\n\t $芒$ 自身获得【屏障】"
+      },
+      {
+        "id": "e0c01356-6ec4-4e21-97ec-33d914fc070a",
+        "wikiId": "skill_deconstruction",
+        "name": "异镜解构",
+        "description": "本次行动可以将1点行动点视为任意一张除【刷新】外的当前卡组的道具卡打出，但不能使用其他道具卡"
+      },
+      {
+        "id": "ede811ab-2c6b-4a41-a7f6-3f61949f2050",
+        "wikiId": "skill_dream_weaver",
+        "name": "造梦者",
+        "description": "消耗1/3/5个$梦$，获得如下效果：\n\t $1个$ 本次攻击增加75点#法术伤害#的攻击特效，并为目标附加层数为1的【梦境】\n\t $3个$ 本次攻击附加卡包内包含的任意一张道具卡\n\t $5个$ 自身攻击力+30，防御力+30，持续2回合，且为全体非友方角色附加层数为1的【梦境】\n「技能CD在消耗1/3/5个梦时分别为2/6/10」",
+        "cd": -404
+      },
+      {
+        "id": "074104e6-6595-44eb-abc3-39449b5d0871",
+        "wikiId": "skill_sealed_flame_135_seconds",
+        "name": "封焰的135秒",
+        "description": "场上【灼炎】总层数≥6时，本回合的攻击会触发所有【灼炎】，对所有持有【灼炎】的非友方角色造成相当于50%本次攻击伤害的#真实伤害#并清空【灼炎】层数"
+      },
+      {
+        "id": "0475a252-3e7f-48be-93e6-216c64de8b09",
+        "wikiId": "skill_abyssal_whirl",
+        "name": "谜渊漩涡",
+        "description": "强制指定一次攻击的目标为自己，自身至多受到来源于此次攻击的伤害150点，溢出的伤害每50点转化为1点$暗能$"
+      },
+      {
+        "id": "1fc442dd-5ca7-499d-8515-baf1b9aec4d4",
+        "wikiId": "skill_reserve_energy",
+        "name": "后备能源",
+        "description": "弃置#X#张“储备粮”，回复25#X#点生命值，获得1回合的3#X#点攻击力；若弃置了$约束卡$，则立即执行其效果",
+        "cd": -403
+      }
+    ],
+    "traits": [
+      {
+        "id": "de92b40a-40c0-4c8b-873d-5e6ff046abf6",
+        "wikiId": "trait_karmic_hindrance",
+        "name": "业障",
+        "description": "个人轮次结束时，获得等同于#自身手牌数#2倍的【业】；攻击时，每携带1张手牌则#转移#自身3点$业$至攻击目标"
+      },
+      {
+        "id": "8ae15bf2-d757-4540-8dd8-5a3616a92280",
+        "wikiId": "trait_detachment",
+        "name": "无执",
+        "description": "个人轮次结束时，获得等同于#自身手牌上限-自身手牌数#的【空】"
+      },
+      {
+        "id": "93f76a73-7322-4da4-bce4-0e7d80ddaf58",
+        "wikiId": "trait_fourfold_invocation",
+        "name": "四相星召",
+        "description": "自身行动结算后，若打出的牌合计有至少4个标签（重复标签照计），从抽取结束后的通用技能池随机复制一个原始CD≥5的技能，使用1次后移除。"
+      },
+      {
+        "id": "1e15392d-a1d9-4ec1-9eae-ece7574a9274",
+        "wikiId": "trait_odd_recurrence",
+        "name": "奇律回环",
+        "description": "自身第奇数次释放技能时，若该技能的原始CD≥5，则自身所有技能CD-3，否则清空该技能当前CD。每个全局回合至多触发2次。"
+      },
+      {
+        "id": "71be84a6-2ca4-48b0-9028-840009dee1da",
+        "wikiId": "trait_onerous_march",
+        "name": "负重前行",
+        "description": "非友方角色手牌净增加时，每增加1张使其防御力-3。其通过行动打出手牌或通过特质、技能使手牌生效时，每1张使其攻击力-3。两项分别累计，从各自第3张起，每张改为-5。全局回合开始时清空。"
+      },
+      {
+        "id": "dbe6e7d1-0b1a-4702-9209-5442ad93e616",
+        "wikiId": "trait_tripod_divide",
+        "name": "鼎足分羹",
+        "description": "任意角色的出牌行动结算后，若其打出#至少3张#牌，你#可以选择#其中的牌加入手牌，张数为本次出牌总数的1/3（向下取整）。"
+      },
+      {
+        "id": "92dc0794-ee12-419d-be5e-25c7a8964409",
+        "wikiId": "trait_shared_track",
+        "name": "韦编同辙",
+        "description": "自身通过行动累计打出#3张同名牌#后，从第4张起，该牌的效果$替换$为本次行动消耗的行动点-1（这张牌不消耗行动点，不可无效化）。"
+      },
+      {
+        "id": "43294639-41e8-4a5b-a7e1-a4725c72d1cb",
+        "wikiId": "trait_kindness",
+        "name": "“仁慈”",
+        "description": "超过自身基础攻击力的每1点攻击力会转化为1%的防御力穿透；自身每持有1张手牌，获得3%防御力穿透"
+      },
+      {
+        "id": "5ffcef17-ff49-4203-a74d-5691169692b3",
+        "wikiId": "trait_rondo",
+        "name": "回旋曲",
+        "description": "回合结束时，若本回合造成伤害≤120，自身获得层数为1的【闪避】"
+      },
+      {
+        "id": "e9670db2-b968-4314-bbfc-f9153575ce6c",
+        "wikiId": "trait_tireless_observer",
+        "name": "不倦的观测者",
+        "description": "使用任意技能后，该技能本次CD-1"
+      },
+      {
+        "id": "40674f44-84ad-4e0e-8209-149b28274846",
+        "wikiId": "trait_smoldering_rage",
+        "name": "不断燃烧的愤怒",
+        "description": "每损失150点生命值，攻击力+5"
+      },
+      {
+        "id": "1352f726-fc9f-415f-a006-db300652fc0e",
+        "wikiId": "trait_loss_gain_equilibrium",
+        "name": "盈亏相济",
+        "description": "自身手牌一次性增加3张及以上时，防御力永久+10；一次性减少3张及以上时，攻击力永久+10；回合结束时，若自身无手牌，则摸1张牌"
+      },
+      {
+        "id": "b07737df-cd8d-445a-82cc-0c08a755a270",
+        "wikiId": "trait_resonance_of_dreams",
+        "name": "梦的共鸣",
+        "description": "场上有角色获得【梦境】效果时，自身$梦$印记+1\n「1回合内该特质至多触发2次」"
+      },
+      {
+        "id": "cf661ce8-d374-4d55-a816-c7ef3638ab83",
+        "wikiId": "trait_introductory_gift",
+        "name": "“见面礼”",
+        "description": "#首次#攻击一个角色时，为其附加层数为1的【见面礼】"
+      },
+      {
+        "id": "8139fc72-64a0-414c-acfb-66b79daa9115",
+        "wikiId": "trait_self_encouragement",
+        "name": "自勉",
+        "description": "任意角色结束阶段时，若生命值#首次#≤50%且>0，则回复至80%#最大生命值#；免疫【游离】"
+      },
+      {
+        "id": "8d447fac-d8ad-4ced-b5c4-af8d1ef30dbc",
+        "wikiId": "trait_icy_stillness",
+        "name": "凛息",
+        "description": "攻击时，为目标附加层数为1、强度为2的【霜冻】；使用$秘法$/$命运$卡牌时，使行动攻击目标【霜冻】层数+1、强度+1"
+      },
+      {
+        "id": "316bfea3-1c28-4010-8444-e768d8caaeca",
+        "wikiId": "trait_demonic_avatar",
+        "name": "天魔体",
+        "description": "生命值百分比≤50%时，攻击伤害+35%"
+      },
+      {
+        "id": "f680ea2c-1aa9-4d9f-b20d-777ca62cf549",
+        "wikiId": "trait_hema_slash",
+        "name": "血灵斩",
+        "description": "个人轮次进行时，#可以选择#消耗1点行动点#并#弃1张牌，本回合额外行动一次且该次行动攻击力+15"
+      },
+      {
+        "id": "87fa15fa-3f5e-4a77-a14b-848bc87194a2",
+        "wikiId": "trait_weathers_unfold",
+        "name": "气象万千",
+        "description": "初始拥有一个$云$，每打出1张含有$秘法$的卡牌时可以获得1个$风$或$云$，个人轮次结束时可以获得一个的$风$或$云$；个人轮次进行时，#可以选择#附加攻击特效，消耗所有的$风云$作用于攻击目标最后获得的一个负面状态，也#可以选择#消耗所有的$风云$作用于自身最后获得的一个正面状态\n作用于状态效果时，每个$云$增加1层数，每个$风$增加2强度（若不存在强度则增加1层数）\n「风、云最多存储共3个」"
+      },
+      {
+        "id": "09b29a23-08f5-41d9-8871-23507fdf4a9f",
+        "wikiId": "trait_normalization",
+        "name": "<01>归一化",
+        "description": "受到#物理/法术伤害#时，将伤害值重写为120点；回复生命时，将回复值重写为120点"
+      },
+      {
+        "id": "f165d3f7-1ed5-4601-8d7c-35c5cccced79",
+        "wikiId": "trait_ephemeral",
+        "name": "须臾",
+        "description": "个人轮次进行时，#可以选择#消耗1点行动点，指定1名角色，将其持有的一个状态的强度变为#强度#*#层数#，层数变为1"
+      },
+      {
+        "id": "a8cad703-7564-4aba-964f-fc9048f2273f",
+        "wikiId": "trait_lightfall_blade",
+        "name": "陨光之刃",
+        "description": "攻击额外造成40点#法术伤害#；使用$锋锐$卡牌时，每张卡牌使自身攻击力永久+5，且额外造成20点#物理伤害#\n「均视为攻击特效」"
+      },
+      {
+        "id": "7cbdcbc9-fa13-4457-8c57-83a8425265c8",
+        "wikiId": "trait_lands_grace_swords_soul",
+        "name": "山河剑意",
+        "description": "行动时，若使用含同一标签的卡牌数≥3，则自身获得层数为1，强度为3的【剑心】"
+      },
+      {
+        "id": "c696bd22-11eb-4f72-8fc0-154ee060e3a0",
+        "wikiId": "trait_tide_beacon",
+        "name": "潮海明灯",
+        "description": "任意友方角色回复生命值时，净化其最后获得的一个负面状态，并为其附加层数为2，强度为1的【激昂】"
+      },
+      {
+        "id": "7d049c24-32ef-4910-b487-f20f67c738d9",
+        "wikiId": "trait_radiant_blast",
+        "name": "耀光爆裂",
+        "description": "个人轮次开始阶段，指定1名角色进行D6判定，D6=4/5则使其【灵曜】强度+1，D6=6则使其【灵曜】强度+2"
+      },
+      {
+        "id": "15c408a6-0704-42f6-aac2-f0fe43484dfe",
+        "wikiId": "trait_guardian_of_dreams",
+        "name": "梦的守护",
+        "description": "若个人轮次进行时未发动攻击，则在结束阶段获得层数为1的【护梦】；若未发动攻击#且#未使用技能，则【护梦者】CD-1"
+      },
+      {
+        "id": "48071bcb-f135-4691-896f-caae1f22ff4e",
+        "wikiId": "trait_plucking_pouch",
+        "name": "探囊取物",
+        "description": "指定攻击对象后，随机抽取其一张手牌并展示，#可以选择#附加在本次攻击上，且附加道具不消耗行动点；若不附加，则返还至对应玩家手中"
+      },
+      {
+        "id": "fa7f073d-f1b8-44a3-8030-a23ebc208e72",
+        "wikiId": "trait_tit_for_tat",
+        "name": "针锋相对",
+        "description": "受到攻击时，立刻使用相同大小骰子与攻击者【对决】，$对决$胜利则自身攻击力永久+3，并立刻以最终点数普通攻击反击目标；反之下次$对决$时自身点数+1，点数累加直至下一次$对决$胜利"
+      },
+      {
+        "id": "c7213b84-5124-4888-8e6f-f6b83bb310d9",
+        "wikiId": "trait_innocent_love",
+        "name": "纯洁之爱",
+        "description": "打出的道具卡携带最多的标签有#X#个时，行动点消耗减少#X#-1；场上有角色护盾消失时，摸1张牌"
+      },
+      {
+        "id": "f5d46fb7-d2d7-4b94-b2e2-9d396f80437b",
+        "wikiId": "trait_balance_of_light_and_shadow",
+        "name": "善恶天平",
+        "description": "若自身同时持有【伊甸园】和【夜魇】效果，攻击力+15"
+      },
+      {
+        "id": "e1bb7706-817a-46e7-8038-c16452f66c2c",
+        "wikiId": "trait_upon_the_clouds",
+        "name": "在云端",
+        "description": "个人轮次开始阶段结束后，记录此时的手牌数、行动点、生命值、状态效果、技能CD作为$存档$；若在自身个人轮次外死亡，立刻回复至最近的$存档$；每个#存档#只能使用一次"
+      },
+      {
+        "id": "df9fb80b-1645-4838-87c8-4ea3b890c4b1",
+        "wikiId": "trait_mass_energy_conversion",
+        "name": "<04>质能转换",
+        "description": "#没有行动点#，行动时不消耗行动点，转而消耗#道具卡张数#*24点生命值（不可无效化）\n造成大于等于64/124/184伤害后回复10%/14%/18%已损失生命值；若本回合未造成伤害，则下一个摸牌阶段时额外摸2张牌或从场上除自己外生命值最高的玩家手中抽1张牌\n「除行动外，所有获得/失去/消耗行动点的行为均生效且不作用于生命值」"
+      },
+      {
+        "id": "6c9c4bd9-3f14-4586-b88e-2cc769bf1575",
+        "wikiId": "trait_force_field_simulation",
+        "name": "<15>力场模拟",
+        "description": "没有生命值；受到伤害时转而减少相当于伤害值2%（向下取整）的防御力；自身防御力≤0时阵亡（不可无效化）；个人轮次进行时，#可以选择#弃1张牌，使防御力永久+3；获得护盾时，增加相当于护盾值4%的临时防御力，持续1回合"
+      },
+      {
+        "id": "db249f92-10b6-44c9-bbff-b7f9fd2c8751",
+        "wikiId": "trait_primordial_horologe",
+        "name": "原初时计",
+        "description": "任意角色结束行动时，可选择记录$行为$（包含该次行动造成的伤害及该角色使用的一张牌），存入时计；时计存储$行为$上限为5"
+      },
+      {
+        "id": "8881df62-e69a-4716-abe5-33fec55cef10",
+        "wikiId": "trait_quintal_genesis",
+        "name": "五度相生",
+        "description": "#攻击时#，以$宫、徵、商、羽、角$（1/5/2/6/3）的固定顺序得到#基础骰点#（视为D4骰子）"
+      },
+      {
+        "id": "a1899600-0a64-4c44-b738-e0f5021cad42",
+        "wikiId": "trait_octmelo_harmony",
+        "name": "八音克谐",
+        "description": "#回合进行时#，任意友方角色攻击时打出的道具卡每包含1个自身或其他友方角色本回合内未打出过的标签，则本次攻击攻击力+5"
+      },
+      {
+        "id": "32d4149f-9744-4ada-b993-23c72dc049f3",
+        "wikiId": "trait_yearning",
+        "name": "希冀",
+        "description": "个人轮次结束阶段，指定任意1名角色，使其获得相当于回合内攻击造成伤害10%（向下取整/至多20点）的#攻击力#或#防御力#，持续1回合"
+      },
+      {
+        "id": "a20794ae-26d8-4d0a-812a-a712a55a3d58",
+        "wikiId": "trait_blessing",
+        "name": "祝愿",
+        "description": "个人轮次进行时，#可以选择#消耗1点行动点，清除一名角色的负面状态并使其回复50点生命值"
+      },
+      {
+        "id": "810c6cf9-c623-4101-b222-e9577e53734f",
+        "wikiId": "trait_hydromancy",
+        "name": "控水",
+        "description": "个人轮次进行时，#可以选择#消耗1点行动点，为一名角色附加层数为2、强度为1的【脱水】#或#层数为2、强度为1的【浸没】\n「两种效果无法同时存在」"
+      },
+      {
+        "id": "8026fa73-688b-4862-8fe5-67e1c773addf",
+        "wikiId": "trait_water_torture",
+        "name": "水之刑",
+        "description": "个人轮次进行时，#可以选择#消耗1点行动点，为一名带有【脱水】或【浸没】的角色附加层数为1、强度为D4的【窒息】，并清空【脱水】与【浸没】层数"
+      },
+      {
+        "id": "3edde2a7-47dc-4a29-a083-7a7967d16751",
+        "wikiId": "trait_utopia_of_upspring",
+        "name": "后发的乌托邦",
+        "description": "若个人轮次内未出牌且未使用技能，在个人轮次结束时自身获得层数为1的【蓄势】，且直到下一次行动前，受到伤害-25%"
+      },
+      {
+        "id": "f2fa597a-64ed-4ba4-9e8d-984ac2db9e5c",
+        "wikiId": "trait_lucky_shield",
+        "name": "幸运壁垒",
+        "description": "受到#物理伤害#时进行D6判定，D6=1/6则本次伤害-100%"
+      },
+      {
+        "id": "b64d4575-9ea5-48b1-9a37-2c76fc69cd03",
+        "wikiId": "trait_annihilative_cycle",
+        "name": "湮灭性轮回",
+        "description": "攻击伤害+50%；攻击造成伤害的下一回合结束时为攻击目标回复相当于本次攻击造成伤害20%的护盾"
+      },
+      {
+        "id": "cb74bc85-aa7c-4ea9-9575-81028ffda953",
+        "wikiId": "trait_ghost_ferry",
+        "name": "引渡",
+        "description": "行动需要消耗的行动点-1；个人轮次进行时，#可以选择#消耗2点行动点摸两张牌，并使本回合攻击伤害+45"
+      },
+      {
+        "id": "4176f15d-a5b8-48c2-9656-27d31d531367",
+        "wikiId": "trait_conflagration_avatar",
+        "name": "烈焰之体",
+        "description": "#免疫#【霜冻】/【冰封】；攻击或受到攻击时，进行D6判定，D6=2/4/5时为目标或伤害来源附加层数为3、强度为3的【灼炎】"
+      },
+      {
+        "id": "66e7cbb7-da44-4a53-8b5f-22d5ec14cd58",
+        "wikiId": "trait_core_meltdown",
+        "name": "炉心融解",
+        "description": "攻击时，若目标持有【灼炎】/【狱焱】，本次攻击无视目标15点防御力，并无视护盾和闪避"
+      },
+      {
+        "id": "2caef1a5-fabf-4ec1-9850-f9ec4cdcf390",
+        "wikiId": "trait_life_breath",
+        "name": "生息",
+        "description": "个人轮次结束时，$偷取$所有角色15点生命值；生命值低于50%时改为25点生命值"
+      },
+      {
+        "id": "882e37a9-c703-4a70-a9e1-5fb66677f99a",
+        "wikiId": "trait_dusk_void",
+        "name": "晨昏寥落",
+        "description": "攻击时，骰子面数+1，基础伤害倍率为攻击力-30；攻击造成#真实伤害#"
+      },
+      {
+        "id": "ad79f161-e9fd-43d8-9237-54c96512b1e9",
+        "wikiId": "trait_binary_dyad",
+        "name": "二进制成对",
+        "description": "行动时使用#N#D2求和\n「N为原本骰子面数/2」"
+      },
+      {
+        "id": "25df253e-758a-43c9-9070-e30dfaffd395",
+        "wikiId": "trait_transit",
+        "name": "凌日",
+        "description": "道具的#最终伤害加成#对自身无效"
+      },
+      {
+        "id": "ce24065d-851c-4e21-9fdb-f3aa87dccee7",
+        "wikiId": "trait_eclipse",
+        "name": "蚀月",
+        "description": "受到攻击时，该次攻击使用#基础骰点#结算，且骰点大于5时视为5"
+      },
+      {
+        "id": "bdbd3bc9-dbc9-401e-bec8-1f5b2e10731f",
+        "wikiId": "trait_spectralization",
+        "name": "幽魂化",
+        "description": "奈普斯特不能与其他角色一同被指定为目标，也不受以全体角色、全体友方、全体敌方或所有其他角色为范围的效果影响；个人轮次开始阶段，清除自身#所有#状态效果"
+      },
+      {
+        "id": "a6315b24-2b32-4b9b-b314-ccbb28580904",
+        "wikiId": "trait_little_spook",
+        "name": "小惊吓",
+        "description": "个人轮次开始阶段，对上一回合未攻击的角色附加强度为1、层数为2的【不安】"
+      },
+      {
+        "id": "c0683b39-befa-46a4-b280-17c4f636a2a5",
+        "wikiId": "trait_hold_breath",
+        "name": "屏息",
+        "description": "若任意友方角色没有造成伤害，则下回合开始时使所有友方角色获得层数为1，强度为6的【蓄力】"
+      },
+      {
+        "id": "99294379-e1db-43c9-b536-959fbb1bff08",
+        "wikiId": "trait_gun_shy",
+        "name": "惊弓",
+        "description": "若非友方角色打出【强化攻击】，则下回合开始时为其附加层数为2，强度为1的【不安】"
+      },
+      {
+        "id": "404c7e53-7c4c-4c69-b0ce-18da74e907f2",
+        "wikiId": "trait_ranger",
+        "name": "游侠",
+        "description": "个人轮次开始阶段，若场上存在其他友方角色，防御力+10，若场上不存在其他友方角色，攻击力+10，持续1回合\n若连续3回合内场上不存在其他友方角色，攻击力永久+10 「此效果每局游戏至多发动1次」"
+      },
+      {
+        "id": "7dce4759-dcf8-4f93-aa6f-ef49455431dd",
+        "wikiId": "trait_precision",
+        "name": "精准",
+        "description": "所有友方角色的【强化攻击】造成伤害+30%"
+      },
+      {
+        "id": "3628f651-7531-4190-9d62-1047b887c32f",
+        "wikiId": "trait_distinct_road",
+        "name": "明晰的来时路",
+        "description": "开场时，获得1个额外的技能"
+      },
+      {
+        "id": "790edd75-38f2-443b-a49a-57b5b8c805f1",
+        "wikiId": "trait_chaotic_strikes",
+        "name": "毫无章法的进攻",
+        "description": "攻击造成伤害后，使目标减少相当于该次攻击#基础伤害#值的生命上限"
+      },
+      {
+        "id": "9834f33c-1cf8-4b5e-8a5b-3613bb98a4f4",
+        "wikiId": "trait_lingering_light",
+        "name": "延光",
+        "description": "使用技能时，若目标为敌方角色，扣除目标该技能CD/3（向上取整）点MP；若目标为任意友方角色，为所有友方角色回复该技能CD/3（向上取整）点行动点"
+      },
+      {
+        "id": "5512f907-5a02-4999-9253-838d760414fe",
+        "wikiId": "trait_radiant_fullness",
+        "name": "盈光",
+        "description": "使用技能时，不额外消耗行动点"
+      },
+      {
+        "id": "0efdc69a-ee13-4756-a89c-fc1d06bd0b62",
+        "wikiId": "trait_escaping",
+        "name": "咕尘散",
+        "description": "个人轮次开始阶段，进行D6判定，D6=3/6则自身【咕咕】层数+1"
+      },
+      {
+        "id": "bfa46737-e478-4239-8560-9e9b0c459fe2",
+        "wikiId": "trait_renouncing",
+        "name": "歇尘凡",
+        "description": "本回合未获得【咕咕】层数时，统计先前连续拥有【咕咕】的回合数#N#，对所有敌方角色造成60#N#/敌方角色总数（向下取整）点物理伤害"
+      },
+      {
+        "id": "ff9da67a-764b-4e9c-ae27-e68ee9c19a2d",
+        "wikiId": "trait_celestial_joy",
+        "name": "云系祝乐",
+        "description": "每通过任意方式消耗2点行动点，进行一次D2判定，D2=1则摸2张牌，并替换1张手牌进入摸牌堆，D2=2则获得1点行动点；行动点到达上限时，#可以选择#消耗2点行动点摸1张牌"
+      },
+      {
+        "id": "5a40a490-c46a-426b-b2fe-562d4846f846",
+        "wikiId": "trait_boing_spell",
+        "name": "蹦蹦咒语",
+        "description": "个人轮次开始时，#可以选择#消耗1点行动点使一名角色【迅捷】/【迟缓】强度+1、层数+1；自身获得的【迅捷】效果层数*2；攻击时，自身【迅捷】层数与强度之和每有3点，最终骰点+1（上限4）"
+      },
+      {
+        "id": "c5a61e67-bd76-4374-a5d5-d194d354d1ca",
+        "wikiId": "trait_ice_and_fire",
+        "name": "冰与火之歌",
+        "description": "个人轮次开始时，使自身【灼炎】/【霜冻】层数+2，强度+1；个人轮次进行时，#可以选择#消耗1点行动点，为下一次攻击附加#攻击特效#，攻击时将自身的任意一个负面状态转移给目标，层数与强度不变"
+      },
+      {
+        "id": "4b637de4-e01c-4207-852b-6e817780086e",
+        "wikiId": "trait_defensive_protocol",
+        "name": "<06>自卫协议",
+        "description": "因其他角色增加负面状态效果层数或强度时，反击，对该角色造成等同于自身攻击力-该角色防御力点数的#法术伤害#，并为状态效果来源附加层数为1、强度为5的【霜冻】"
+      },
+      {
+        "id": "3414c2c4-e20f-4277-88e4-0d7c34f448d9",
+        "wikiId": "trait_thermal_recovery",
+        "name": "<0C>热能回收",
+        "description": "场上任意角色因【霜冻】受到伤害时，自身获得层数为1、强度与其【霜冻】等同的【蓄力】"
+      },
+      {
+        "id": "dbc98c8c-5273-4aa5-9ec0-c66bbe4d8027",
+        "wikiId": "trait_vulcans_protection",
+        "name": "火神的加护",
+        "description": "任意友方角色打出【强化攻击】时，为目标附加层数为2、强度等同于骰点的【灼炎】，若目标持有【灼炎】/【狱焱】，则为目标附加层数为1、强度等同于骰点的【灼炎】，并无视其10点防御力；你和你的队友【强化攻击】所需的点数-1"
+      },
+      {
+        "id": "9606a5d6-ab03-4d77-bbf6-7e2512ce3ab0",
+        "wikiId": "trait_arctic_seal",
+        "name": "天霜封印",
+        "description": "当场上有角色因【霜冻】受到伤害时，#可以选择#进行D6判定，D6=1/3/6则为其附加层数为1的【冰封】"
+      },
+      {
+        "id": "1ba6229b-4617-4a3b-9995-419239f1dbe6",
+        "wikiId": "trait_icy_blood",
+        "name": "寒冰血脉",
+        "description": "#免疫#【霜冻】/【冰封】；受到攻击时，最终攻击伤害-15*伤害来源【霜冻】强度"
+      },
+      {
+        "id": "b9ac8782-5fef-4c01-ab26-28f929b0425d",
+        "wikiId": "trait_cardio_blaze",
+        "name": "心炎",
+        "description": "#免疫#【灼炎】/【狱焱】；场上任意角色【灼炎】层数增加1层时，自身攻击力+3；个人轮次进行时，#可以选择#消耗1点行动点进行D6判定，D6=2/3/4则为所有持有负面效果的非友方角色附加强度为5、层数为1的【狱焱】"
+      },
+      {
+        "id": "3427ed76-4a77-4318-a237-4c5072ff3d4d",
+        "wikiId": "trait_artificial_eden",
+        "name": "拟造“伊甸园”",
+        "description": "个人轮次结束时，若没有造成伤害，则下次攻击时攻击力+50%并获得层数为1的【圣化】"
+      },
+      {
+        "id": "04d07a2a-3f25-45df-95b1-401ffec3c254",
+        "wikiId": "trait_shield_bash",
+        "name": "盾击",
+        "description": "攻击时，使目标增加相当于5%目标攻击力（向下取整）的【失衡】强度"
+      },
+      {
+        "id": "5369e6de-c275-4408-82ba-69a2711046c3",
+        "wikiId": "trait_lumen_umbra_gemini",
+        "name": "光暗双生",
+        "description": "个人轮次进行时，#可以选择#弃一张牌，转换自身的形态，初始为$光明$形态；\n\t $光明$ 攻击力-5，防御力+10，攻击时自身回复3%最大生命值;\n\t $暗影$ 攻击力+10，防御力-5，攻击时额外造成目标最大生命值3%的法术伤害（视为攻击特效）;"
+      },
+      {
+        "id": "cd8fb8ca-2654-49da-b6b3-9ae5088633c6",
+        "wikiId": "trait_reversi",
+        "name": "黑白棋",
+        "description": "开场时，自身获得8枚$黑棋$；在场时，所有角色在攻击后获得一枚$棋子$，角色轮次结束时依照剩余手牌数为#奇数#/#偶数#将自身所有棋子翻为$黑棋$/$白棋$；个人轮次结束时，$偷取$持有棋子颜色与奥赛罗不同的非友方角色2.5*场上棋子总数的生命值（向下取整）"
+      },
+      {
+        "id": "efb95836-d1ee-43e5-a8a9-44b02d4e30df",
+        "wikiId": "trait_nightmare_refrain",
+        "name": "夜魇游吟",
+        "description": "个人轮次进行时，#可以选择#消耗1点行动点，为一名角色附加层数为1的【梦境】（无法连续两回合对同一目标使用）；卿别可以攻击陷入【梦境】的角色；陷入【梦境】的角色受到的#物理/法术伤害#提高20%；若有玩家【梦境】层数归零，使其获得强度为1、层数为1的【困倦】"
+      },
+      {
+        "id": "d75892c0-47e5-4bd1-964f-565dfa612ba4",
+        "wikiId": "trait_dark_dissolution",
+        "name": "黯灭",
+        "description": "个人轮次进行时，#可以选择#消耗1点行动点#或#弃1张牌，获得1点$暗能$；若弃置的牌标签数≥2，额外获得1点$暗能$；$暗能$上限为10点，每1拥有点$暗能$自身攻击力+2"
+      },
+      {
+        "id": "34790576-e52b-4cf2-ab78-a979cbf8c5df",
+        "wikiId": "trait_devouring_lock",
+        "name": "吞噬之锁",
+        "description": "个人轮次进行时，#可以选择#消耗2点$暗能$，使一名角色#流失#40点生命值并为其附加层数为1的【束缚】，自身回复45点生命值"
+      },
+      {
+        "id": "ab8b55a9-7bab-4b07-b272-5376e1ffd03b",
+        "wikiId": "trait_glacial_circle",
+        "name": "极寒环域",
+        "description": "受到#物理伤害#时进行D6判定，D6=2/4/5时受到伤害-50%，并指定至多2名角色为其附加层数为1、强度为3的【霜冻】；在场时，【霜冻】结算将额外造成永久的攻击力-2、防御力-3，【冰封】结束时将额外造成永久的攻击力-5、防御力-5"
+      },
+      {
+        "id": "32283632-d830-4883-9f0e-2ffdeba3416e",
+        "wikiId": "trait_astral_projection",
+        "name": "神游",
+        "description": "持有【梦境】效果时，受到#物理/法术伤害#-100%；受到#物理/法术伤害#时额外损失生命40点\n「特质的伤害减免不受梦境效果影响」"
+      },
+      {
+        "id": "771a1f59-a0ee-408f-ac55-246703912d32",
+        "wikiId": "trait_mapping",
+        "name": "映射",
+        "description": "攻击使用D6骰子；卡牌【全息投影】可以抽取两个技能"
+      },
+      {
+        "id": "463f1bf5-64c0-42ae-8a1b-56b5d4ece6a2",
+        "wikiId": "trait_collective_utopia",
+        "name": "众人的乌托邦",
+        "description": "每有一个友方单位，攻击时最终骰点+1；掷骰后原始骰点≥6时，攻击时骰点永久+1\n「友方单位包括自身与召唤物」"
+      },
+      {
+        "id": "378332e6-e7bb-4345-8539-f7a710d4f01a",
+        "wikiId": "trait_cryo_fissuring",
+        "name": "八裂",
+        "description": "攻击造成伤害后，每75点伤害会将目标带有的1层【润化】转变为1层【冰封】，当场上有角色从【冰封】中解除时，对其造成其最大生命值12.5%的#法术伤害#"
+      },
+      {
+        "id": "336db6ca-6690-416e-8aa6-c87ec527bea8",
+        "wikiId": "trait_lotus_flame",
+        "name": "红莲业火",
+        "description": "攻击时，为目标附加强度为5、层数为1的【灼炎】；若攻击前目标已持有【灼炎】效果，则选择一个标签，目标一回合内禁止使用带有该标签的卡牌"
+      },
+      {
+        "id": "05c47390-70d7-4a3b-a429-c9fb489874dd",
+        "wikiId": "trait_ice_fire_fusion",
+        "name": "冰火相融",
+        "description": "若攻击之后目标不持有【灼炎】效果，则本次攻击伤害+50%"
+      },
+      {
+        "id": "66d92b2b-cae1-486d-b6fe-91acf4867821",
+        "wikiId": "trait_utopia_of_concord",
+        "name": "调和的乌托邦",
+        "description": "打出的$生机$卡牌不消耗行动点；若行动不造成伤害，则本次行动不消耗行动点；单次损失生命值≥200时，自身获得层数为1、强度为3的【再生】，并摸1张牌"
+      },
+      {
+        "id": "569d968f-3183-4db4-9e69-b7cf6934f351",
+        "wikiId": "trait_mental_sorcery",
+        "name": "心灵魔术",
+        "description": "行动结束时，指定1名角色，选取并$禁用$其两张手牌，持续1回合；卡牌禁用期间不可被丢弃、被获取，且占用手牌上限；若该角色手牌不足2张，则改为对其造成75点#法术伤害#"
+      },
+      {
+        "id": "0a80251a-b30a-42d8-a2eb-c77028ae12be",
+        "wikiId": "trait_resolution",
+        "name": "决心",
+        "description": "个人轮次开始阶段，若生命值≤0，进行D6判定，D6=1/5/6则【战斗续行】并回复生命至1点\n「不可无效化」"
+      },
+      {
+        "id": "5da58d9b-849b-41a6-9a8f-4a0690c9167a",
+        "wikiId": "trait_dont_forget_me",
+        "name": "勿忘我",
+        "description": "自身攻击伤害+230%，自身受到物理/法术伤害+170%\n第1回合内恋慕受到致命伤害时进入【战斗续行】并在第2回合开始时死亡"
+      },
+      {
+        "id": "59fb3e69-8c1d-4cc2-841b-cd6d9c87bc46",
+        "wikiId": "trait_binary",
+        "name": "二进制噪声",
+        "description": "个人轮次开始阶段，若#没有#护盾，获得1点护盾:若#有#护盾，转换所有护盾为血量\n获得护盾时，立刻行动一次且不消耗行动点，并随机使用卡包中包含的一张牌"
+      },
+      {
+        "id": "7c68bbc9-5225-4ac4-ace9-5142240e9eb3",
+        "wikiId": "trait_grand_prophecy",
+        "name": "大预言",
+        "description": "任意角色掷骰后，指定其再次骰点，#可以选择#消耗1点行动点替换结果\n「每回合限制使用1次」"
+      },
+      {
+        "id": "dc2f7a92-50f0-4fa3-b717-0cda87e579ab",
+        "wikiId": "trait_deft_touch",
+        "name": "轻捷妙手",
+        "description": "个人轮次开始阶段，#可以选择#额外抽一张牌或偷取一名角色的非专属技一回合\n「被偷取的技能一回合内无法使用」"
+      },
+      {
+        "id": "7d5dd008-fb21-43d6-b124-22be57b2a1b7",
+        "wikiId": "trait_im_drunk",
+        "name": "我还能喝",
+        "description": "个人轮次开始阶段，获得20点$酒水$；受到#物理/法术/真实伤害#时获得相当于20%伤害值（向下取整）的$酒水$\n受到大于等于150点#物理/法术伤害#会引起剧烈反应$呕吐$：清空$酒水$点数，对伤害来源造成$酒水$点物理伤害并且附加层数为1的【反胃】，自身获得强度为3、层数为1的【虚弱】；期间无法布置$律令$"
+      },
+      {
+        "id": "424cb411-1470-46b8-aff3-c2c42a5c3611",
+        "wikiId": "trait_decree",
+        "name": "律令",
+        "description": "回合进行时，#可以选择#消耗1点行动点，使一名角色获得下列【律令】之一，持续1回合：\n\t $禁空$ 行动、技能、特质消耗的行动点+1\n\t $天锁$ 手牌上限为3\n\t $封魔$ 禁止发动特质\n\t $缚灵$ 攻击力-10，防御力-10\n「角色一回合至多获得1个律令，且不会连续获得同种律令」"
+      },
+      {
+        "id": "8cfb8245-301e-48b3-bab5-0f6f1a8888fd",
+        "wikiId": "trait_discerning",
+        "name": "挑拣",
+        "description": "造成伤害的骰点判定#可以选择#进行2次，并选择其中一个结果执行"
+      },
+      {
+        "id": "a9699e15-d1f7-4aa0-a624-12e97a37f561",
+        "wikiId": "trait_crafting_of_dreams",
+        "name": "梦的塑造",
+        "description": "个人轮次开始时，自身持有的【梦境】转化为【造梦】，且#可以选择#消耗2点行动点并弃1张牌，为自身附加【造梦】，摸牌后可选择清除【造梦】；回个人轮次结束时，若自身持有【造梦】，则进行D6判定，D6=1/2/6则$梦$+2，否则$梦$+1；可以攻击持有【梦境】的角色，且攻击伤害+10%\n「持有的梦上限为5；转化造梦不受梦境效果影响」"
+      },
+      {
+        "id": "cc2481bd-9280-4f92-82ba-f4c78b11c7e0",
+        "wikiId": "trait_imposing_favor",
+        "name": "“深重情谊”",
+        "description": "上一回合攻击过“好好先生”的角色再不能再攻击“好好先生”\n「场上余2人时不生效」"
+      },
+      {
+        "id": "aad9dd12-2577-46fb-b84d-4b7e07b36515",
+        "wikiId": "trait_taboo_lore",
+        "name": "禁忌知识",
+        "description": "场上任意角色骰点≥4时，获得1颗$禁果$；自身攻击或受击时，#可以选择#消耗1颗$禁果$，对目标造成60点#法术伤害#并使该次攻击最终骰点+2/-2，若目标持有【伊甸园】效果，改为清除其【伊甸园】效果\n【阿波菲斯】在场时，获得【夜魇】的60%生命回复"
+      },
+      {
+        "id": "f9f212d3-3bf3-4daa-b3b8-4a75e8833f82",
+        "wikiId": "trait_ruinous_shade",
+        "name": "毁灭暗影",
+        "description": "#免疫#【夜魇】；攻击时，为目标附加强度为1、层数为2的【夜魇】；若其持有【伊甸园】效果，无视【伊甸园】并且附加的【夜魇】强度翻倍；【蒙德里安】在场时，其身上每1颗$禁果$都会使【夜魇】额外造成10点#法术伤害#"
+      },
+      {
+        "id": "5fa89caf-07d3-4730-a5e6-59853754a425",
+        "wikiId": "trait_endless_night",
+        "name": "永夜无终",
+        "description": "每打出一张$生机$卡牌，全场【夜魇】触发1次；全场【夜魇】伤害每累计结算9次，特质附加的【夜魇】强度永久+1\n「该特特质触发不受夜魇触发上限限制」"
+      },
+      {
+        "id": "1e6feb37-4dca-49bc-b199-a1b0a0c14b1a",
+        "wikiId": "trait_radiance",
+        "name": "光耀",
+        "description": "回合进行时，#可以选择#弃1张牌，召唤1只$光灵$，初始上限为2只；生命值每减少200点，$光灵$上限+1，至多5只；受到#物理/法术伤害#时，进行D10判定，骰点≤光灵个数则使受到伤害-100%"
+      },
+      {
+        "id": "af84424d-c290-441f-a5fd-c9f2ee4b550d",
+        "wikiId": "trait_soul_burning",
+        "name": "燃魂",
+        "description": "拥有第1只$光灵$后#禁疗#"
+      },
+      {
+        "id": "6b49cc6b-9a03-4c32-802a-186dfe5d6634",
+        "wikiId": "trait_mental_disruption",
+        "name": "精神干扰",
+        "description": "自身在场时，非友方角色的行动点可以为负数，最低为-2；自身的非友方上家与下家行动时需进行D6判定，D6=3则该次行动失效，返还手牌且扣除1点行动点；若有角色行动点降至负数，则对其造成75点#法术伤害#，且禁止其行动一回合\n「行动点下限不可无效化；行动不会使行动点减扣至负数」"
+      },
+      {
+        "id": "c312d398-ec18-47f4-b6e0-d12a69c83499",
+        "wikiId": "trait_utopia_of_clarity",
+        "name": "清心的乌托邦",
+        "description": "使用技能时，#可以选择#指定一名角色，对其造成55点#法术伤害#；带有$诡术$/$魔能$标签的卡牌不生效（不可无效化）；每打出一张$诡术$/$魔能$卡牌，所有技能CD-1"
+      },
+      {
+        "id": "2b0c124d-c806-4f12-a482-dea93ea0f3fe",
+        "wikiId": "trait_utopia_of_resolve",
+        "name": "决意的乌托邦",
+        "description": "#禁疗#（不可无效化）；生命值首次低于400时，获得100点护盾和层数为1的【屏障】；生命值<400时，每打出一张$生机$卡牌可以获得50点护盾；生命值≥400时， 每打出一张$锋锐$/$生机$卡牌，自身流失100点HP，并摸1张牌；攻击时，可以使用有$生机$标签的约束卡"
+      },
+      {
+        "id": "2f2b4082-bf2d-443d-94a6-ee6bbd9d604f",
+        "wikiId": "trait_utopia_of_celerity",
+        "name": "追猎的乌托邦",
+        "description": "攻击后，可以将一张手牌放在目标的状态栏，使其获得【猎物】印记；攻击持有【猎物】的角色将消耗【猎物】，并发动印记对应的道具卡效果，且此次攻击伤害+20%；受到攻击时，若伤害来源持有【猎物】，#可以选择#消耗【猎物】并减少20%受到攻击伤害"
+      },
+      {
+        "id": "60a0f5d2-1212-49d7-97e0-1a770e5e48f2",
+        "wikiId": "trait_aurelysium",
+        "name": "彼岸之金",
+        "description": "带有2个标签及以上的道具卡不生效（不可无效化）；打出的道具卡每一个标签都会提供对应的效果，且总标签数≥5时，所有效果翻倍，效果如下：\n\t $锋锐$ 攻击力+5\n\t $铁御$ 防御力+5\n\t $生机$ 回复50点生命值\n\t $命运$ 攻击时最终骰点+1\n\t $秘法$ 自身所有正面效果层数+1\n\t $幻相$ 摸一张牌\n\t $魔能$ 清除目标护盾和闪避（翻倍时同时清除目标所有正面状态）\n\t $诡术$ 禁用目标技能，持续1回合（翻倍时同时禁用目标特质）\n\t $失序$目标失去1点行动点\n\t $感知$ 自身回复1点行动点\n\t $灼热$ 追加30点#法术伤害#\n\t $霜寒$ 为目标附加层数为1、强度为1的【霜冻】"
+      },
+      {
+        "id": "5acc3b86-046d-420e-a315-d442d5f93682",
+        "wikiId": "trait_iridescent_hue",
+        "name": "五采",
+        "description": "攻击时按照使用的道具卡数量，以$素$、$玄$、$赤$、$青$、$芒$的顺序附加攻击特效，前两种攻击特效特效会#无效化#对应标签的道具卡\n\t $素$ 目标当前生命6%的物理伤害；无效化$锋锐$卡牌\n\t $玄$ 层数为2、强度为2的【霜冻】；无效化$秘法$卡牌\n\t $赤$ 层数为2、强度为2的【灼炎】；无效化$魔能$卡牌\n\t $青$ 回复10%已损失生命值；无效化$生机$卡牌\n\t $芒$ 获得相当于当前生命值10%的护盾；无效化$铁御$卡牌"
+      },
+      {
+        "id": "eaa3fe2f-67bc-4a5b-b5cf-291c034f66b6",
+        "wikiId": "trait_anachronic_prologue",
+        "name": "错时引序",
+        "description": "场上每有1点行动点回复溢出，可获得1枚$时印$；自身回复行动点时，优先将其中1点转化为1枚$时印$；开场时，获得1枚$时印$\n个人轮次进行时，#可以选择#指定1名友方角色使用自身的$时印$，为其附加层数为1、强度为4的【蓄力】，每枚$时印$使其获得1点行动点并使【蓄力】强度额外+1，直至其行动点回满或$时印$用尽\n「时印上限为开场角色总数+2」"
+      },
+      {
+        "id": "b26f1251-8403-4dd1-9421-6f940e3a08a1",
+        "wikiId": "trait_danshari",
+        "name": "断、舍、离",
+        "description": "弃牌阶段时，弃掉所有剩余手牌并消耗所有剩余行动点，每弃掉1张手牌或消耗1点行动点，获得30点护盾值，且每消耗1点行动点则下一回合摸牌阶段时多摸1张牌"
+      },
+      {
+        "id": "4e19a070-8fdf-412e-9dba-42a081e89b81",
+        "wikiId": "trait_essence_over_illusion",
+        "name": "裁虚留要",
+        "description": "使用技能时，无效化该技能，不消耗行动点并获得相当于技能CD/3（向下取整）点行动点"
+      },
+      {
+        "id": "f23983f7-8759-4e64-98cf-6a815668e14d",
+        "wikiId": "trait_buddy_block",
+        "name": "友情防守",
+        "description": "队友成为#行动#/#技能#的目标时，该#行动#/#技能#消耗的行动点+1，且自身回复1点行动点；\n行动点达到最大值时，立刻消耗所有行动点清除所有友方角色的所有负面状态及异常，并使友方角色回复1点行动点；\n行动点归零时，指定1名敌方角色使其行动点-1"
+      },
+      {
+        "id": "0ef56a71-5920-4c6a-b8da-0ddb4a7e4d64",
+        "wikiId": "trait_unquestioning_trust",
+        "name": "不容置疑的信任",
+        "description": "个人轮次开始时，若上一回合受到攻击伤害少于两次，则自身获得层数为1、强度为1D4的【坚毅】并进入1回合$守备状态$：其它友方角色受到攻击时，仅一次进行【支援防御】，自身行动后，使当前攻击力最高的一名可行动友方角色仅一次进行【支援攻击】；单次受到攻击伤害超过200点时，技能CD-1"
+      },
+      {
+        "id": "c43de68a-8c22-41c3-8a45-6273d3a01462",
+        "wikiId": "trait_mars",
+        "name": "荧惑",
+        "description": "友方角色受到#物理/法术伤害#时，为其$分摊$50%伤害；若伤害来源持有【灼炎】，则使【灼炎】强度+2"
+      },
+      {
+        "id": "be43a7cc-bcda-490b-b3fe-ff1c477bac42",
+        "wikiId": "trait_antares",
+        "name": "流火",
+        "description": "当场上有角色因【灼炎】损失生命值时，自身和友方角色获得等同于损失生命值的护盾"
+      },
+      {
+        "id": "7b480c70-e7e6-4a18-9540-f5f693504032",
+        "wikiId": "trait_gamblers_mentality",
+        "name": "赌徒心理",
+        "description": "无视场景【维加斯赌场】的效果"
+      },
+      {
+        "id": "b50e5dd7-e526-4d79-96a5-8378227526eb",
+        "wikiId": "trait_preparedness",
+        "name": "有备无患",
+        "description": "手牌上限为3；#摸牌阶段无法摸牌#，手牌数小于3时立刻摸牌补至3张（不可无效化）；个人轮次开始阶段，#可以选择#将任意张手牌标记为$储备粮$，#可以选择#去除任意数量的$储备粮$标记；至多存在3张$储备粮$，不计入手牌，不可被打出、抽取、弃置，可以被揭露"
+      },
+      {
+      "id":"2cffcc6d-4df3-4f5e-b9b8-afddd85a7f0a",
+      "wikiId": "trait_transmission_protocol",
+      "name": "<01>传输协议",
+      "description": "攻击造成#法术伤害#且攻击伤害#-40%#；攻击伤害会按座次向下家$传导$2次，每次传导会使伤害#-10%#（传导目标为机械时不衰减），若传导目标为友方角色则将造成伤害改为#回复生命值#"
+      }
+    ],
+    "statuses": [
+      {
+        "id": "status_reserve_energy",
+        "name": "后备能源",
+        "description": "攻击力暂时增加，每点强度提供3点攻击力",
+        "isStatusEffect": false
+      },
+      {
+        "id": "0247215b-6c6b-45c3-80ab-d4dc658dc11a",
+        "wikiId": "status_strength",
+        "name": "力量",
+        "description": "攻击力+@5"
+      },
+      {
+        "id": "91147272-58df-4ff9-8922-0aa24daa0e2f",
+        "wikiId": "status_regeneration",
+        "name": "再生",
+        "description": "个人轮次结束时，回复生命值@20"
+      },
+      {
+        "id": "f7c399f6-0b79-4499-8348-8ac5f9f3c1f5",
+        "wikiId": "status_exhausted",
+        "name": "脱力",
+        "description": "攻击力-50%"
+      },
+      {
+        "id": "32b70c9e-170f-4f6e-b5fa-838ba165e40b",
+        "wikiId": "status_flaming",
+        "name": "灼炎",
+        "description": "个人轮次结束时，受到@10点#无来源法术伤害#",
+        "comment": "霜冻会减少其相应强度与层数"
+      },
+      {
+        "id": "fc670e1a-a277-4250-a87f-b70e445bd07c",
+        "wikiId": "status_frost",
+        "name": "霜冻",
+        "description": "个人轮次结束时，受到@6点#无来源法术伤害#；攻击力-@4",
+        "comment": "灼炎会减少其相应强度与层数"
+      },
+      {
+        "id": "987dadd7-d4b0-4c40-bcee-99e9bd9410b8",
+        "wikiId": "status_frozen",
+        "name": "冰封",
+        "description": "无法回复行动点、摸牌、发动技能"
+      },
+      {
+        "id": "dcf9ddc8-a058-49b1-953f-c2fc0c2e8e7e",
+        "wikiId": "status_dissociated",
+        "name": "游离",
+        "description": "生命回复-@10%",
+        "comment": "强度上限为10"
+      },
+      {
+        "id": "7b4c2709-d2d5-4680-84a2-5e4a96003e97",
+        "wikiId": "status_fractured",
+        "name": "破盾",
+        "description": "受到#物理伤害#时，护盾不生效"
+      },
+      {
+        "id": "4abadafc-2ac1-4bd7-9428-f767fb3afad2",
+        "wikiId": "status_gugu",
+        "name": "咕咕",
+        "description": "无法摸牌和出牌，受到#物理/法术伤害#-100%，无法被附加状态"
+      },
+      {
+        "id": "7da88117-abbb-453a-8b8a-4496f59d7762",
+        "wikiId": "status_burn_out",
+        "name": "透支",
+        "description": "攻击力+@5，防御力-@2"
+      },
+      {
+        "id": "d89e9ef8-cf00-4bdf-a484-6c275a06e495",
+        "wikiId": "status_fragility",
+        "name": "脆弱",
+        "description": "防御力-@5"
+      },
+      {
+        "id": "cc68ac6f-91c9-46d8-bfda-af69a773522f",
+        "wikiId": "status_nebula",
+        "name": "氤氲",
+        "description": "受到#物理/法术伤害#+@10%"
+      },
+      {
+        "id": "b7fbdb4d-bdbe-46ee-9754-fddf6afe30a9",
+        "wikiId": "status_barrier",
+        "name": "屏障",
+        "description": "若拥有护盾，护盾消失时吸收溢出伤害",
+        "comment": "层数上限为1"
+      },
+      {
+        "id": "b9bbc5a1-3ea5-4236-8bc6-af73a6f8299b",
+        "wikiId": "status_dodge",
+        "name": "闪避",
+        "description": "单次受到的#攻击伤害#-100%",
+        "comment": "层数上限为1"
+      },
+      {
+        "id": "5459ea56-7edc-4725-87ab-0956692a4ff1",
+        "wikiId": "status_magical_dodge",
+        "name": "法术闪避",
+        "description": "单次受到的#法术伤害#-100%",
+        "hasIntensity": false,
+        "isStatusEffect": true
+      },
+      {
+        "id": "a155ed0b-71ef-4003-9258-e48056cd9e51",
+        "wikiId": "status_slowness",
+        "name": "迟缓",
+        "description": "个人轮次开始时，行动点-@1"
+      },
+      {
+        "id": "83740116-edb0-487c-9035-a2d57d8e65cb",
+        "wikiId": "status_swift",
+        "name": "迅捷",
+        "description": "个人轮次开始时，行动点+@1"
+      },
+      {
+        "id": "081794c3-39d0-4a50-bdb2-a718d96302c7",
+        "wikiId": "status_grind",
+        "name": "消磨",
+        "description": "行动点上限-@1"
+      },
+      {
+        "id": "422b2ff7-e3d5-4e67-8936-b50635eec4b9",
+        "wikiId": "status_weakness",
+        "name": "虚弱",
+        "description": "攻击力-@5"
+      },
+      {
+        "id": "db436a6b-3ea3-4512-ad16-880ec2372a5f",
+        "wikiId": "status_corroded",
+        "name": "侵蚀",
+        "description": "攻击力-@10"
+      },
+      {
+        "id": "b0825cc8-3f39-421a-a34b-755ed6c46449",
+        "wikiId": "status_drowsy",
+        "name": "困倦",
+        "description": "攻击力-@5，防御力-@5"
+      },
+      {
+        "id": "2255b8bc-eff8-4729-b051-92600fb936bf",
+        "wikiId": "status_dehydration",
+        "name": "脱水",
+        "description": "防御力-@10，个人轮次结束时，受到@30点#无来源法术伤害#"
+      },
+      {
+        "id": "5a0b222f-125f-4efa-b31f-706b850ccf40",
+        "wikiId": "status_submerged",
+        "name": "浸没",
+        "description": "攻击力-@10,行动点回复-@1"
+      },
+      {
+        "id": "f2dd237e-d450-426b-8111-d27847c603d1",
+        "wikiId": "status_poised",
+        "name": "蓄势",
+        "description": "攻击伤害+100%"
+      },
+      {
+        "id": "33ac049b-a76c-4ae9-9c5f-81eacdb7003e",
+        "wikiId": "status_shelter",
+        "name": "坚毅",
+        "description": "受到攻击伤害-@10%；受到攻击伤害后层数-1"
+      },
+      {
+        "id": "d53fb959-7918-4cd2-80c4-74b19aebdc2b",
+        "wikiId": "status_confusion",
+        "name": "混乱",
+        "description": "无法发动技能/特质"
+      },
+      {
+        "id": "b76292a6-7503-48b5-a86c-d3c662525b16",
+        "wikiId": "status_stellar_cage",
+        "name": "星牢",
+        "description": "跳过下一回合\n「无法回复行动点、摸牌、行动、弃牌、发动特质/技能」"
+      },
+      {
+        "id": "6cad7211-3fbd-4547-99b9-0e6fb5d94d83",
+        "wikiId": "status_tigris_dilemma",
+        "name": "骑虎难下",
+        "description": "无法行动"
+      },
+      {
+        "id": "df473f9c-2920-4ba6-88ba-796201765790",
+        "wikiId": "status_constraint",
+        "name": "束缚",
+        "description": "摸牌阶段无法摸牌"
+      },
+      {
+        "id": "9603a858-7790-4c04-8671-a78a7c347981",
+        "wikiId": "status_distant",
+        "name": "恍惚",
+        "description": "攻击时无法使用道具卡"
+      },
+      {
+        "id": "1fe93eb9-a71e-461f-9553-9b2a8c1dc2a3",
+        "wikiId": "status_tenebrae",
+        "name": "堕暗",
+        "description": "攻击力+10，攻击时额外造成相当于目标5%最大生命值的#法术伤害#\n「视为攻击特效」"
+      },
+      {
+        "id": "639ea7cc-6e24-42e6-a354-a3d5379a7d65",
+        "wikiId": "status_wounded",
+        "name": "重伤",
+        "description": "掷骰时损失生命@10点；每次回复生命时层数-1"
+      },
+      {
+        "id": "4d590b90-5ab3-4d2a-b473-98b2c22a730d",
+        "wikiId": "status_teroxis",
+        "name": "磨砺",
+        "description": "攻击力+@5；每次攻击后强度+1",
+        "comment": "强度上限为5"
+      },
+      {
+        "id": "88579c7d-fc49-5222-aba0-ec3095fb839c",
+        "name": "受击保护",
+        "description": "下一次受到攻击时，本次攻击的防御力临时+10；受击结算完成后移除不改变面板防御力",
+        "wikiId": "status_next_attack_defense",
+        "isStatusEffect": false
+      },
+      {
+        "id": "1a4d7673-ec63-44c9-a0f3-b0e7f16407f8",
+        "wikiId": "status_oculus_veil",
+        "name": "障目",
+        "description": "行动时进行D2判定，若D2=1则本次行动不生效"
+      },
+      {
+        "id": "9f78778b-db5b-40d6-92e0-15516807d3f4",
+        "wikiId": "status_lumen_flare",
+        "name": "烛焱",
+        "description": "攻击力+5；攻击时进行D10判定，若D10≤2则为目标附加强度为3，层数为1的【灼炎】\n「第三次攻击改为D10≤8」"
+      },
+      {
+        "id": "1cab0c47-b251-47dd-b3ec-9a14bad34408",
+        "wikiId": "status_erode_gelid",
+        "name": "蚀凛",
+        "description": "防御力+5；受到#物理/法术伤害#时进行D10判定，若D10≥9-@2则为伤害来源附加强度为3，层数为1的【霜冻】并将判定失败次数归零\n「倍率为判定失败次数」"
+      },
+      {
+        "id": "587f7b64-ceb8-46df-8629-f6d3abe40a1d",
+        "wikiId": "status_inferno_fire",
+        "name": "狱焱",
+        "description": "每消耗1点行动点，受到@0.5%最大生命值的#无来源法术伤害#"
+      },
+      {
+        "id": "1c06b017-2221-42a7-91fb-bd45e11b8f16",
+        "wikiId": "status_dream_crafting",
+        "name": "造梦",
+        "description": "无法行动及发动技能，受到#物理/法术伤害#-25%"
+      },
+      {
+        "id": "222e4e56-7d04-4bcf-855c-907351ccbd28",
+        "wikiId": "status_mirror",
+        "name": "镜映",
+        "description": "交换基础攻击力与基础防御力，层数归零时换回"
+      },
+      {
+        "id": "183a085b-991b-4e8a-b242-3c21facd18ad",
+        "wikiId": "status_soul_flare",
+        "name": "灵曜",
+        "description": "受到#物理伤害#时，伤害减少@40点，并对伤害来源造成@55点法术伤害，层数-1"
+      },
+      {
+        "id": "68bcb290-6d63-4804-a76a-c1157552b992",
+        "wikiId": "status_moisturize",
+        "name": "润化",
+        "description": "行动点回复-1，造成物理伤害-50点"
+      },
+      {
+        "id": "a442ba11-41dd-486a-9523-9d6769f3ca64",
+        "wikiId": "status_asphyxia",
+        "name": "窒息",
+        "description": "生命值上限-@30，且无法摸牌和行动；个人轮次内可消耗@50点生命值清空该状态层数"
+      },
+      {
+        "id": "8f9b1f5c-b726-450b-b5f9-86ee16d3427b",
+        "wikiId": "status_dream_guarding",
+        "name": "护梦",
+        "description": "受到#物理/法术伤害#-20%；\n友方单位受到物理/法术伤害时，伤害转移给持有者"
+      },
+      {
+        "id": "51104ed1-ff0f-4615-b372-cbf5fac398af",
+        "wikiId": "status_tear",
+        "name": "撕裂",
+        "description": "受到攻击伤害时额外受到@10点真实伤害，层数-1"
+      },
+      {
+        "id": "5eb2663e-2f67-4bcf-8af7-e513130e4c65",
+        "wikiId": "status_unbalanced",
+        "name": "失衡",
+        "description": "受到$冲击$时，生命值下限+@10点，层数-1"
+      },
+      {
+        "id": "40573e6d-e7a1-4566-ad44-7a230fda9817",
+        "wikiId": "status_uneasiness",
+        "name": "不安",
+        "description": "攻击时最终点数-@1点，攻击后层数-1"
+      },
+      {
+        "id": "99a82e27-28c0-4e40-9637-2b8f0ba54125",
+        "wikiId": "status_impassioned",
+        "name": "激昂",
+        "description": "攻击时最终点数+@1点，攻击后层数-1"
+      },
+      {
+        "id": "7f68baa1-dee0-4429-8757-165aed31d158",
+        "wikiId": "status_charge",
+        "name": "蓄力",
+        "description": "攻击时最终伤害+@10点，攻击后层数-1"
+      },
+      {
+        "id": "76c516f5-a4d8-468a-8e6a-0fc07d441684",
+        "wikiId": "status_sanctify",
+        "name": "圣化",
+        "description": "被附加负面效果时，无效化该负面效果，自身层数-1"
+      },
+      {
+        "id": "90a3c81b-c30c-41a8-b234-2bbc3bbdabb2",
+        "wikiId": "status_eden",
+        "name": "伊甸园",
+        "description": "清空并免疫一切负面效果，攻击力+@3，且下次受到物理/法术伤害时，伤害-25%"
+      },
+      {
+        "id": "644d5f00-c14c-4b8f-a614-0889dd9ef355",
+        "wikiId": "status_gift",
+        "name": "见面礼",
+        "description": "使用技能时，损失相当于自身攻击力200%的生命值，并附加层数为2的【混乱】"
+      },
+      {
+        "id": "3ba3ca5e-624a-49d1-ac25-2a796824db34",
+        "wikiId": "status_nightmare",
+        "name": "夜魇",
+        "description": "行动、发动特质/技能时受到10+@10点法术伤害，同时为特质所有者回复生命10+@5点",
+        "comment": "1轮次内至多触发三次"
+      },
+      {
+        "id": "dc323c6b-3b5d-4cd0-92c0-7ce28808f378",
+        "wikiId": "status_sword_heart",
+        "name": "剑心",
+        "description": "攻击伤害+@20%，清空自身负面状态层数"
+      },
+      {
+        "id": "163c3815-5f81-4f55-b07c-a73b4709e8b5",
+        "wikiId": "status_luminance",
+        "name": "凝光",
+        "description": "无法受到伤害，免疫一切负面状态"
+      },
+      {
+        "id": "50bb1cdb-e176-418f-967d-518b35a1c208",
+        "wikiId": "status_silence",
+        "name": "静默",
+        "description": "无法发动技能"
+      },
+      {
+        "id": "b95779c9-0506-4e93-93d0-334f49bc73b4",
+        "wikiId": "status_nausea",
+        "name": "反胃",
+        "description": "攻击时进行D6判定，若D6=2/4/6则本次攻击造成伤害-100%"
+      },
+      {
+        "id": "67d7c253-4758-4bb4-ad8c-e855141cf43c",
+        "wikiId": "status_dreaming",
+        "name": "梦境",
+        "description": "无法回复行动点、摸牌、行动、发动特质；受到伤害时，层数归零"
+      },
+      {
+        "id": "vomit_decree_lock",
+        "name": "呕吐禁律令",
+        "description": "呕吐后1个自然回合内无法布置律令，再次呕吐时重新计时；普通阶段在附加座次的下一次自然轮次开始时解除，结束判定阶段附加则在下一次对应结束阶段全部结算后解除独立于虚弱，不受状态净化、免疫或转移影响",
+        "isStatusEffect": false
+      },
+      {
+        "id": "status_yearning_attack",
+        "name": "希冀攻击",
+        "description": "攻击力+@1，最多20；附加座次下一次自然轮次结束结算完成后到期",
+        "isStatusEffect": false
+      },
+      {
+        "id": "status_yearning_defense",
+        "name": "希冀防御",
+        "description": "防御力+@1，最多20；附加座次下一次自然轮次结束结算完成后到期",
+        "isStatusEffect": false
+      },
+      {
+        "id": "status_upspring_guard",
+        "name": "后发减伤",
+        "description": "受到伤害减少25%；自身下一次行动时移除",
+        "isStatusEffect": false
+      },
+      {
+        "id": "status_ghost_ferry_bonus",
+        "name": "引渡攻击加成",
+        "description": "物理/法术攻击的最终伤害+@45",
+        "isStatusEffect": false
+      },
+      {
+        "id": "status_ranger_attack",
+        "name": "游侠·攻击加成",
+        "description": "攻击力+10",
+        "isStatusEffect": false
+      },
+      {
+        "id": "status_ranger_defense",
+        "name": "游侠·防御加成",
+        "description": "防御力+10",
+        "isStatusEffect": false
+      },
+      {
+        "id": "status_artificial_eden_reward",
+        "name": "拟造伊甸园·待发动",
+        "description": "下一次攻击攻击力提高50%，附加圣化",
+        "isStatusEffect": false
+      },
+      {
+        "id": "status_requiem_vulnerability",
+        "name": "安魂乐章·易伤",
+        "description": "受到物理/法术伤害增加75，持续2个全局回合",
+        "isStatusEffect": false
+      },
+      {
+        "id": "status_anti_gravity_cost_cap",
+        "name": "反重力行动费用上限",
+        "description": "出牌的行动点消耗上限为3",
+        "isStatusEffect": false
+      },
+      {
+        "id": "status_velocity_discount",
+        "name": "极速减费",
+        "description": "行动时的行动点消耗-3，最低为0",
+        "isStatusEffect": false
+      },
+      {
+        "id": "status_velocity_surcharge",
+        "name": "极速标记",
+        "description": "行动时的行动点消耗+3",
+        "isStatusEffect": false
+      },
+      {
+        "id": "status_psionia_dice",
+        "name": "灵能注入标记",
+        "description": "下一次攻击使用D8作为攻击骰，投掷攻击骰后移除",
+        "isStatusEffect": false
+      },
+      {
+        "id": "status_reinforcement_ready",
+        "name": "强化标记",
+        "description": "你被强化了，快上！",
+        "isStatusEffect": false
+      },
+      {
+        "id": "decree_forbidden_air",
+        "wikiId": "decree_forbidden_air",
+        "name": "禁空",
+        "description": "行动、发动技能或特质的行动点消耗+1",
+        "isStatusEffect": false
+      },
+      {
+        "id": "decree_sky_lock",
+        "wikiId": "decree_sky_lock",
+        "name": "天锁",
+        "description": "手牌上限减少至3",
+        "isStatusEffect": false
+      },
+      {
+        "id": "decree_seal_magic",
+        "wikiId": "decree_seal_magic",
+        "name": "封魔",
+        "description": "无法发动特质",
+        "isStatusEffect": false
+      },
+      {
+        "id": "decree_bind_spirit",
+        "wikiId": "decree_bind_spirit",
+        "name": "缚灵",
+        "description": "攻击力-10、防御力-10",
+        "isStatusEffect": false
+      },
+      {
+        "id": "mental_action_lock",
+        "wikiId": "mental_action_lock",
+        "name": "精神干扰",
+        "description": "无法普通攻击或出牌",
+        "isStatusEffect": false
+      },
+      {
+        "id": "gold_skill_lock",
+        "wikiId": "gold_skill_lock",
+        "name": "彼岸之金·技能",
+        "description": "无法发动技能",
+        "isStatusEffect": false
+      },
+      {
+        "id": "gold_trait_lock",
+        "wikiId": "gold_trait_lock",
+        "name": "彼岸之金·特质",
+        "description": "无法发动特质",
+        "isStatusEffect": false
+      },
+      {
+        "id": "status_dead_vine",
+        "name": "死藤",
+        "description": "造成伤害后，获得1层【束缚】",
+        "isStatusEffect": false
+      },
+      {
+        "id": "4d294568-c6e2-4cd5-a5f0-f0a7540014fc",
+        "wikiId": "status_prey",
+        "name": "猎物",
+        "description": "使陆风攻击造成伤害+20%/受到攻击伤害-20%"
+      }
+    ],
+    "marks": [
+      {
+        "id": "mark_karma",
+        "name": "业",
+        "description": "每有8点$业$，自身手牌上限-1；自身弃牌阶段时，每弃1张牌，减少4点$业$"
+      },
+      {
+        "id": "mark_emptiness",
+        "name": "空",
+        "description": "每有8点$空$，个人轮次开始时获得1点行动点"
+      },
+      {
+        "id": "mark_onerous_attack",
+        "name": "负重·攻击降低",
+        "description": "表示本全局回合因【负重前行】降低的攻击力，于下一个全局回合开始时清空。"
+      },
+      {
+        "id": "mark_onerous_defense",
+        "name": "负重·防御降低",
+        "description": "表示本全局回合因【负重前行】降低的防御力，于下一个全局回合开始时清空。"
+      },
+      {
+        "id": "mark_defense_penetration",
+        "name": "穿透百分比",
+        "description": "攻击时无视目标防御力的@1%"
+      },
+      {
+        "id": "mark_prey",
+        "wikiId": "status_prey",
+        "wikiUuid": "4d294568-c6e2-4cd5-a5f0-f0a7540014fc",
+        "name": "猎物",
+        "description": "使陆风攻击造成伤害+20%/受到攻击伤害-20%"
+      },
+      {
+        "id": "mark_dream",
+        "name": "梦",
+        "description": "我还在梦里吗？"
+      },
+      {
+        "id": "mark_forbidden_fruit",
+        "name": "禁果",
+        "description": "它们来自伊甸园"
+      },
+      {
+        "id": "mark_wind",
+        "name": "风",
+        "description": "风起"
+      },
+      {
+        "id": "mark_cloud",
+        "name": "云",
+        "description": "云涌"
+      },
+      {
+        "id": "mark_black_piece",
+        "name": "黑棋",
+        "description": "黑色的棋子"
+      },
+      {
+        "id": "mark_white_piece",
+        "name": "白棋",
+        "description": "白色的棋子"
+      },
+      {
+        "id": "mark_time_seal",
+        "name": "时印",
+        "description": "里面存储着一段时光"
+      },
+      {
+        "id": "mark_gift_given",
+        "name": "已赠见面礼",
+        "description": "只有你知道谁是你的送礼对象"
+      },
+      {
+        "id": "othello_black_piece",
+        "name": "黑棋",
+        "description": "黑色的棋子"
+      },
+      {
+        "id": "othello_white_piece",
+        "name": "白棋",
+        "description": "白色的棋子"
+      },
+      {
+        "id": "mark_dark_energy",
+        "name": "暗能",
+        "description": "无穷无尽的深邃能量"
+      }
+    ],
+    "races": [
+      {
+        "id": "3584658e-ddfb-4adb-a1a5-9772c75e48bf",
+        "wikiId": "race_agent_tu",
+        "name": "代行人"
+      },
+      {
+        "id": "b1a5bde6-7fac-42dd-9da5-325e9e1fc08c",
+        "wikiId": "race_agent_asteron",
+        "name": "代行人",
+        "description": "释放技能后，回复1点行动点。"
+      },
+      {
+        "id": "3368046d-2486-41ee-bbc0-92157047262f",
+        "wikiId": "race_agent_aatin",
+        "name": "代行人",
+        "description": ""
+      },
+      {
+        "id": "f4c1a5fb-efdb-42fa-94a5-0dc4eb024d9d",
+        "wikiId": "race_human",
+        "name": "人",
+        "description": ""
+      },
+      {
+        "id": "334e0faf-ef2d-4967-98a8-0f3d2fe8ca82",
+        "wikiId": "race_griffinman",
+        "name": "狮鹫人",
+        "description": ""
+      },
+      {
+        "id": "718381bd-3495-4e48-b089-767042dd0631",
+        "wikiId": "race_catman",
+        "name": "猫人混血",
+        "description": ""
+      },
+      {
+        "id": "a2653403-a92c-490a-85a4-28f780ab9ba0",
+        "wikiId": "race_cyborg",
+        "name": "改造人",
+        "description": ""
+      },
+      {
+        "id": "eab35644-b3dd-41b7-99a0-43e87746b402",
+        "wikiId": "race_pigeon",
+        "name": "鸽子",
+        "description": ""
+      },
+      {
+        "id": "66c819f2-4885-4a8a-9127-d9448603be88",
+        "wikiId": "race_experimental_creation",
+        "name": "实验造物",
+        "description": ""
+      },
+      {
+        "id": "f43b8164-352a-4a0e-9c92-5974211bc789",
+        "wikiId": "race_machine",
+        "name": "机械",
+        "description": ""
+      },
+      {
+        "id": "c41a5c6f-f413-4aae-a49e-fd4423757617",
+        "wikiId": "race_cat",
+        "name": "猫",
+        "description": ""
+      },
+      {
+        "id": "ac75b6e9-fa19-49f8-9953-7e4e537d4324",
+        "wikiId": "race_ghost",
+        "name": "幽灵",
+        "description": ""
+      },
+      {
+        "id": "f656b565-76f0-4f71-9cb2-6e8917dcf4ee",
+        "wikiId": "race_agent",
+        "name": "代行人",
+        "description": ""
+      },
+      {
+        "id": "1708b7e4-dd80-467d-bc28-42b1742a53e5",
+        "wikiId": "race_agent_ennoia",
+        "name": "代行人",
+        "description": "",
+        "comment": "每2个行动轮次结束回复1点；1回合内至多以此方式回复3点"
+      },
+      {
+        "id": "b0489013-c889-4d0c-bee0-112347550031",
+        "wikiId": "race_agent_yanhuang",
+        "name": "代行人",
+        "description": "",
+        "comment": "每有角色受到负面效果伤害时，回复1点行动点"
+      },
+      {
+        "id": "aa1f1ca6-5d9e-4fa0-978c-4b2b410cf7a3",
+        "wikiId": "race_lucifer_forth",
+        "name": "卢悉孚",
+        "description": "",
+        "comment": "回合内造成超过200点伤害时，损失伤害值/100（向下取整）点行动点"
+      },
+      {
+        "id": "f626bd38-8f30-47da-be09-da2882c791ec",
+        "wikiId": "race_lucifer_nyxumbra",
+        "name": "卢悉孚",
+        "description": "",
+        "comment": "上回合回复不少于80点生命值时，额外回复1行动点"
+      },
+      {
+        "id": "508489a0-0460-457c-9e3f-2612566452c5",
+        "wikiId": "race_lucifer_valedictus",
+        "name": "卢悉孚",
+        "description": "回合结束时，每有一名角色处于【梦境】状态，额外回复1点行动点",
+        "comment": "回合结束时，每有一名角色处于【梦境】状态，额外回复1点行动点"
+      },
+      {
+        "id": "640619a2-ca09-4670-9c39-bb7437784d30",
+        "wikiId": "race_rat",
+        "name": "鼠",
+        "description": ""
+      },
+      {
+        "id": "912b9677-6dd1-432a-8c60-6a383f0d5e5b",
+        "wikiId": "race_dragon",
+        "name": "龙",
+        "description": ""
+      },
+      {
+        "id": "d89e478a-ea35-4265-865b-ed1c2fee740b",
+        "wikiId": "race_psuedodivine_creation",
+        "name": "伪神圣造物",
+        "description": ""
+      },
+      {
+        "id": "e66542bb-558c-49b9-a63b-abf990ab8952",
+        "wikiId": "race_demidragon",
+        "name": "半龙",
+        "description": ""
+      },
+      {
+        "id": "aec966ae-4202-4476-b729-323070df8aba",
+        "wikiId": "race_sprite",
+        "name": "精灵",
+        "description": ""
+      },
+      {
+        "id": "8df599d5-bd66-4cbe-af2f-bd498f949d7c",
+        "wikiId": "race_sheep",
+        "name": "羊",
+        "description": ""
+      },
+      {
+        "id": "b36a56f6-c640-480c-8327-867ea82329eb",
+        "wikiId": "race_antelope",
+        "name": "岩羊",
+        "description": ""
+      },
+      {
+        "id": "e2fc9c40-0470-4e4b-935a-a01f935cbe94",
+        "wikiId": "race_arctic_fox",
+        "name": "雪狐",
+        "description": ""
+      },
+      {
+        "id": "b94fb2f4-8216-4b92-889a-5c7090367dd6",
+        "name": "机械",
+        "comment": "无行动点"
+      },
+      {
+        "id": "5d3a4fa5-0cc4-40fe-9380-61d6d9b17120",
+        "wikiId": "race_program",
+        "name": "程序",
+        "comment": "行动点消耗完的下一回合回满"
+      },
+      {
+        "id": "a4f22d5f-2a84-4ac9-ad65-d3fb8b34c92d",
+        "wikiId": "race_oni",
+        "name": "鬼",
+        "description": "回复手牌数/2（向上取整）点行动点",
+        "comment": "回复手牌数/2（向上取整）点行动点"
+      },
+      {
+        "id": "e031604d-19d8-411f-a2d5-f377b1c58c7e",
+        "wikiId": "race_agent_ting",
+        "name": "代行人",
+        "description": "行动点消耗完后，下一自身轮次开始回满；初始行动点5",
+        "comment": "行动点消耗完后，下一回合回满"
+      },
+      {
+        "id": "1b205104-92fb-433a-a5c2-e46ce76d276c",
+        "wikiId": "race_lucifer",
+        "name": "卢悉孚",
+        "description": ""
+      },
+      {
+        "id": "478dcf6a-8e17-4d21-95d6-7037a6a9f92e",
+        "wikiId": "race_oni_gentou",
+        "name": "鬼",
+        "description": "",
+        "comment": "回合结束时，回复手牌数×0.5点行动点（向上取整）"
+      }
+    ],
+    "templates": [
+      {
+        "id": "template_defensive",
+        "wikiId": "template_defensive",
+        "name": "防御型",
+        "description": ""
+      },
+      {
+        "id": "template_supportive",
+        "wikiId": "template_supportive",
+        "name": "支援型",
+        "description": ""
+      },
+      {
+        "id": "template_balanced",
+        "wikiId": "template_balanced",
+        "name": "平衡型",
+        "description": ""
+      },
+      {
+        "id": "template_challenging",
+        "wikiId": "template_challenging",
+        "name": "挑战型",
+        "description": ""
+      },
+      {
+        "id": "template_brutal",
+        "wikiId": "template_brutal",
+        "name": "暴龙天",
+        "description": ""
+      },
+      {
+        "id": "template_vital",
+        "wikiId": "template_vital",
+        "name": "生命型",
+        "description": ""
+      }
+    ],
+    "terms": [
+      {
+        "id": "288ebd1a-221b-425e-8a5e-a90f5d0edcf8",
+        "wikiId": "term_karma",
+        "name": "业",
+        "description": "每有8点$业$，自身手牌上限-1；自身弃牌阶段时，每弃1张牌，减少4点$业$"
+      },
+      {
+        "id": "739f493d-0701-43bc-9f33-a53c8c507ad2",
+        "wikiId": "term_emptiness",
+        "name": "空",
+        "description": "每有8点$空$，个人轮次开始时获得1点行动点"
+      },
+      {
+        "id": "reserve_grain",
+        "name": "储备粮",
+        "description": "把他们都屯起来"
+      },
+      {
+        "id": "equipment",
+        "name": "装备"
+      },
+      {
+        "id": "1b8fbaaa-e830-4b4c-b1ae-715468a64755",
+        "wikiId": "term_battle_continuation",
+        "name": "战斗续行",
+        "description": "生命值小于等于0时，将生命值锁定为1；受到带有贯通效果的攻击、真实伤害时死亡"
+      },
+      {
+        "id": "7285de4a-895d-4b54-86d6-22adee501111",
+        "wikiId": "term_physical_damage",
+        "name": "物理伤害",
+        "description": "会被护盾阻挡，受增伤、减伤效果影响的伤害"
+      },
+      {
+        "id": "7b75f045-61f0-460d-a4c9-0404314294dc",
+        "wikiId": "term_magical_damage",
+        "name": "法术伤害",
+        "description": "无视护盾，受增伤、减伤效果影响的伤害"
+      },
+      {
+        "id": "6bcc5581-e546-4b52-8ecc-cfc13ac72a17",
+        "wikiId": "term_real_damage",
+        "name": "真实伤害",
+        "description": "无视护盾，闪避，无敌等效果；不受增伤、减伤效果影响；有伤害来源"
+      },
+      {
+        "id": "a45d3f0d-eeb3-4d31-95db-6ace463b169a",
+        "wikiId": "term_life_loss",
+        "name": "损失生命",
+        "description": "无视护盾，闪避，无敌等效果；无伤害来源"
+      },
+      {
+        "id": "3d3be082-7ddc-42d8-89d6-782f418e2d3b",
+        "wikiId": "term_power_strike",
+        "name": "强化攻击",
+        "description": "攻击最终骰点/骰子面数≥0.7"
+      },
+      {
+        "id": "a3861b72-2f5a-4952-b33b-0c048b255130",
+        "wikiId": "term_archive",
+        "name": "存档",
+        "description": "暂无解释"
+      },
+      {
+        "id": "85491f0f-fb38-4586-9d29-33e450b4b0fa",
+        "wikiId": "term_decree",
+        "name": "律令",
+        "description": "特质律令所附带的异常效果"
+      },
+      {
+        "id": "09a0fcba-b157-441c-a078-70402a9d722d",
+        "wikiId": "term_duel",
+        "name": "对决",
+        "description": "使用相同面数的骰子与攻击者比较大小"
+      },
+      {
+        "id": "87b629ce-2a2b-4bee-8eca-16425cc46336",
+        "wikiId": "term_suppor_defense",
+        "name": "支援防御",
+        "description": "将攻击目标转移为自己"
+      },
+      {
+        "id": "633820c2-e1b2-4127-8d08-ddd776faaa1e",
+        "wikiId": "term_suppor_attack",
+        "name": "支援攻击",
+        "description": "进行一次不携带道具、不消耗行动点的普通攻击"
+      },
+      {
+        "id": "5b6d983d-89a8-4d0b-9eec-4e5ef49bbf44",
+        "wikiId": "term_why_are_you_looking_at_this",
+        "name": "术语链接",
+        "description": "你为什么在看这个？"
+      }
+    ]
+  },
+  "labelCodes": {
+    "text_238ed464037cd60225ef819a4bf68de7314e2721d08d54b2e8b5e5b17fbf0466": "获得1个风",
+    "text_fbeca231b6f711612dfb6163c956658d694fd868f9514ee04a0561e68a441da0": "获得1个云",
+    "text_bd45721714ecee0a417b5c1e1768ca523936beb19910f2956e225839637efa3d": "发动",
+    "text_b84ee11f4fd929fb8e800cb3cd4aacd29b49651065474208738c74d6dc619ccc": "攻击力",
+    "text_1cb579e6ba586abdd9d8fd8907d7ce1f38de930f29782e95b12f27e44f0f9a24": "防御力",
+    "text_637d6b81544b02463110bdb1939408163759ff37765e9011ec385cc34f8ec317": "脱水",
+    "text_bc1a4d6d1e4422a2e01a5767347cdde34e0b0ea5efff75087393f9fe1229ba7b": "浸没",
+    "text_a97a35f1beae0190cc2770dd130be78d7b07ca136c9d687c34f29ccf8b0806d2": "发动蹦蹦咒语",
+    "text_5b710abd033fdcfd720dd19c6d659771b27836e6b2470a70a0822261c80cac01": "确认支付 1 MP",
+    "text_2cd0f3be8738a86cede1a1452f874f31d569864bbb00cacd4130990f4610cb5c": "取消",
+    "text_95147ff76d9df67e5667dc0dd5081916699facb3e0ac2274ea143f91018f3ec0": "不发动",
+    "text_305d75460b96fa332778cf11a95b27c9b837d19a4f9011e186ca33a5f01e7a27": "灼炎 +2/+2",
+    "text_9fa1b9ed16e948dd958fd82ca8d3a463837ae8bd92aa32b1680dc5f4f2d61915": "霜冻 +2/+2",
+    "text_5f4967a0798a97f1208b99fe911f0ac73cec68bcba4a41ee94ff68bb350a124b": "发动天霜封印",
+    "text_7835574598eb7c8d0cddbc9e1189e11e3ffb43b089fd9ad06e6a463d239773e2": "回复20%最大生命值",
+    "text_38f34c2399c6be8d3c1c9aeb5159b1cca5fb9b5ea422548581b46e30965226b6": "摸2张牌",
+    "text_2d650b8d124f8f9c9f42979736140cc1cf2acc274ea9f6aa37f1cfcf2c03eb70": "随机弃2张牌并回复2行动点",
+    "text_71825ab4fb6685f81b9dc41b69723fb5a64294e3eb2d12d4de1e4365f6b433b9": "失去2行动点并摸2张牌",
+    "text_28b1371dfe299acc4b06f4e6a7b6060a6877989e6e0cbf3967f100adf6493b27": "支付50×X生命，摸X张牌",
+    "text_9a1037d1415a16f99e744d4ee5c2855065aa7a8501ece5dd679894be6fe38e27": "弃X张至少有2个标签的牌，回复75×X生命",
+    "text_72862f834162e26b659f91d1b68afe52ae5202daa0d4fcd6d2564cdeacf6363b": "回复12%最大生命值",
+    "text_aaddcf56206a95be4b1b0467674ac8c6262b6e3aee2baead20f84c2ce1c4883d": "弃X张含命运/秘法/感知/幻相标签的牌，回复75×X生命",
+    "text_a5f5c02cd71ca628dd5094380ea987a14cc09d5245c4e68b463ad337182fd398": "灼炎",
+    "text_17bedf7924cfc535c08f0acd280185142c8ef0123eb9399ddbb05f2b38a6dc05": "霜冻"
+  },
+  "wikiRevision": 50
+}

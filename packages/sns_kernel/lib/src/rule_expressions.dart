@@ -28,6 +28,14 @@ extension _RuleExpressions on GameKernel {
 
   void _checkReference(String ref) {
     final parts = ref.split('.');
+    if (parts.first == 'local' &&
+        parts.length >= 2 &&
+        parts.length <= 8 &&
+        parts
+            .skip(1)
+            .every((p) => RegExp(r'^[a-z][a-zA-Z0-9_]*$').hasMatch(p))) {
+      return;
+    }
     if (parts.first == 'item' &&
         parts.length >= 2 &&
         parts.length <= 8 &&
@@ -44,14 +52,18 @@ extension _RuleExpressions on GameKernel {
     final allowed = <String, Set<String>>{
       'self': {
         'id',
+        'raceId',
+        'raceFamily',
         'hp',
         'maxHp',
+        'minHp',
         'missingHp',
         'attack',
         'defense',
         'mp',
         'maxMp',
         'handCount',
+        'maxHand',
         'shield',
         'damageThisTurn',
         'damageThisRound',
@@ -60,14 +72,18 @@ extension _RuleExpressions on GameKernel {
       },
       'target': {
         'id',
+        'raceId',
+        'raceFamily',
         'hp',
         'maxHp',
+        'minHp',
         'missingHp',
         'attack',
         'defense',
         'mp',
         'maxMp',
         'handCount',
+        'maxHand',
         'shield',
         'damageThisTurn',
         'damageThisRound',
@@ -89,7 +105,9 @@ extension _RuleExpressions on GameKernel {
         'tags',
         'tagNames',
         'tagsMaxCount',
+        'handCardCount',
         'skillCooldown',
+        'skillBaseCooldown',
         'attackBaseDamage',
         'statusIntensity',
         'statusStackDelta',
@@ -139,7 +157,7 @@ extension _RuleExpressions on GameKernel {
     void reference(String? ref) {
       if (ref != null &&
           ref.startsWith('local.') &&
-          !names.contains(ref.substring(6))) {
+          !names.contains(ref.split('.')[1])) {
         throw StateError('Local result is not bound: $ref');
       }
     }
@@ -153,14 +171,21 @@ extension _RuleExpressions on GameKernel {
           reference(v.reference);
         }
       }
-      if (e is ChooseObjects || (e is ChooseCards && e.bind != null)) {
+      if (e is ResolveEffect || e is QueryJobs) {
+        if (e is ResolveEffect) _validateNamedResults([e.effect], names);
+        final bind = e is ResolveEffect ? e.bind : (e as QueryJobs).bind;
+        if (!names.add(bind)) {
+          throw StateError('Local result is already bound: $bind');
+        }
+      } else if (e is ChooseObjects || (e is ChooseCards && e.bind != null)) {
         final bind = e is ChooseObjects ? e.bind : (e as ChooseCards).bind!;
         if (!names.add(bind)) {
           throw StateError('Local result is already bound: $bind');
         }
-      } else if (e is ChooseTargets) {
-        if (!names.add(e.bind)) {
-          throw StateError('Local result is already bound: ${e.bind}');
+      } else if (e is ChooseTargets || e is SelectCharacters) {
+        final bind = e is ChooseTargets ? e.bind : (e as SelectCharacters).bind;
+        if (!names.add(bind)) {
+          throw StateError('Local result is already bound: $bind');
         }
       } else if (e is WithTargets) {
         reference(e.reference);
@@ -219,7 +244,13 @@ extension _RuleExpressions on GameKernel {
       }
       return value;
     }
-    if (path.first == 'local') return _abilityLocals[name];
+    if (path.first == 'local') {
+      Object? value = _abilityLocals[path[1]];
+      for (final key in path.skip(2)) {
+        value = value is Map ? value[key] : null;
+      }
+      return value;
+    }
     if (path.first == 'variables') return _variableCell(name, actor).value;
     if (path.first == 'game' && name == 'round') return state.round;
     if (path.first == 'game' && name == 'extraTurn') return state.extraTurn;
@@ -248,6 +279,8 @@ extension _RuleExpressions on GameKernel {
           (n, v) => n > v ? n : v,
         ),
         'skillCooldown' => fact.skillCooldown,
+        'handCardCount' => fact.handCardCount,
+        'skillBaseCooldown' => fact.skillBaseCooldown,
         'attackBaseDamage' => fact.baseDamage,
         'statusIntensity' => fact.statusIntensity,
         'statusStackDelta' => fact.statusStackDelta,
@@ -260,8 +293,11 @@ extension _RuleExpressions on GameKernel {
       final c = path.first == 'self' ? actor : target;
       return switch (name) {
         'id' => c.instanceId,
+        'raceId' => c.race.id,
+        'raceFamily' => c.race.family,
         'hp' => c.hp,
         'maxHp' => c.value(Stat.maxHp),
+        'minHp' => c.value(Stat.minHp),
         'missingHp' => (c.value(Stat.maxHp) - c.hp).clamp(0, 1000000),
         'attack' => c.value(Stat.attack),
         'defense' => c.value(Stat.defense),
@@ -271,6 +307,7 @@ extension _RuleExpressions on GameKernel {
             when _previewMode && _previewHiddenHands.contains(c.instanceId) =>
           throw const PreviewBoundary('unknownHandState'),
         'handCount' => c.hand.length,
+        'maxHand' => c.value(Stat.maxHand),
         'shield' => c.shield,
         'damageThisTurn' when _previewMode => throw const PreviewBoundary(
           'unprojectedCalculationState',

@@ -13,7 +13,9 @@ extension _StatusMarkEngine on GameKernel {
               definition.category == StatusCategory.normal));
 
   List<Map<String, Object?>> _globalEffectView() {
-    if (state.statusApplicationBlocks.isEmpty &&
+    final antiGravity = state.antiGravityField;
+    if (antiGravity == null &&
+        state.statusApplicationBlocks.isEmpty &&
         state.round >= state.blockStatusUntilRound) {
       return [];
     }
@@ -25,6 +27,14 @@ extension _StatusMarkEngine on GameKernel {
         .toList();
     final definitionId = definitions.length == 1 ? definitions.single.id : null;
     return [
+      if (antiGravity != null)
+        {
+          'kind': 'antiGravity',
+          'definitionId': antiGravity.definitionId,
+          'reversingNextRound': !state.reversedOrder && state.reverseNextRound,
+          'cardMpCap': state.fieldCardMpCap,
+          'ownerId': antiGravity.sourceId,
+        },
       for (final block in state.statusApplicationBlocks.entries)
         if (block.value > 0)
           {
@@ -82,6 +92,46 @@ extension _StatusMarkEngine on GameKernel {
                   m.sourceId == sourceId),
         )
         .fold(0, (sum, m) => sum + m.count);
+  }
+
+  void _clearRoundMarks(CharacterInstance holder) {
+    for (final mark in holder.marks.toList()) {
+      if (!mark.definition.clearAtRoundStart) continue;
+      _modifyMark(
+        mark.sourceId == null ? holder : _character(mark.sourceId!),
+        holder,
+        ModifyMark(mark.definition.id, amount: 0, set: true),
+        1,
+        preserveSource: true,
+        originalSourceId: mark.sourceId,
+      );
+    }
+  }
+
+  void _recoverMarkMpAtTurnStart(CharacterInstance actor) {
+    if (!actor.alive) return;
+    var recovery = 0;
+    for (final mark in actor.marks) {
+      final definition = mark.definition;
+      recovery +=
+          definition.completedSteps(mark.count) * definition.turnStartMpPerStep;
+    }
+    if (recovery > 0) _effects(actor, const [], [ModifyMp(recovery)]);
+  }
+
+  void _decayMarksForDiscard(CharacterInstance holder, int cards) {
+    for (final mark in holder.marks.toList()) {
+      final decay = mark.definition.discardDecayPerCard * cards;
+      if (decay == 0) continue;
+      _modifyMark(
+        holder,
+        holder,
+        ModifyMark(mark.definition.id, amount: -decay),
+        1,
+        preserveSource: true,
+        originalSourceId: mark.sourceId,
+      );
+    }
   }
 
   int _modifyMark(
@@ -188,6 +238,12 @@ extension _StatusMarkEngine on GameKernel {
     String? viewer,
   ) {
     final owner = state.players.firstWhere((p) => p.character == actor).id;
+    final overflow = actor.attackOverflowPenetration;
+    final penetration = overflow?.resolve(
+      attack: actor.attackBeforeOverflow.toDouble(),
+      baseAttack: actor.baseAttack,
+      handCount: _projectedHandCount(actor),
+    );
     return [
       for (final mark in actor.marks)
         if (mark.definition.visibility == MarkVisibility.public ||
@@ -199,6 +255,15 @@ extension _StatusMarkEngine on GameKernel {
             'count': mark.count,
             'references': Map<String, String>.of(mark.references),
           },
+      if (overflow != null && penetration != null && penetration.percent > 0)
+        {
+          'instanceId': '${actor.instanceId}/derived/${overflow.markId}',
+          'definitionId': overflow.markId,
+          'markId': overflow.markId,
+          'sourceId': actor.instanceId,
+          'count': penetration.percent,
+          'references': const <String, String>{},
+        },
     ];
   }
 

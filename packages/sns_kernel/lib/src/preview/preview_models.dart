@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 import 'package:sns_kernel/src/commands.dart';
 
-const previewCompatibility = 'kernel-v2-preview-27';
+const previewCompatibility = 'kernel-v2-preview-32';
 Object? _freeze(Object? value) => switch (value) {
   Map() => Map<String, Object?>.unmodifiable({
     for (final e in value.entries) e.key as String: _freeze(e.value),

@@ -129,7 +129,10 @@ final class KernelRecoveryCodec {
       ChooseCommand() => {
         'type': 'choose',
         'choiceId': c.choiceId,
-        'optionId': c.optionId,
+        if (c.optionIds case final options?)
+          'optionIds': options
+        else
+          'optionId': c.optionId,
       },
       ActivateStatusCommand() => {
         'type': 'activateStatus',
@@ -194,11 +197,14 @@ final class KernelRecoveryCodec {
         j['pendingActionId'] as String,
         j['cardInstanceId'] as String,
       ),
-      'choose' => ChooseCommand(
-        p,
-        j['choiceId'] as String,
-        j['optionId'] as String,
-      ),
+      'choose' => switch (j['optionIds']) {
+        final List options => ChooseCommand.multiple(
+          p,
+          j['choiceId'] as String,
+          options.cast<String>(),
+        ),
+        _ => ChooseCommand(p, j['choiceId'] as String, j['optionId'] as String),
+      },
       'activateStatus' => ActivateStatusCommand(
         p,
         j['statusInstanceId'] as String,

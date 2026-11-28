@@ -111,7 +111,7 @@ extension _ContentOperations on GameKernel {
     CardInstance card, {
     bool includeNonAttackOnHit = false,
   }) {
-    if (_cardSuppressed(actor, card)) return const [];
+    if (card.effectsReplaced || _cardSuppressed(actor, card)) return const [];
     if (!_blocked(actor, (s) => s.blockTraits)) {
       for (final trait in actor.traits) {
         final replacement =
@@ -188,17 +188,25 @@ extension _ContentOperations on GameKernel {
   }
 
   void _expireCardRestrictions() {
+    if (_interactionRulesVersion >= 25) _expireSourceRestrictions();
     for (final player in state.players) {
       final actor = player.character;
       actor.restrictedCardTags.removeWhere(
         (tag, until) => until <= state.round,
       );
       for (final card in actor.hand) {
-        if (card.disabledUntilRound != null &&
+        if (card.legacyDisabled &&
+            card.disabledUntilRound != null &&
             card.disabledUntilRound! <= state.round) {
           card.disabled = false;
           card.disabledUntilRound = null;
-          _event('handCardEnabled', {'ownerId': actor.instanceId, 'count': 1});
+          _refreshCardRestrictionSummary(card);
+          if (!card.disabled) {
+            _event('handCardEnabled', {
+              'ownerId': actor.instanceId,
+              'count': 1,
+            });
+          }
         }
       }
     }
@@ -238,7 +246,11 @@ extension _ContentOperations on GameKernel {
 
   void _expireHandCardsAtAnchor(String playerId, {bool atEnd = false}) {
     if (_interactionRulesVersion < 13) return;
+    if (_interactionRulesVersion >= 25) {
+      _expireSourceRestrictions(playerId: playerId, atEnd: atEnd);
+    }
     void expire(CardInstance card, {String? ownerId}) {
+      if (card.restrictions.isNotEmpty && !card.legacyDisabled) return;
       final expiry = card.disabledUntilAnchor;
       if (expiry == null || !_anchorExpiryDue(expiry, playerId, atEnd: atEnd)) {
         return;
@@ -247,7 +259,8 @@ extension _ContentOperations on GameKernel {
         ..disabled = false
         ..disabledUntilRound = null
         ..disabledUntilAnchor = null;
-      if (ownerId != null) {
+      _refreshCardRestrictionSummary(card);
+      if (ownerId != null && !card.disabled) {
         _event('handCardEnabled', {'ownerId': ownerId, 'count': 1});
       }
     }
@@ -270,7 +283,7 @@ extension _ContentOperations on GameKernel {
     EffectDefinition effect,
     void Function() complete,
   ) {
-    final targets = _effectTargets(
+    final targets = _effectRecipients(
       actor,
       selected,
       effect.target,
@@ -309,7 +322,16 @@ extension _ContentOperations on GameKernel {
               : null;
           final until = state.round + effect.rounds;
           var extended = false;
-          if (expiry != null) {
+          if (_interactionRulesVersion >= 25) {
+            _addSourceRestriction(
+              actor,
+              target,
+              tag: tag,
+              rounds: effect.rounds,
+              clock: effect.clock,
+            );
+            extended = true;
+          } else if (expiry != null) {
             final deadlines = target.anchoredCardTags.putIfAbsent(
               tag,
               () => [],
@@ -366,12 +388,22 @@ extension _ContentOperations on GameKernel {
                 ? _newAnchorExpiry(effect.rounds)
                 : null;
             for (final card in picked) {
-              card
-                ..disabled = true
-                ..disabledUntilRound = expiry == null
-                    ? state.round + effect.rounds
-                    : null
-                ..disabledUntilAnchor = expiry;
+              if (_interactionRulesVersion >= 25) {
+                _addSourceRestriction(
+                  actor,
+                  target,
+                  card: card,
+                  rounds: effect.rounds,
+                  clock: DurationClock.anchoredRound,
+                );
+              } else {
+                card
+                  ..disabled = true
+                  ..disabledUntilRound = expiry == null
+                      ? state.round + effect.rounds
+                      : null
+                  ..disabledUntilAnchor = expiry;
+              }
             }
             if (picked.isNotEmpty) {
               _performance.otherEffect(
@@ -413,6 +445,14 @@ extension _ContentOperations on GameKernel {
             playerId: playerId,
             kind: ChoiceKind.mechanism,
             options: options,
+            minOptions: effect.count - picked.length,
+            maxOptions: effect.count - picked.length,
+            selectMultiple: _interactionRulesVersion >= 31 && effect.count > 1
+                ? (ids) {
+                    picked.addAll(ids.map((id) => cards[id]!));
+                    pick();
+                  }
+                : null,
             details: {
               'targetId': target.instanceId,
               'selectedCount': picked.length,

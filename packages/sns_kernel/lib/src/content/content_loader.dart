@@ -90,6 +90,7 @@ final class ExecutableContent {
       races: _rows(root, 'races').map(
         (d) => RaceDefinition(
           id: d['id'] as String,
+          family: d['family'] as String?,
           initialMp: d['initialMp'] as int,
           maxMp: d['maxMp'] as int,
           regenMp: d['regenMp'] as int,
@@ -129,6 +130,12 @@ final class ExecutableContent {
           actionMpDiscount: _integer(d, 'actionMpDiscount'),
           openingSkillBonus: _integer(d, 'openingSkillBonus'),
           attackDiceBonusValue: _value(d, 'attackDiceBonusValue'),
+          handReserve: _handReserve(d['handReserve'] as _Json?),
+          attackOverflowPenetration: d['attackOverflowPenetration'] == null
+              ? null
+              : _attackOverflowPenetration(
+                  d['attackOverflowPenetration'] as _Json,
+                ),
           defaultAttackDiceSides: d['defaultAttackDiceSides'] as int?,
           attackDiceGrowth: d['attackDiceGrowth'] == null
               ? null
@@ -251,6 +258,7 @@ final class ExecutableContent {
                   ),
                 ),
           incomingAttackTargetWhen: _condition(d['incomingAttackTargetWhen']),
+          blocksGroupEffects: _bool(d, 'blocksGroupEffects'),
           incomingAttack: d['incomingAttack'] == null
               ? null
               : _incomingAttack(d['incomingAttack'] as _Json),
@@ -325,6 +333,7 @@ final class ExecutableContent {
           preselectAll: _bool(d, 'preselectAll'),
           beforeAttack: _bool(d, 'beforeAttack'),
           beforeCards: _bool(d, 'beforeCards'),
+          allowOwnDiceResponse: _bool(d, 'allowOwnDiceResponse'),
           excludeSelfTarget: _bool(d, 'excludeSelfTarget'),
           lifeCost: _integer(d, 'lifeCost'),
           lifeCostValue: _value(d, 'lifeCostValue'),
@@ -415,6 +424,11 @@ final class ExecutableContent {
           ),
           group: d['group'] as String?,
           groupLimit: d['groupLimit'] as int?,
+          clearAtRoundStart: _bool(d, 'clearAtRoundStart'),
+          modifiersPerCount: _stats(d, 'modifiersPerCount'),
+          countStep: _integer(d, 'countStep', 1),
+          turnStartMpPerStep: _integer(d, 'turnStartMpPerStep'),
+          discardDecayPerCard: _integer(d, 'discardDecayPerCard'),
         ),
       ),
       statuses: _rows(root, 'statuses').map(
@@ -427,6 +441,7 @@ final class ExecutableContent {
             d['category'] as String? ?? 'normal',
           ),
           hasIntensity: d['hasIntensity'] as bool? ?? true,
+          minimumIntensity: _integer(d, 'minimumIntensity', 1),
           swapBaseAttackDefense: _bool(d, 'swapBaseAttackDefense'),
           blockNegative: _bool(d, 'blockNegative'),
           consumeOnNegative: _bool(d, 'consumeOnNegative'),
@@ -493,8 +508,13 @@ final class ExecutableContent {
           traitMpSurcharge: _integer(d, 'traitMpSurcharge'),
           maxHandCap: d['maxHandCap'] as int?,
           cardMpCap: d['cardMpCap'] as int?,
+          attackModifiers: _rows(
+            d,
+            'attackModifiers',
+          ).map(_attackModifier).toList(),
           attackDiceSides: d['attackDiceSides'] as int?,
           consumeOnAttackRoll: _bool(d, 'consumeOnAttackRoll'),
+          nextRollResult: d['nextRollResult'] as int?,
           incomingDefenseBonusPerIntensity: _integer(
             d,
             'incomingDefenseBonusPerIntensity',
@@ -600,6 +620,15 @@ EffectValue? _value(_Json d, [String key = 'value']) {
     );
   }
   var v = raw;
+  if (v['op'] == 'if' &&
+      (!v.containsKey('when') ||
+          !v.containsKey('then') ||
+          !v.containsKey('else') ||
+          v.containsKey('args'))) {
+    throw const FormatException(
+      'Numeric if requires when/then/else, without args',
+    );
+  }
   final ref = v['ref'] as String?;
   final simpleFields = {
     'hp',
@@ -616,6 +645,7 @@ EffectValue? _value(_Json d, [String key = 'value']) {
   final eventFields = {
     'amount': 'eventAmount',
     'skillCooldown': 'eventSkillCooldown',
+    'skillBaseCooldown': 'eventSkillBaseCooldown',
     'attackBaseDamage': 'eventAttackBaseDamage',
     'statusIntensity': 'eventStatusIntensity',
     'statusStackDelta': 'eventStatusStackDelta',
@@ -645,6 +675,7 @@ EffectValue? _value(_Json d, [String key = 'value']) {
   }
   final subject = ValueSubject.values.byName(v['subject'] as String? ?? 'self');
   return EffectValue(
+    when: v['op'] == 'if' ? _condition(v['when']) : null,
     reference: v['ref'] as String?,
     collection: CollectionKind.values.any((k) => k.name == v['field'])
         ? _collectionQuery(v)
@@ -655,17 +686,23 @@ EffectValue? _value(_Json d, [String key = 'value']) {
     markIds: _strings(v, 'markIds'),
     operation: v['op'] == null
         ? null
+        : v['op'] == 'if'
+        ? ValueOperation.ifElse
         : ValueOperation.values.byName(v['op'] as String),
-    arguments: (v['args'] as List? ?? [])
-        .map(
-          (a) => a is num
-              ? EffectValue(constant: a.toDouble())
-              : _value({'value': a})!,
-        )
-        .toList(),
+    arguments:
+        (v['op'] == 'if' ? [v['then'], v['else']] : v['args'] as List? ?? [])
+            .map(
+              (a) => a is num
+                  ? EffectValue(constant: a.toDouble())
+                  : _value({'value': a})!,
+            )
+            .toList(),
     statusId: v['statusId'] as String?,
     summonKind: v['summonKind'] as String?,
-    tags: _strings(v, 'tags'),
+    tags: _strings(
+      v,
+      v['field'] == 'stagingCardCount' ? 'stagingTags' : 'tags',
+    ),
     counter: v['counter'] as String?,
     variable: v['variable'] as String?,
     variableKey: v['variableKey'] as String?,
@@ -862,12 +899,94 @@ List<EffectDefinition> _effects(_Json d, String key) => _rows(d, key).map((e) {
               'removeStatuses',
               'editStatus',
               'addStatus',
+              'revealStagedCards',
               'transferStatus',
             ].contains(op)
             ? 'selected'
             : 'self'),
   );
   return switch (op) {
+    'resolve' => ResolveEffect(
+      e['bind'] as String,
+      _effects({
+        'effects': [e['effect']],
+      }, 'effects').single,
+    ),
+    'spendStagedCards' => SpendStagedCards(
+      tag: e['stagingTag'] as String,
+      count: _value(e, 'count')!,
+      after: _effects(e, 'after'),
+      activateLimited: _bool(e, 'activateLimited'),
+    ),
+    'revealStagedCards' => RevealStagedCards(
+      tag: e['stagingTag'] as String?,
+      public: _bool(e, 'public'),
+      target: target,
+    ),
+    'transferResource' => TransferResource(
+      resource: TransferResourceKind.values.byName(e['resource'] as String),
+      amount: _value(e, 'amount')!,
+      from: e['from'] is Map
+          ? EffectTarget.self
+          : EffectTarget.values.byName(e['from'] as String? ?? 'selected'),
+      to: e['to'] is Map
+          ? EffectTarget.self
+          : EffectTarget.values.byName(e['to'] as String? ?? 'self'),
+      fromReference: e['from'] is Map
+          ? (e['from'] as _Json)['ref'] as String
+          : null,
+      toReference: e['to'] is Map ? (e['to'] as _Json)['ref'] as String : null,
+    ),
+    'lockCards' ||
+    'unlockCards' ||
+    'restrictTags' ||
+    'clearCardTagRestriction' => RestrictionEffect(
+      tags: op == 'restrictTags' || op == 'clearCardTagRestriction',
+      remove: op == 'unlockCards' || op == 'clearCardTagRestriction',
+      query: _cardQuery(e['query'] as _Json? ?? {}),
+      tagNames: _strings(e, 'tags'),
+      ids: _strings(e, 'ids'),
+      selection: e['selection'] as String?,
+      source: e['source'] as String? ?? 'self.id',
+      allSources: _bool(e, 'allSources'),
+      rounds: _integer(e, 'rounds', 1),
+      clock: DurationClock.values.byName(
+        e['clock'] as String? ?? 'anchoredRound',
+      ),
+      target: target,
+    ),
+    'queryJobs' => QueryJobs(
+      JobKind.values.byName(e['kind'] as String),
+      e['bind'] as String,
+      query: _jobQuery(e['query'] as _Json? ?? {}),
+    ),
+    'cancelScheduled' || 'disarmTrigger' => CancelJobs(
+      op == 'cancelScheduled' ? JobKind.schedule : JobKind.trigger,
+      query: _jobQuery(e['query'] as _Json? ?? {}),
+    ),
+    'grantSkill' || 'copySkillFromPool' => GrantSkill(
+      e['skillId'] as String?,
+      fromPool: e['fromPool'] as bool? ?? true,
+      copyFromPool: op == 'copySkillFromPool',
+      minimumBaseCooldown: _integer(e, 'minimumBaseCooldown'),
+      allowExclusive: _bool(e, 'allowExclusive'),
+      remainingUses: e['uses'] as int?,
+      cooldown: _integer(e, 'cooldown'),
+      revealed: _bool(e, 'revealed'),
+      target: target,
+    ),
+    'removeSkills' || 'transferSkills' => ChangeSkills(
+      remove: op == 'removeSkills',
+      query: _skillQuery(e['query'] as _Json? ?? {}),
+      to: e['to'] is Map
+          ? EffectTarget.self
+          : EffectTarget.values.byName(e['to'] as String? ?? 'self'),
+      toReference: e['to'] is Map ? (e['to'] as _Json)['ref'] as String : null,
+      returnToPool: _bool(e, 'returnToPool'),
+      allowExclusive: _bool(e, 'allowExclusive'),
+      endBorrowing: _bool(e, 'endBorrowing'),
+      target: target,
+    ),
     'modifyVariable' => ModifyVariable(
       e['variable'] as String,
       operation: VariableOperation.values.byName(e['operation'] as String),
@@ -921,6 +1040,14 @@ List<EffectDefinition> _effects(_Json d, String key) => _rows(d, key).map((e) {
       when: _condition(e['when']),
       from: EffectTarget.values.byName(e['from'] as String? ?? 'all'),
     ),
+    'selectCharacters' => SelectCharacters(
+      bind: e['bind'] as String,
+      from: EffectTarget.values.byName(e['from'] as String? ?? 'self'),
+      direction: _seatDirection(e),
+      filter: _characterQuery(e['filter'] as _Json? ?? {}),
+      offset: _integer(e, 'offset'),
+      limit: _integer(e, 'limit', 1),
+    ),
     'withTargets' => WithTargets(e['ref'] as String, _effects(e, 'effects')),
     'choose' => ChooseEffect(
       ChoiceKind.values.byName(e['kind'] as String),
@@ -960,6 +1087,7 @@ List<EffectDefinition> _effects(_Json d, String key) => _rows(d, key).map((e) {
       minimum: _value(e, 'min') ?? const EffectValue(constant: 1),
       maximum: _value(e, 'max') ?? const EffectValue(constant: 1),
       reveal: _bool(e, 'reveal'),
+      includeDisabled: _bool(e, 'includeDisabled'),
       chooser: ChoiceChooser.values.byName(e['chooser'] as String? ?? 'actor'),
       target: target,
     ),
@@ -1017,7 +1145,7 @@ List<EffectDefinition> _effects(_Json d, String key) => _rows(d, key).map((e) {
       attack: _integer(e, 'attack'),
     ),
     'swapStatuses' => const SwapStatuses(),
-    'swapHands' => const SwapHands(),
+    'swapHands' => SwapHands(equalizeActor: _bool(e, 'equalizeActor')),
     'convertStatus' => ConvertStatus(
       fromStatusId: e['fromStatusId'] as String?,
       toStatusId: e['toStatusId'] as String,
@@ -1209,6 +1337,10 @@ List<EffectDefinition> _effects(_Json d, String key) => _rows(d, key).map((e) {
       target: target,
     ),
     'reverseTurnOrder' => const ReverseTurnOrder(),
+    'toggleAntiGravity' => ToggleAntiGravity(
+      definitionId: e['definitionId'] as String,
+      cardMpCap: e['cardMpCap'] as int,
+    ),
     'modifyStatus' => ModifyAppliedStatus(
       e['statusId'] as String,
       stacks: _integer(e, 'stacks'),
@@ -1279,6 +1411,7 @@ List<EffectDefinition> _effects(_Json d, String key) => _rows(d, key).map((e) {
     'transferMp' => TransferMp(_integer(e, 'amount', 1), target: target),
     'modifyCooldown' => ModifyCooldown(
       _integer(e, 'amount'),
+      reset: _bool(e, 'reset'),
       value: _value(e),
       query: _skillQuery(e['query'] as _Json? ?? {}),
       usedSkillOnly: _bool(e, 'usedSkillOnly'),
@@ -1467,6 +1600,12 @@ VariableInput _variableInput(Object? raw) {
       'event.record': VariableSource.eventRecord,
     };
     if (sources.containsKey(ref)) return VariableInput(source: sources[ref]!);
+    if (ref.startsWith('local.')) {
+      return VariableInput(
+        source: VariableSource.reference,
+        value: EffectValue(reference: ref),
+      );
+    }
     if (ref.startsWith('variables.')) {
       return VariableInput(
         source: VariableSource.variable,
@@ -1519,18 +1658,63 @@ DamageGuard _damageGuard(_Json g) => DamageGuard(
   effects: _effects(g, 'effects'),
 );
 
+HandReserveRule? _handReserve(_Json? rule) => rule == null
+    ? null
+    : HandReserveRule(
+        tag: rule['stagingTag'] as String,
+        minimumHand: rule['minimumHand'] as int,
+        capacity: rule['capacity'] as int,
+      );
+
+AttackOverflowPenetration _attackOverflowPenetration(_Json rule) =>
+    AttackOverflowPenetration(
+      markId: rule['markId'] as String,
+      percentPerAttack: _integer(rule, 'percentPerAttack'),
+      percentPerCard: _integer(rule, 'percentPerCard'),
+    );
+
 AttackModifier _attackModifier(_Json m) => AttackModifier(
   when: _condition(m['when']),
   attackBonus: _integer(m, 'attackBonus'),
   finalDamageBonus: _integer(m, 'finalDamageBonus'),
   finalDamageValue: _value(m, 'finalDamageValue'),
   finalDamageMultiplier: _number(m, 'finalDamageMultiplier', 1),
+  mainDamageMultiplier: _number(m, 'mainDamageMultiplier', 1),
+  damageKind: m['damageKind'] == null
+      ? null
+      : DamageKind.values.byName(m['damageKind'] as String),
+  propagation: m['propagation'] == null
+      ? null
+      : _attackPropagation(m['propagation'] as _Json),
   ignoreDefenseAmount: _integer(m, 'ignoreDefenseAmount'),
   ignoreDefenseRatio: _number(m, 'ignoreDefenseRatio'),
   clearDodge: _bool(m, 'clearDodge'),
   ignoreShield: _bool(m, 'ignoreShield'),
   ignoreDodge: _bool(m, 'ignoreDodge'),
 );
+
+SeatDirection _seatDirection(_Json d) =>
+    SeatDirection.values.byName(d['direction'] as String? ?? 'next');
+
+AttackPropagation _attackPropagation(_Json d) {
+  final legacyFamilies = _strings(d, 'noDecayRaceFamilies');
+  return AttackPropagation(
+    hops: d['hops'] as int,
+    direction: _seatDirection(d),
+    decayPercent: _integer(d, 'decayPercent'),
+    noDecayWhen:
+        _condition(d['noDecayWhen']) ??
+        (legacyFamilies.isEmpty
+            ? null
+            : PredicateCondition('contains', [
+                RuleOperand(literal: legacyFamilies),
+                const RuleOperand(reference: 'target.raceFamily'),
+              ])),
+    healWhen:
+        _condition(d['healWhen']) ??
+        (_bool(d, 'healAllies') ? const RelationCondition() : null),
+  );
+}
 
 AttackDiceRule _attackDiceRule(_Json d) => AttackDiceRule(
   mode: AttackDiceMode.values.byName(d['mode'] as String),
@@ -1691,6 +1875,8 @@ const _mechanismFields = <String, String>{
   'tag_rewards': 'tagRewards',
   'prey': 'prey',
   'rotating_card_effects': 'rotatingCardEffects',
+  'played_card_recovery': 'playedCardRecovery',
+  'repeat_card_replacement': 'repeatCardReplacement',
   'time_reserve': 'timeReserve',
   'buddy_block': 'buddyBlock',
   'support_stance': 'supportStance',
@@ -1737,6 +1923,17 @@ MechanismBindings _decodeMechanismBindings(_Json d) {
       ? null
       : _rotatingCardEffects(d['rotatingCardEffects'] as _Json);
   if (rotatingCardEffects != null) modules.add(rotatingCardEffects);
+  if (d['playedCardRecovery'] case final _Json rule) {
+    modules.add(PlayedCardRecoveryRule(_integer(rule, 'divisor', 3)));
+  }
+  if (d['repeatCardReplacement'] case final _Json rule) {
+    modules.add(
+      RepeatCardReplacementRule(
+        variable: rule['variable'] as String,
+        plays: _integer(rule, 'plays', 3),
+      ),
+    );
+  }
   final timeReserve = d['timeReserve'] == null
       ? null
       : TimeReserveRule(

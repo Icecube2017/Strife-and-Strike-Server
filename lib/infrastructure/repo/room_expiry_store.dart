@@ -16,6 +16,27 @@ final class SqliteRoomExpiryStore implements RoomExpiryStore {
   SqliteRoomExpiryStore(this.db);
   final DbConnection db;
 
+  /// Maintenance command for a stopped server. Match archives stay available.
+  ({int rooms, int unfinishedGames}) closeAllOpenRooms() {
+    const open =
+        r"COALESCE(json_extract(snapshot, '$.status'), '') <> 'closed'";
+    final database = db.database..execute('BEGIN IMMEDIATE');
+    try {
+      database.execute(
+        'DELETE FROM game_checkpoints WHERE finished = 0 AND id IN '
+        "(SELECT 'game_' || id FROM rooms WHERE $open)",
+      );
+      final unfinishedGames = database.updatedRows;
+      database.execute('DELETE FROM rooms WHERE $open');
+      final rooms = database.updatedRows;
+      database.execute('COMMIT');
+      return (rooms: rooms, unfinishedGames: unfinishedGames);
+    } catch (_) {
+      database.execute('ROLLBACK');
+      rethrow;
+    }
+  }
+
   @override
   Future<void> expire(
     Room closedRoom,

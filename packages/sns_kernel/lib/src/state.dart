@@ -7,10 +7,18 @@ enum GamePhase { created, opening, start, draw, action, discard, end, finished }
 enum PendingKind { attack, skill, cards, dice }
 
 final class CardInstance {
-  CardInstance(this.instanceId, this.definition);
+  CardInstance(
+    this.instanceId,
+    this.definition, {
+    this.effectsReplaced = false,
+  });
   final String instanceId;
   final CardDefinition definition;
-  bool disabled = false;
+  final bool effectsReplaced;
+  bool legacyDisabled = false;
+  final List<ContentRestriction> restrictions = [];
+  bool get disabled => legacyDisabled || restrictions.isNotEmpty;
+  set disabled(bool value) => legacyDisabled = value;
   int? disabledUntilRound;
   AnchorExpiry? disabledUntilAnchor;
   bool reinforced = false;
@@ -36,6 +44,40 @@ final class AnchorExpiry {
     'turn': turn,
     'phase': atEnd ? 'turnEnd' : 'turnStart',
   };
+}
+
+final class ContentRestriction {
+  ContentRestriction(
+    this.id,
+    this.sourceId, {
+    this.tag,
+    this.untilRound,
+    this.anchor,
+  });
+  final String id;
+  final String sourceId;
+  final String? tag;
+  final int? untilRound;
+  AnchorExpiry? anchor;
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'sourceId': sourceId,
+    if (tag != null) 'tag': tag,
+    if (untilRound != null) 'untilRound': untilRound,
+    if (anchor != null) 'anchor': anchor!.toJson(),
+  };
+  factory ContentRestriction.fromJson(Map<String, dynamic> j) =>
+      ContentRestriction(
+        j['id'] as String,
+        j['sourceId'] as String,
+        tag: j['tag'] as String?,
+        untilRound: j['untilRound'] as int?,
+        anchor: j['anchor'] == null
+            ? null
+            : AnchorExpiry.fromJson(
+                Map<String, dynamic>.from(j['anchor'] as Map),
+              ),
+      );
 }
 
 final class TemporaryShield {
@@ -68,9 +110,47 @@ final class HeldCard {
   final bool revealed;
 }
 
+/// A card attached to a character's field, with independent ownership.
+final class StagedCard {
+  StagedCard._(this.held, this.holderId, Iterable<String> tags)
+    : tags = Set.unmodifiable(tags);
+
+  final HeldCard held;
+  final String holderId;
+  final Set<String> tags;
+  final Set<String> _viewers = {};
+  bool _public = false;
+  bool get public => held.revealed || _public;
+  bool visibleTo(String viewerId) =>
+      public ||
+      held.owner.instanceId == viewerId ||
+      _viewers.contains(viewerId);
+}
+
 final class CardCustodyZone {
   final Map<String, HeldCard> _entries = {};
+  final Map<String, StagedCard> _staged = {};
   List<HeldCard> get entries => List.unmodifiable(_entries.values);
+  Iterable<StagedCard> get staging => _staged.values;
+  bool isStaged(HeldCard held) => _staged.containsKey(held.id);
+
+  StagedCard stage(HeldCard held, String holderId, Iterable<String> tags) {
+    if (!identical(_entries[held.id], held) || isStaged(held)) {
+      throw StateError('Card cannot enter staging');
+    }
+    return _staged[held.id] = StagedCard._(held, holderId, tags);
+  }
+
+  void reveal(StagedCard staged, {String? viewerId}) {
+    if (!identical(_staged[staged.held.id], staged)) {
+      throw StateError('Card is no longer in staging');
+    }
+    if (viewerId == null) {
+      staged._public = true;
+    } else {
+      staged._viewers.add(viewerId);
+    }
+  }
 
   HeldCard hold({
     required String id,
@@ -78,11 +158,12 @@ final class CardCustodyZone {
     required CharacterInstance owner,
     required CardInstance card,
     bool revealed = false,
+    bool allowDisabled = false,
   }) {
     final index = owner.hand.indexOf(card);
     if (_entries.containsKey(id) ||
         index < 0 ||
-        card.disabled ||
+        (!allowDisabled && card.disabled) ||
         _entries.values.any((e) => identical(e.card, card))) {
       throw StateError('Card cannot enter temporary custody');
     }
@@ -98,6 +179,7 @@ final class CardCustodyZone {
       throw StateError('Card is no longer in temporary custody');
     }
     _entries.remove(held.id);
+    _staged.remove(held.id);
     return held.card;
   }
 
@@ -180,6 +262,7 @@ final class ArmedAttack {
 final class CharacterInstance {
   final Map<String, int> restrictedCardTags = {};
   final Map<String, List<AnchorExpiry>> anchoredCardTags = {};
+  final List<ContentRestriction> tagRestrictions = [];
   CharacterInstance({
     required this.instanceId,
     required this.definition,
@@ -196,11 +279,11 @@ final class CharacterInstance {
   final RaceDefinition race;
   int _hp;
   int get hp => _hp;
-  bool get lifeLocked => alive && _hp <= 0 && continuesBattle;
+  bool get lifeLocked => alive && isLifeDepletedAt(_hp) && continuesBattle;
   set hp(int value) {
     if (lifeLocked) return;
     _hp = value;
-    if (alive && value <= 0 && continuesBattle) continuationEntered = true;
+    if (lifeLocked) continuationEntered = true;
   }
 
   /// Only an explicitly bypassing damage or recovery mechanism may use this.
@@ -213,6 +296,7 @@ final class CharacterInstance {
   String? nextAttackTargetId;
   final List<ArmedAttack> armedAttacks = [];
   final List<CardInstance> preparedCards = [];
+  CardInstance? nextActionCard;
   final Map<String, int> reciprocalDice = {};
   final List<String?> extraTurnTargets = [];
   String? extraTurnAttackTarget;
@@ -228,6 +312,8 @@ final class CharacterInstance {
   int turnsClosed = 0;
   StatusTransferPlan? armedStatusTransfer;
   bool alive = true;
+  // Preserve the displayed life total without changing combat state at death.
+  int? hpAtDeath;
   final TriggerMemory raceTriggerMemory = TriggerMemory();
   final List<TraitInstance> traits;
   final List<SkillInstance> skills;
@@ -273,11 +359,37 @@ final class CharacterInstance {
   bool get defenseLife => traits.any(
     (t) => t.definition.resourcePolicy == ResourcePolicy.defenseLife,
   );
-  bool get depleted => defenseLife ? value(Stat.defense) <= 0 : hp <= 0;
+  bool isLifeDepletedAt(int life) => life <= 0 || life < value(Stat.minHp);
+
+  bool get depleted =>
+      defenseLife ? value(Stat.defense) <= 0 : isLifeDepletedAt(hp);
   final List<({int amount, int expires})> temporaryDefense = [];
 
+  int get baseAttack => statuses.any((s) => s.definition.swapBaseAttackDefense)
+      ? template.defense
+      : template.attack;
+
+  AttackOverflowPenetration? get attackOverflowPenetration =>
+      statuses.any((s) => s.definition.blockTraits)
+      ? null
+      : traits
+            .map((t) => t.definition.attackOverflowPenetration)
+            .whereType<AttackOverflowPenetration>()
+            .firstOrNull;
+
+  int get attackBeforeOverflow => _statValue(Stat.attack);
+
   int value(Stat stat) {
-    if ((stat == Stat.maxHp && defenseLife) || (stat == Stat.maxMp && noMp)) {
+    final current = _statValue(stat);
+    if (stat == Stat.attack && attackOverflowPenetration != null) {
+      return current.clamp(0, baseAttack);
+    }
+    return current;
+  }
+
+  int _statValue(Stat stat) {
+    if (((stat == Stat.maxHp || stat == Stat.minHp) && defenseLife) ||
+        (stat == Stat.maxMp && noMp)) {
       return 0;
     }
     final mirrored = statuses.any((s) => s.definition.swapBaseAttackDefense);
@@ -285,6 +397,7 @@ final class CharacterInstance {
       Stat.attack => mirrored ? template.defense : template.attack,
       Stat.defense => mirrored ? template.attack : template.defense,
       Stat.maxHp => template.hp,
+      Stat.minHp => 0,
       Stat.maxMp => race.maxMp,
       Stat.maxHand => maxHand,
     };
@@ -317,6 +430,11 @@ final class CharacterInstance {
       result +=
           (status.definition.modifiersPerIntensity[stat] ?? 0) *
           status.intensity;
+    }
+    for (final mark in marks) {
+      result +=
+          (mark.definition.modifiersPerCount[stat] ?? 0) *
+          mark.definition.completedSteps(mark.count);
     }
     if (stat == Stat.defense) {
       for (final bonus in temporaryDefense) {
@@ -420,6 +538,11 @@ final class PendingResolution {
   final int? number;
   final List<ArmedAttack> armedAttacks;
   bool get diceLocked => armedAttacks.any((a) => a.rule.fixedMaximum);
+  int? get fixedMaximumDiceResult => !diceLocked
+      ? null
+      : diceRoll?.forcedValues.isNotEmpty == true
+      ? diceResult
+      : maximumDiceResult;
   int get maximumDiceResult => diceSides * diceCount;
   final int attackPowerBonus;
   final List<String> responders = [];
@@ -497,6 +620,17 @@ final class KernelState {
   bool duel = false;
   bool reversedOrder = false;
   bool reverseNextRound = false;
+  ({String definitionId, String sourceId, int round, int cardMpCap})?
+  antiGravityField;
+  int? get fieldCardMpCap =>
+      antiGravityField?.round == round ? antiGravityField?.cardMpCap : null;
+  int capFieldCardCost(CharacterInstance actor, int cost) {
+    final cap = antiGravityField?.sourceId == actor.instanceId
+        ? fieldCardMpCap
+        : null;
+    return cap != null && cost > cap ? cap : cost;
+  }
+
   int roundSeatPosition = 0;
   final List<ScheduledEffect> scheduledEffects = [];
   final List<ArmedTrigger> armedTriggers = [];
@@ -559,6 +693,9 @@ final class PendingChoice {
     required this.kind,
     required List<Map<String, Object?>> options,
     this.details = const {},
+    this.minOptions = 1,
+    this.maxOptions = 1,
+    this.selectMultiple,
   }) : options = List.unmodifiable(
          options.map(Map<String, Object?>.unmodifiable),
        );
@@ -567,6 +704,8 @@ final class PendingChoice {
   final ChoiceKind kind;
   final List<Map<String, Object?>> options;
   final Map<String, Object?> details;
+  final int minOptions, maxOptions;
+  final void Function(List<String>)? selectMultiple;
 }
 
 final class ArmedTrigger {

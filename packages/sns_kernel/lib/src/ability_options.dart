@@ -128,6 +128,7 @@ extension _AbilityOptions on GameKernel {
             actor,
             selected,
             first,
+            group: _amount(0, first.minimum, actor, actor) > 1,
             enemiesOnly:
                 _interactionRulesVersion >= 23 &&
                 skillTargeting &&
@@ -136,10 +137,12 @@ extension _AbilityOptions on GameKernel {
           _amount(0, first.minimum, actor, actor);
     }
     if (first is ChooseTargets) {
+      final minimum = _amount(first.minimum, first.minimumValue, actor, actor);
       return _effectTargets(actor, selected, first.target)
               .where(
                 (c) =>
                     c.alive &&
+                    (minimum <= 1 || !_blocksGroupEffects(c)) &&
                     _conditionMatches(first.when, actor, c) &&
                     (_interactionRulesVersion < 23 ||
                         !skillTargeting ||
@@ -147,7 +150,7 @@ extension _AbilityOptions on GameKernel {
                         _enemy(actor, c)),
               )
               .length >=
-          _amount(first.minimum, first.minimumValue, actor, actor);
+          minimum;
     }
     if (first is PayMp) {
       return actor.noMp ||

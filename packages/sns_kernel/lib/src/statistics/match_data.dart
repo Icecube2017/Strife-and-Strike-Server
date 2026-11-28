@@ -1,3 +1,4 @@
+import '../definitions.dart';
 import '../state.dart';
 
 /// Committed data, kept separate from contribution weights and score policy.
@@ -42,7 +43,10 @@ final class MatchDataStatistics {
       final id = c.instanceId;
       // Damage already has its own exact fact. Other committed HP decreases
       // include fees, theft, max-life clipping and explicit life assignments.
-      if (event.type != 'damage' && !c.defenseLife) {
+      // Clearing the remaining HP after a raised-threshold death is cleanup.
+      if (event.type != 'damage' &&
+          !c.defenseLife &&
+          (c.alive || c.value(Stat.minHp) == 0)) {
         final lost =
             ((_hp[id] ?? c.hp).clamp(0, 1000000000) - c.hp.clamp(0, 1000000000))
                 .clamp(0, 1000000000);

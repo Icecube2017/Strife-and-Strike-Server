@@ -301,6 +301,10 @@ final class GameLogRenderer {
         _placeholder,
         (m) => (fields[m[1]] ?? '—').toString(),
       );
+      if (event.type == 'diceRolled') {
+        final equation = publicAttackRollEquation(d);
+        if (equation != null) text = '${fields['actor']}掷$equation。';
+      }
       if (privateHandTransfer) {
         text = characters.containsKey(d['targetId'])
             ? '${fields['source']}给予${fields['target']}1张手牌。'
@@ -454,6 +458,7 @@ final class GameLogRenderer {
     'cardReinforced',
     'cardsPlayed',
     'cardsDiscarded',
+    'stagedCardsSpent',
     'choiceOpened',
     'choiceResolved',
     'abilityPrepared',

@@ -141,6 +141,20 @@ final class TimeReserveRule {
   final String? usesVariable;
 }
 
+final class PlayedCardRecoveryRule {
+  const PlayedCardRecoveryRule(this.divisor);
+  final int divisor;
+}
+
+final class RepeatCardReplacementRule {
+  const RepeatCardReplacementRule({
+    required this.variable,
+    required this.plays,
+  });
+  final String variable;
+  final int plays;
+}
+
 final class RotatingCardEffect {
   RotatingCardEffect({
     required Set<String> suppressedTags,

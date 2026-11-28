@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:sns_kernel/sns_kernel.dart';
+import 'package:sns_server/application/content/battle_emojis.dart';
 import 'package:sns_server/application/content/client_content.dart';
 import 'package:sns_server/application/dto/choice_presentation.dart';
 import 'package:sns_server/application/logging/public_event_projection.dart';
@@ -16,6 +17,7 @@ final class KernelGameService {
   KernelGameService(
     this.catalog, {
     this.contentSource,
+    this.clientText,
     this.checkpointRepo,
     this.onPersistenceError,
     this.onRecoveryError,
@@ -29,6 +31,7 @@ final class KernelGameService {
   final Map<String, _ResponseDeadline> _deadlines = {};
   final ContentCatalog catalog;
   final String? contentSource;
+  final ClientTextResources? clientText;
   final GameCheckpointRepo? checkpointRepo;
   final Duration finishedGameRetention;
   final Map<String, Timer> _archiveTimers = {};
@@ -60,6 +63,7 @@ final class KernelGameService {
 
   final Map<String, Map<String, _Receipt>> _receipts = {};
   final Map<String, StreamController<_GameUpdate>> _updates = {};
+  final Map<String, List<DateTime>> _emojiSends = {};
   final Map<String, ({int version, Map<String, PreviewResult> players})>
   _pendingPreviews = {};
 
@@ -116,23 +120,63 @@ final class KernelGameService {
     return game.state.version;
   }
 
-  Stream<Map<String, Object?>> subscribe(String gameId) {
+  Stream<Map<String, Object?>> subscribe(
+    String gameId, {
+    bool includeEmojis = false,
+  }) {
     _get(gameId);
-    return _updates[gameId]!.stream.map((update) => update.publicView);
+    return _updates[gameId]!.stream
+        .where((update) => includeEmojis || !update.isEmoji)
+        .map((update) => update.publicView);
   }
 
   /// Snapshots are captured at commit, not reconstructed when an async listener
   /// runs: public and private projections always describe the same version.
   Stream<Map<String, Object?>> subscribeForPlayer(
     String gameId,
-    String playerId,
-  ) {
+    String playerId, {
+    bool includeEmojis = false,
+  }) {
     _get(gameId).privateView(playerId);
-    return _updates[gameId]!.stream.map(
-      (update) => {
-        ...update.publicView,
-        'private': update.privateViews[playerId],
-      },
+    return _updates[gameId]!.stream
+        .where((update) => includeEmojis || !update.isEmoji)
+        .map(
+          (update) => update.isEmoji
+              ? update.publicView
+              : {
+                  ...update.publicView,
+                  'private': update.privateViews[playerId],
+                },
+        );
+  }
+
+  bool isGamePlayer(String gameId, String playerId) =>
+      _get(gameId).state.players.any((player) => player.id == playerId);
+
+  void sendEmoji(String gameId, String playerId, String emojiId) {
+    if (!battleEmojiIds.contains(emojiId)) {
+      throw const FormatException('Invalid emoji');
+    }
+    final game = _get(gameId);
+    if (!game.state.players.any((player) => player.id == playerId)) {
+      throw StateError('emojiPlayerRequired');
+    }
+    if (game.state.finished) throw StateError('Game already finished');
+    if (_aborting.contains(gameId)) throw StateError('Game is being aborted');
+
+    final now = _now();
+    final cutoff = now.subtract(const Duration(seconds: 5));
+    _emojiSends.removeWhere((_, sent) => !sent.last.isAfter(cutoff));
+    final sent = _emojiSends.putIfAbsent(playerId, () => [])
+      ..removeWhere((time) => !time.isAfter(cutoff));
+    if (sent.length >= 5) throw StateError('emojiRateLimited');
+    sent.add(now);
+    _updates[gameId]!.add(
+      _GameUpdate(
+        {'type': 'emoji', 'playerId': playerId, 'emojiId': emojiId},
+        const {},
+        isEmoji: true,
+      ),
     );
   }
 
@@ -263,7 +307,7 @@ final class KernelGameService {
     if (_gameContent[gameId] == null) {
       throw StateError('Executable content unavailable for preview');
     }
-    return ClientContent(_gameContent[gameId]!).json;
+    return ClientContent(_gameContent[gameId]!, text: clientText).json;
   }
 
   Map<String, Object?> previewAttack(String gameId, PreviewRequest request) =>
@@ -445,7 +489,8 @@ final class _ResponseDeadline {
 }
 
 final class _GameUpdate {
-  _GameUpdate(this.publicView, this.privateViews);
+  _GameUpdate(this.publicView, this.privateViews, {this.isEmoji = false});
+  final bool isEmoji;
   final Map<String, Object?> publicView;
   final Map<String, Map<String, Object?>> privateViews;
 }

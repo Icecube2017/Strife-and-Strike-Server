@@ -32,26 +32,47 @@ extension _DiceFlow on GameKernel {
     return result;
   }
 
+  StatusInstance? _nextRollStatus(CharacterInstance actor) => actor.statuses
+      .where((s) => s.stacks > 0 && s.definition.nextRollResult != null)
+      .firstOrNull;
+
+  int? _consumeNextRollResult(CharacterInstance actor) {
+    final status = _nextRollStatus(actor);
+    if (status == null) return null;
+    _performance.temporaryTriggered(status, actor);
+    _consumeStatus(actor, status);
+    return status.definition.nextRollResult;
+  }
+
   RollResult _rollResult(
     CharacterInstance actor,
     int sides,
     int count, {
     RollContext? context,
   }) {
-    final spec = DiceSpec.uniform(sides, count: count);
     final id = _nextRollId();
+    final dice = <DieSpec>[];
     final values = <int>[];
+    final forcedValues = <int, int>{};
     RollResult? completed;
     for (var i = 0; i < count; i++) {
-      final die = _nextInt(sides) + 1;
+      final forced = _consumeNextRollResult(actor);
+      if (forced != null) forcedValues[i] = forced;
+      final die = forced ?? _nextInt(sides) + 1;
+      dice.add(DieSpec(sides: sides, fixedValue: forced));
       values.add(die);
       if (i == count - 1) {
         completed = _storeRoll(
           RollResult(
             id: id,
             context: context ?? _rollContext(actor),
-            spec: spec,
+            spec: DiceSpec(
+              nominalSides: sides,
+              nominalCount: count,
+              dice: dice,
+            ),
             values: values,
+            forcedValues: forcedValues,
           ),
         );
       }
@@ -109,6 +130,7 @@ extension _DiceFlow on GameKernel {
         'reroll': true,
         'rollId': result.id,
         'roll': result.toJson(),
+        ..._attackRollJudgements(result),
       });
       return result;
     }
