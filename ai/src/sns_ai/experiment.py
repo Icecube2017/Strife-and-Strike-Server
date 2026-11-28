@@ -26,6 +26,14 @@ from .rewards import reward_config
 # Legacy models may import across these changes; each new run remains strictly frozen.
 WORKFLOW_SOURCES = frozenset(f'ai/src/sns_ai/{name}.py' for name in ('train', 'evaluate', 'experiment', 'tasks'))
 
+# Optional self-play code does not execute in legacy fixed-opponent experiments.
+# Existing snapshots containing it still require byte-identical runtime sources.
+OPTIONAL_SOURCE_ADDITIONS = frozenset({'ai/src/sns_ai/self_play.py'})
+SELF_PLAY_BRIDGE_UPGRADE = (
+    '2cfef3ddb72dc74bae09632c1aa3c274ac955688fb195e83a2a4974ce354f9b1',
+    'e2dfca0f0e2eef7bf746fa686463d05f6ec2aaafe534cd783cce9d1de5fd7303',
+)
+
 # Exact audited implementation pairs, not a general exemption for encoder/engine
 # edits. Model compatibility still uses the unchanged numeric schema and registry.
 RUNTIME_MIGRATION_ID = 'scalar-fused-v1'
@@ -178,8 +186,13 @@ def validate_config(config):
         raise ValueError("Use at most 4 workers and batchSize dividing the rollout")
     if config["rolloutSteps"] * config["workers"] < 2:
         raise ValueError("A PPO rollout needs at least two samples")
-    if config.get("opponent") not in ("rules", "random"):
-        raise ValueError("Unknown fixed opponent")
+    if config.get("opponent") not in ("rules", "random", "selfPlay"):
+        raise ValueError("Unknown opponent")
+    if config['opponent'] == 'selfPlay':
+        from .self_play import validate_self_play
+        config['selfPlay'] = validate_self_play(config.get('selfPlay', {}))
+    elif 'selfPlay' in config:
+        raise ValueError('selfPlay settings require opponent=selfPlay')
     if not config.get("cases") or any(not {'scenarioId', 'learnerId'} <= set(c)
             or set(c) - {'scenarioId', 'learnerId', 'mode', 'weight'} for c in config["cases"]):
         raise ValueError("Explicit scenarioId/learnerId cases are required")
@@ -228,6 +241,11 @@ def verify_source(root, run, *, allow_workflow_changes=False, runtime_migration=
             raise ValueError("Invalid frozen source path")
         live, frozen = root / relative, run / "source" / relative
         if not live.is_file() or live.read_bytes() != frozen.read_bytes():
+            if (allow_workflow_changes and name == 'bin/ai_bridge.dart'
+                    and live.is_file() and frozen.is_file()
+                    and (implementation_digest(frozen), implementation_digest(live)) == SELF_PLAY_BRIDGE_UPGRADE):
+                runtime_changes.append(name)
+                continue
             if name in approved_runtime_files:
                 runtime_changes.append(name)
                 continue
@@ -239,7 +257,7 @@ def verify_source(root, run, *, allow_workflow_changes=False, runtime_migration=
             raise ValueError(f"Source differs from the model experiment: {name}{hint}")
     added = {p.relative_to(root).as_posix() for p in source_files(root)} - set(manifest['sourceFiles'])
     for name in sorted(added):
-        if allow_workflow_changes and name in WORKFLOW_SOURCES:
+        if allow_workflow_changes and name in WORKFLOW_SOURCES | OPTIONAL_SOURCE_ADDITIONS:
             workflow_changes.append(name)
         else:
             raise ValueError(f'Source added after experiment snapshot: {name}')
@@ -315,7 +333,12 @@ def prepare_run(root, run, config, parent=None, *, warm_start=None, asset_parent
 
 
 def environment(root, run, config, **kwargs):
-    return StrifeEnv(project_root=root, content=run / "assets/content.json",
+    env_type = StrifeEnv
+    if kwargs.get('opponent') == 'selfPlay' or kwargs.get('opponent_checkpoint'):
+        from .self_play import SelfPlayEnv
+        env_type = SelfPlayEnv
+        kwargs.update(pool_run=run, self_play=config.get('selfPlay', {}))
+    return env_type(project_root=root, content=run / "assets/content.json",
         scenarios=run / "assets/scenarios", registry=run / "assets/definitions.json",
         maximum_kernel_decisions=config["maximumKernelDecisions"],
         maximum_learner_steps=config["maximumLearnerSteps"],
@@ -423,6 +446,9 @@ def make_vector(root, run, config):
             # graceful stopping; workers must finish their current rollout.
             if config['workers'] > 1:
                 signal.signal(signal.SIGINT, signal.SIG_IGN)
+            if config['opponent'] == 'selfPlay':
+                import torch
+                torch.set_num_threads(config['torchThreads'])
             return Monitor(PilotEnv(root, run, config, index))
         return create
     factories = [factory(i) for i in range(config["workers"])]
@@ -447,7 +473,7 @@ def check_contract(env, metadata):
         raise ValueError("Model encoder or definition registry differs")
 
 
-def save_checkpoint(model, root, run, encoder, registry):
+def save_checkpoint(model, root, run, encoder, registry, *, self_play_pool=None):
     verify_source(root, run)
     name = f"step-{model.num_timesteps:09d}"
     target = run / "checkpoints" / name
@@ -456,7 +482,8 @@ def save_checkpoint(model, root, run, encoder, registry):
     # antivirus/indexing still holds the large ZIP open; incomplete bundles cannot load.
     model.save(target / "model.zip")
     write_json(target / "checkpoint.json", {"checkpointVersion": 1, "numTimesteps": model.num_timesteps,
-        "updates": model._n_updates, "encoder": encoder, "registry": registry})
+        "updates": model._n_updates, "encoder": encoder, "registry": registry,
+        **({'selfPlayPool': self_play_pool.document()} if self_play_pool is not None else {})})
     write_json(run / "latest.json", {"model": str(target.relative_to(run) / "model.zip"),
         "numTimesteps": model.num_timesteps})
     return target / "model.zip"

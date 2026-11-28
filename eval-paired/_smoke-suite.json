@@ -1,0 +1,30 @@
+{
+  "suiteVersion": 2,
+  "seeds": [
+    14000001,
+    14000998
+  ],
+  "opponents": [
+    "rules",
+    "random"
+  ],
+  "deterministic": false,
+  "maximumLearnerSteps": 10000,
+  "cases": [
+    {
+      "scenarioId": "rondo-encouragement-1v1",
+      "learnerId": "a",
+      "mode": "duel"
+    },
+    {
+      "scenarioId": "mixed-team-2v2-1",
+      "learnerId": "a",
+      "mode": "team"
+    },
+    {
+      "scenarioId": "mixed-ffa-4-1",
+      "learnerId": "a",
+      "mode": "ffa"
+    }
+  ]
+}

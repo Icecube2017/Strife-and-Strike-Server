@@ -1,0 +1,778 @@
+{
+  "evaluationVersion": 2,
+  "settings": {
+    "suiteVersion": 2,
+    "seeds": [
+      14000001,
+      14000998
+    ],
+    "opponents": [
+      "rules",
+      "random",
+      "snapshot"
+    ],
+    "deterministic": false,
+    "maximumLearnerSteps": 10000,
+    "cases": [
+      {
+        "scenarioId": "rondo-encouragement-1v1",
+        "learnerId": "a",
+        "mode": "duel"
+      },
+      {
+        "scenarioId": "mixed-team-2v2-1",
+        "learnerId": "a",
+        "mode": "team"
+      },
+      {
+        "scenarioId": "mixed-ffa-4-1",
+        "learnerId": "a",
+        "mode": "ffa"
+      }
+    ],
+    "opponentModel": {
+      "path": "D:\\FlutterProjects\\Strife-and-Strike-Server\\ai\\runs\\full-winloss-melee4-duel3-30k\\checkpoints\\step-000030720\\model.zip",
+      "sha256": "0cbee7d99f29733686b56082de6965d6d2ff0de1eddba61363a6ce8a4f2360e9"
+    },
+    "decisionPolicy": "legal-progress-v4"
+  },
+  "wallSeconds": 46.971926500000336,
+  "summary": {
+    "episodes": 18,
+    "completed": 18,
+    "truncated": 0,
+    "technicalFailures": 0,
+    "wins": 13,
+    "losses": 5,
+    "draws": 0,
+    "winRateCompletedOnly": 0.7222222222222222,
+    "meanRewardCompletedOnly": 0.4444444444444444,
+    "completeSeatPairs": 0,
+    "pairedMeanReward95BootstrapInterval": [
+      0.3333333333333333,
+      0.5555555555555556
+    ],
+    "completeSeatGroups": 0,
+    "allCompleted": true,
+    "completeSeedClusters": 2,
+    "intervalUnit": "seed cluster; seats/scenarios/opponents kept together; exploratory small-suite estimate"
+  },
+  "byMode": {
+    "duel": {
+      "episodes": 6,
+      "completed": 6,
+      "truncated": 0,
+      "technicalFailures": 0,
+      "wins": 3,
+      "losses": 3,
+      "draws": 0,
+      "winRateCompletedOnly": 0.5,
+      "meanRewardCompletedOnly": 0.0,
+      "completeSeatPairs": 0,
+      "pairedMeanReward95BootstrapInterval": [
+        -0.3333333333333333,
+        0.3333333333333333
+      ],
+      "completeSeatGroups": 0,
+      "allCompleted": true,
+      "completeSeedClusters": 2,
+      "intervalUnit": "seed cluster; seats/scenarios/opponents kept together; exploratory small-suite estimate"
+    },
+    "ffa": {
+      "episodes": 6,
+      "completed": 6,
+      "truncated": 0,
+      "technicalFailures": 0,
+      "wins": 6,
+      "losses": 0,
+      "draws": 0,
+      "winRateCompletedOnly": 1.0,
+      "meanRewardCompletedOnly": 1.0,
+      "completeSeatPairs": 0,
+      "pairedMeanReward95BootstrapInterval": [
+        1.0,
+        1.0
+      ],
+      "completeSeatGroups": 0,
+      "allCompleted": true,
+      "completeSeedClusters": 2,
+      "intervalUnit": "seed cluster; seats/scenarios/opponents kept together; exploratory small-suite estimate"
+    },
+    "team": {
+      "episodes": 6,
+      "completed": 6,
+      "truncated": 0,
+      "technicalFailures": 0,
+      "wins": 4,
+      "losses": 2,
+      "draws": 0,
+      "winRateCompletedOnly": 0.6666666666666666,
+      "meanRewardCompletedOnly": 0.3333333333333333,
+      "completeSeatPairs": 0,
+      "pairedMeanReward95BootstrapInterval": [
+        0.3333333333333333,
+        0.3333333333333333
+      ],
+      "completeSeatGroups": 0,
+      "allCompleted": true,
+      "completeSeedClusters": 2,
+      "intervalUnit": "seed cluster; seats/scenarios/opponents kept together; exploratory small-suite estimate"
+    }
+  },
+  "byOpponent": {
+    "rules": {
+      "episodes": 6,
+      "completed": 6,
+      "truncated": 0,
+      "technicalFailures": 0,
+      "wins": 4,
+      "losses": 2,
+      "draws": 0,
+      "winRateCompletedOnly": 0.6666666666666666,
+      "meanRewardCompletedOnly": 0.3333333333333333,
+      "completeSeatPairs": 0,
+      "pairedMeanReward95BootstrapInterval": [
+        0.3333333333333333,
+        0.3333333333333333
+      ],
+      "completeSeatGroups": 0,
+      "allCompleted": true,
+      "completeSeedClusters": 2,
+      "intervalUnit": "seed cluster; seats/scenarios/opponents kept together; exploratory small-suite estimate"
+    },
+    "random": {
+      "episodes": 6,
+      "completed": 6,
+      "truncated": 0,
+      "technicalFailures": 0,
+      "wins": 5,
+      "losses": 1,
+      "draws": 0,
+      "winRateCompletedOnly": 0.8333333333333334,
+      "meanRewardCompletedOnly": 0.6666666666666666,
+      "completeSeatPairs": 0,
+      "pairedMeanReward95BootstrapInterval": [
+        0.3333333333333333,
+        1.0
+      ],
+      "completeSeatGroups": 0,
+      "allCompleted": true,
+      "completeSeedClusters": 2,
+      "intervalUnit": "seed cluster; seats/scenarios/opponents kept together; exploratory small-suite estimate"
+    },
+    "snapshot": {
+      "episodes": 6,
+      "completed": 6,
+      "truncated": 0,
+      "technicalFailures": 0,
+      "wins": 4,
+      "losses": 2,
+      "draws": 0,
+      "winRateCompletedOnly": 0.6666666666666666,
+      "meanRewardCompletedOnly": 0.3333333333333333,
+      "completeSeatPairs": 0,
+      "pairedMeanReward95BootstrapInterval": [
+        -0.3333333333333333,
+        1.0
+      ],
+      "completeSeatGroups": 0,
+      "allCompleted": true,
+      "completeSeedClusters": 2,
+      "intervalUnit": "seed cluster; seats/scenarios/opponents kept together; exploratory small-suite estimate"
+    }
+  },
+  "byOpponentAndMode": {
+    "rules": {
+      "duel": {
+        "episodes": 2,
+        "completed": 2,
+        "truncated": 0,
+        "technicalFailures": 0,
+        "wins": 0,
+        "losses": 2,
+        "draws": 0,
+        "winRateCompletedOnly": 0.0,
+        "meanRewardCompletedOnly": -1.0,
+        "completeSeatPairs": 0,
+        "pairedMeanReward95BootstrapInterval": [
+          -1.0,
+          -1.0
+        ],
+        "completeSeatGroups": 0,
+        "allCompleted": true,
+        "completeSeedClusters": 2,
+        "intervalUnit": "seed cluster; seats/scenarios/opponents kept together; exploratory small-suite estimate"
+      },
+      "ffa": {
+        "episodes": 2,
+        "completed": 2,
+        "truncated": 0,
+        "technicalFailures": 0,
+        "wins": 2,
+        "losses": 0,
+        "draws": 0,
+        "winRateCompletedOnly": 1.0,
+        "meanRewardCompletedOnly": 1.0,
+        "completeSeatPairs": 0,
+        "pairedMeanReward95BootstrapInterval": [
+          1.0,
+          1.0
+        ],
+        "completeSeatGroups": 0,
+        "allCompleted": true,
+        "completeSeedClusters": 2,
+        "intervalUnit": "seed cluster; seats/scenarios/opponents kept together; exploratory small-suite estimate"
+      },
+      "team": {
+        "episodes": 2,
+        "completed": 2,
+        "truncated": 0,
+        "technicalFailures": 0,
+        "wins": 2,
+        "losses": 0,
+        "draws": 0,
+        "winRateCompletedOnly": 1.0,
+        "meanRewardCompletedOnly": 1.0,
+        "completeSeatPairs": 0,
+        "pairedMeanReward95BootstrapInterval": [
+          1.0,
+          1.0
+        ],
+        "completeSeatGroups": 0,
+        "allCompleted": true,
+        "completeSeedClusters": 2,
+        "intervalUnit": "seed cluster; seats/scenarios/opponents kept together; exploratory small-suite estimate"
+      }
+    },
+    "random": {
+      "duel": {
+        "episodes": 2,
+        "completed": 2,
+        "truncated": 0,
+        "technicalFailures": 0,
+        "wins": 2,
+        "losses": 0,
+        "draws": 0,
+        "winRateCompletedOnly": 1.0,
+        "meanRewardCompletedOnly": 1.0,
+        "completeSeatPairs": 0,
+        "pairedMeanReward95BootstrapInterval": [
+          1.0,
+          1.0
+        ],
+        "completeSeatGroups": 0,
+        "allCompleted": true,
+        "completeSeedClusters": 2,
+        "intervalUnit": "seed cluster; seats/scenarios/opponents kept together; exploratory small-suite estimate"
+      },
+      "ffa": {
+        "episodes": 2,
+        "completed": 2,
+        "truncated": 0,
+        "technicalFailures": 0,
+        "wins": 2,
+        "losses": 0,
+        "draws": 0,
+        "winRateCompletedOnly": 1.0,
+        "meanRewardCompletedOnly": 1.0,
+        "completeSeatPairs": 0,
+        "pairedMeanReward95BootstrapInterval": [
+          1.0,
+          1.0
+        ],
+        "completeSeatGroups": 0,
+        "allCompleted": true,
+        "completeSeedClusters": 2,
+        "intervalUnit": "seed cluster; seats/scenarios/opponents kept together; exploratory small-suite estimate"
+      },
+      "team": {
+        "episodes": 2,
+        "completed": 2,
+        "truncated": 0,
+        "technicalFailures": 0,
+        "wins": 1,
+        "losses": 1,
+        "draws": 0,
+        "winRateCompletedOnly": 0.5,
+        "meanRewardCompletedOnly": 0.0,
+        "completeSeatPairs": 0,
+        "pairedMeanReward95BootstrapInterval": [
+          -1.0,
+          1.0
+        ],
+        "completeSeatGroups": 0,
+        "allCompleted": true,
+        "completeSeedClusters": 2,
+        "intervalUnit": "seed cluster; seats/scenarios/opponents kept together; exploratory small-suite estimate"
+      }
+    },
+    "snapshot": {
+      "duel": {
+        "episodes": 2,
+        "completed": 2,
+        "truncated": 0,
+        "technicalFailures": 0,
+        "wins": 1,
+        "losses": 1,
+        "draws": 0,
+        "winRateCompletedOnly": 0.5,
+        "meanRewardCompletedOnly": 0.0,
+        "completeSeatPairs": 0,
+        "pairedMeanReward95BootstrapInterval": [
+          -1.0,
+          1.0
+        ],
+        "completeSeatGroups": 0,
+        "allCompleted": true,
+        "completeSeedClusters": 2,
+        "intervalUnit": "seed cluster; seats/scenarios/opponents kept together; exploratory small-suite estimate"
+      },
+      "ffa": {
+        "episodes": 2,
+        "completed": 2,
+        "truncated": 0,
+        "technicalFailures": 0,
+        "wins": 2,
+        "losses": 0,
+        "draws": 0,
+        "winRateCompletedOnly": 1.0,
+        "meanRewardCompletedOnly": 1.0,
+        "completeSeatPairs": 0,
+        "pairedMeanReward95BootstrapInterval": [
+          1.0,
+          1.0
+        ],
+        "completeSeatGroups": 0,
+        "allCompleted": true,
+        "completeSeedClusters": 2,
+        "intervalUnit": "seed cluster; seats/scenarios/opponents kept together; exploratory small-suite estimate"
+      },
+      "team": {
+        "episodes": 2,
+        "completed": 2,
+        "truncated": 0,
+        "technicalFailures": 0,
+        "wins": 1,
+        "losses": 1,
+        "draws": 0,
+        "winRateCompletedOnly": 0.5,
+        "meanRewardCompletedOnly": 0.0,
+        "completeSeatPairs": 0,
+        "pairedMeanReward95BootstrapInterval": [
+          -1.0,
+          1.0
+        ],
+        "completeSeatGroups": 0,
+        "allCompleted": true,
+        "completeSeedClusters": 2,
+        "intervalUnit": "seed cluster; seats/scenarios/opponents kept together; exploratory small-suite estimate"
+      }
+    }
+  },
+  "selectionScore": 0.4444444444444444,
+  "selectionMetric": "macroMeanRewardAcrossModes",
+  "caseCoverage": {
+    "rondo-encouragement-1v1": [
+      "a",
+      "b"
+    ],
+    "ranger-observer-1v1": [
+      "a",
+      "b"
+    ],
+    "mixed-team-2v2-1": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "mixed-team-2v2-2": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "mixed-team-2v2-3": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "mixed-ffa-4-1": [
+      "a",
+      "b",
+      "c",
+      "d"
+    ],
+    "mixed-ffa-4-2": [
+      "b",
+      "c",
+      "d",
+      "a"
+    ],
+    "mixed-ffa-4-3": [
+      "d",
+      "c",
+      "b",
+      "a"
+    ]
+  },
+  "episodes": [
+    {
+      "scenarioId": "rondo-encouragement-1v1",
+      "learnerId": "a",
+      "mode": "duel",
+      "seed": 14000001,
+      "opponent": "rules",
+      "reward": -1.0,
+      "terminated": true,
+      "truncated": false,
+      "reason": null,
+      "learnerSteps": 85,
+      "trainingReturn": -1.0,
+      "ratingPotential": 0.0,
+      "outcome": {
+        "draw": false,
+        "winnerTeamId": "blue",
+        "winnerPlayerId": "b"
+      }
+    },
+    {
+      "scenarioId": "rondo-encouragement-1v1",
+      "learnerId": "a",
+      "mode": "duel",
+      "seed": 14000998,
+      "opponent": "rules",
+      "reward": -1.0,
+      "terminated": true,
+      "truncated": false,
+      "reason": null,
+      "learnerSteps": 152,
+      "trainingReturn": -1.0,
+      "ratingPotential": 0.0,
+      "outcome": {
+        "draw": false,
+        "winnerTeamId": "blue",
+        "winnerPlayerId": "b"
+      }
+    },
+    {
+      "scenarioId": "mixed-team-2v2-1",
+      "learnerId": "a",
+      "mode": "team",
+      "seed": 14000001,
+      "opponent": "rules",
+      "reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "reason": null,
+      "learnerSteps": 235,
+      "trainingReturn": 1.0,
+      "ratingPotential": 0.0,
+      "outcome": {
+        "draw": false,
+        "winnerTeamId": "red",
+        "winnerPlayerId": "a"
+      }
+    },
+    {
+      "scenarioId": "mixed-team-2v2-1",
+      "learnerId": "a",
+      "mode": "team",
+      "seed": 14000998,
+      "opponent": "rules",
+      "reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "reason": null,
+      "learnerSteps": 175,
+      "trainingReturn": 1.0,
+      "ratingPotential": 0.0,
+      "outcome": {
+        "draw": false,
+        "winnerTeamId": "red",
+        "winnerPlayerId": null
+      }
+    },
+    {
+      "scenarioId": "mixed-ffa-4-1",
+      "learnerId": "a",
+      "mode": "ffa",
+      "seed": 14000001,
+      "opponent": "rules",
+      "reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "reason": null,
+      "learnerSteps": 212,
+      "trainingReturn": 1.0,
+      "ratingPotential": 0.0,
+      "outcome": {
+        "draw": false,
+        "winnerTeamId": "solo-a",
+        "winnerPlayerId": "a"
+      }
+    },
+    {
+      "scenarioId": "mixed-ffa-4-1",
+      "learnerId": "a",
+      "mode": "ffa",
+      "seed": 14000998,
+      "opponent": "rules",
+      "reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "reason": null,
+      "learnerSteps": 171,
+      "trainingReturn": 1.0,
+      "ratingPotential": 0.0,
+      "outcome": {
+        "draw": false,
+        "winnerTeamId": "solo-a",
+        "winnerPlayerId": "a"
+      }
+    },
+    {
+      "scenarioId": "rondo-encouragement-1v1",
+      "learnerId": "a",
+      "mode": "duel",
+      "seed": 14000001,
+      "opponent": "random",
+      "reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "reason": null,
+      "learnerSteps": 303,
+      "trainingReturn": 1.0,
+      "ratingPotential": 0.0,
+      "outcome": {
+        "draw": false,
+        "winnerTeamId": "red",
+        "winnerPlayerId": "a"
+      }
+    },
+    {
+      "scenarioId": "rondo-encouragement-1v1",
+      "learnerId": "a",
+      "mode": "duel",
+      "seed": 14000998,
+      "opponent": "random",
+      "reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "reason": null,
+      "learnerSteps": 209,
+      "trainingReturn": 1.0,
+      "ratingPotential": 0.0,
+      "outcome": {
+        "draw": false,
+        "winnerTeamId": "red",
+        "winnerPlayerId": "a"
+      }
+    },
+    {
+      "scenarioId": "mixed-team-2v2-1",
+      "learnerId": "a",
+      "mode": "team",
+      "seed": 14000001,
+      "opponent": "random",
+      "reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "reason": null,
+      "learnerSteps": 228,
+      "trainingReturn": 1.0,
+      "ratingPotential": 0.0,
+      "outcome": {
+        "draw": false,
+        "winnerTeamId": "red",
+        "winnerPlayerId": "a"
+      }
+    },
+    {
+      "scenarioId": "mixed-team-2v2-1",
+      "learnerId": "a",
+      "mode": "team",
+      "seed": 14000998,
+      "opponent": "random",
+      "reward": -1.0,
+      "terminated": true,
+      "truncated": false,
+      "reason": null,
+      "learnerSteps": 131,
+      "trainingReturn": -1.0,
+      "ratingPotential": 0.0,
+      "outcome": {
+        "draw": false,
+        "winnerTeamId": "blue",
+        "winnerPlayerId": null
+      }
+    },
+    {
+      "scenarioId": "mixed-ffa-4-1",
+      "learnerId": "a",
+      "mode": "ffa",
+      "seed": 14000001,
+      "opponent": "random",
+      "reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "reason": null,
+      "learnerSteps": 187,
+      "trainingReturn": 1.0,
+      "ratingPotential": 0.0,
+      "outcome": {
+        "draw": false,
+        "winnerTeamId": "solo-a",
+        "winnerPlayerId": "a"
+      }
+    },
+    {
+      "scenarioId": "mixed-ffa-4-1",
+      "learnerId": "a",
+      "mode": "ffa",
+      "seed": 14000998,
+      "opponent": "random",
+      "reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "reason": null,
+      "learnerSteps": 175,
+      "trainingReturn": 1.0,
+      "ratingPotential": 0.0,
+      "outcome": {
+        "draw": false,
+        "winnerTeamId": "solo-a",
+        "winnerPlayerId": "a"
+      }
+    },
+    {
+      "scenarioId": "rondo-encouragement-1v1",
+      "learnerId": "a",
+      "mode": "duel",
+      "seed": 14000001,
+      "opponent": "snapshot",
+      "reward": -1.0,
+      "terminated": true,
+      "truncated": false,
+      "reason": null,
+      "learnerSteps": 324,
+      "trainingReturn": -1.0,
+      "ratingPotential": 0.0,
+      "outcome": {
+        "draw": false,
+        "winnerTeamId": "blue",
+        "winnerPlayerId": "b"
+      }
+    },
+    {
+      "scenarioId": "rondo-encouragement-1v1",
+      "learnerId": "a",
+      "mode": "duel",
+      "seed": 14000998,
+      "opponent": "snapshot",
+      "reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "reason": null,
+      "learnerSteps": 115,
+      "trainingReturn": 1.0,
+      "ratingPotential": 0.0,
+      "outcome": {
+        "draw": false,
+        "winnerTeamId": "red",
+        "winnerPlayerId": "a"
+      }
+    },
+    {
+      "scenarioId": "mixed-team-2v2-1",
+      "learnerId": "a",
+      "mode": "team",
+      "seed": 14000001,
+      "opponent": "snapshot",
+      "reward": -1.0,
+      "terminated": true,
+      "truncated": false,
+      "reason": null,
+      "learnerSteps": 139,
+      "trainingReturn": -1.0,
+      "ratingPotential": 0.0,
+      "outcome": {
+        "draw": false,
+        "winnerTeamId": "blue",
+        "winnerPlayerId": null
+      }
+    },
+    {
+      "scenarioId": "mixed-team-2v2-1",
+      "learnerId": "a",
+      "mode": "team",
+      "seed": 14000998,
+      "opponent": "snapshot",
+      "reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "reason": null,
+      "learnerSteps": 192,
+      "trainingReturn": 1.0,
+      "ratingPotential": 0.0,
+      "outcome": {
+        "draw": false,
+        "winnerTeamId": "red",
+        "winnerPlayerId": null
+      }
+    },
+    {
+      "scenarioId": "mixed-ffa-4-1",
+      "learnerId": "a",
+      "mode": "ffa",
+      "seed": 14000001,
+      "opponent": "snapshot",
+      "reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "reason": null,
+      "learnerSteps": 252,
+      "trainingReturn": 1.0,
+      "ratingPotential": 0.0,
+      "outcome": {
+        "draw": false,
+        "winnerTeamId": "solo-a",
+        "winnerPlayerId": "a"
+      }
+    },
+    {
+      "scenarioId": "mixed-ffa-4-1",
+      "learnerId": "a",
+      "mode": "ffa",
+      "seed": 14000998,
+      "opponent": "snapshot",
+      "reward": 1.0,
+      "terminated": true,
+      "truncated": false,
+      "reason": null,
+      "learnerSteps": 166,
+      "trainingReturn": 1.0,
+      "ratingPotential": 0.0,
+      "outcome": {
+        "draw": false,
+        "winnerTeamId": "solo-a",
+        "winnerPlayerId": "a"
+      }
+    }
+  ],
+  "importedWorkflowChanges": [
+    "ai/src/sns_ai/evaluate.py",
+    "ai/src/sns_ai/experiment.py",
+    "ai/src/sns_ai/train.py",
+    "ai/src/sns_ai/self_play.py"
+  ],
+  "importedRuntimeChanges": [
+    "bin/ai_bridge.dart"
+  ],
+  "runtimeImplementation": "full-match-cards-v3",
+  "runtimeMigrationId": null,
+  "model": "D:\\FlutterProjects\\Strife-and-Strike-Server\\ai\\runs\\full-winloss-melee4-duel3-30k\\checkpoints\\step-000030720\\model.zip",
+  "numTimesteps": 30720,
+  "overlapsDevelopmentSeeds": false
+}

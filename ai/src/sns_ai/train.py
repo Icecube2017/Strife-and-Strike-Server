@@ -30,7 +30,7 @@ class EpisodeGuard(BaseCallback):
                 raise TrainingFailure(f"Environment failed; rollout rejected. See {self.run / 'failures'}")
             if 'episode' in info:
                 self.episodes.append({**info['episode'], 'reason': info.get('reason'), 'outcome': info.get('outcome'),
-                    **{k: info.get(k) for k in ('mode', 'scenarioId', 'learnerId')}})
+                    **{k: info.get(k) for k in ('mode', 'scenarioId', 'learnerId', 'opponentType', 'opponentPolicy', 'opponentSteps')}})
         return True
 
 
@@ -67,6 +67,7 @@ def train(root, run, config, resume=None, evaluate=True, *, warm_start=None):
     started = time.perf_counter()
     latest = None
     guard = EpisodeGuard(run)
+    pool = None
     updates = 0
     best = float('-inf')
     status = 'failed'
@@ -96,19 +97,26 @@ def train(root, run, config, resume=None, evaluate=True, *, warm_start=None):
                 del source_model
                 model.set_random_seed(config['seed'])
         model.set_logger(configure(str(run / 'metrics'), ['stdout', 'csv']))
+        if config['opponent'] == 'selfPlay':
+            from .self_play import OpponentPool
+            pool = OpponentPool(run, config['selfPlay'])
+            pool.initialize(model, parent=parent if resume else None, checkpoint=metadata)
         initial_steps = model.num_timesteps
         target = initial_steps + config['totalDecisionSteps']
         chunk = config['rolloutSteps'] * config['workers']
-        latest = save_checkpoint(model, root, run, encoder, registry)
+        latest = save_checkpoint(model, root, run, encoder, registry, self_play_pool=pool)
         while model.num_timesteps < target and not stop:
             # One complete rollout and optimizer update; partial rollouts are never published.
             model.learn(total_timesteps=chunk, reset_num_timesteps=False, callback=guard, log_interval=1)
             model.logger.dump(step=model.num_timesteps)
             updates += 1
             verify_source(root, run)
+            # Keep the cadence across resumes, including short interrupted runs.
+            if pool and model.num_timesteps - pool.entries[-1]['numTimesteps'] >= chunk * config['selfPlay']['snapshotEveryUpdates']:
+                pool.snapshot(model)
             need_eval = evaluate and (updates % config['evaluateEveryUpdates'] == 0 or model.num_timesteps >= target)
             if updates % config['checkpointEveryUpdates'] == 0 or need_eval or stop or model.num_timesteps >= target:
-                latest = save_checkpoint(model, root, run, encoder, registry)
+                latest = save_checkpoint(model, root, run, encoder, registry, self_play_pool=pool)
             if need_eval:
                 checkpoint_meta = read_json(latest.parent / 'checkpoint.json')
                 result = evaluate_model(model, root, run, config, checkpoint_meta)
@@ -125,6 +133,9 @@ def train(root, run, config, resume=None, evaluate=True, *, warm_start=None):
                 'actualAdditionalSteps': model.num_timesteps - initial_steps, 'updatesThisRun': updates,
                 'episodes': len(guard.episodes), 'episodesByMode': {mode: sum(e['mode'] == mode for e in guard.episodes)
                     for mode in sorted({e['mode'] for e in guard.episodes})},
+                'episodesByOpponent': {kind: sum(e.get('opponentType') == kind for e in guard.episodes)
+                    for kind in ('snapshot', 'rules')},
+                'opponentPoolSize': len(pool.entries) if pool else 0,
                 'wallSeconds': time.perf_counter() - started})
         status = 'stopped' if stop else 'completed'
         return latest

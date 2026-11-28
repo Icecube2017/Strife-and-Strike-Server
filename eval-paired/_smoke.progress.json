@@ -1,0 +1,57 @@
+{
+  "evaluationProgressVersion": 1,
+  "identity": {
+    "model": "D:\\FlutterProjects\\Strife-and-Strike-Server\\ai\\runs\\full-winloss-melee4-duel3-30k\\checkpoints\\step-000030720\\model.zip",
+    "modelSha256": "0cbee7d99f29733686b56082de6965d6d2ff0de1eddba61363a6ce8a4f2360e9",
+    "numTimesteps": 30720
+  },
+  "settings": {
+    "suiteVersion": 2,
+    "seeds": [
+      14000001,
+      14000998
+    ],
+    "opponents": [
+      "rules",
+      "random",
+      "snapshot"
+    ],
+    "deterministic": false,
+    "maximumLearnerSteps": 10000,
+    "cases": [
+      {
+        "scenarioId": "rondo-encouragement-1v1",
+        "learnerId": "a",
+        "mode": "duel"
+      },
+      {
+        "scenarioId": "mixed-team-2v2-1",
+        "learnerId": "a",
+        "mode": "team"
+      },
+      {
+        "scenarioId": "mixed-ffa-4-1",
+        "learnerId": "a",
+        "mode": "ffa"
+      }
+    ],
+    "opponentModel": {
+      "path": "D:\\FlutterProjects\\Strife-and-Strike-Server\\ai\\runs\\full-winloss-melee4-duel3-30k\\checkpoints\\step-000030720\\model.zip",
+      "sha256": "0cbee7d99f29733686b56082de6965d6d2ff0de1eddba61363a6ce8a4f2360e9"
+    },
+    "decisionPolicy": "legal-progress-v4"
+  },
+  "status": "interrupted",
+  "completedEpisodes": 0,
+  "expectedEpisodes": 18,
+  "activeEpisode": {
+    "scenarioId": "rondo-encouragement-1v1",
+    "learnerId": "a",
+    "mode": "duel",
+    "seed": 14000001,
+    "opponent": "rules"
+  },
+  "episodes": [],
+  "error": "NoSuchProcess: process no longer exists (pid=20460)",
+  "elapsedSeconds": 1.2525696000002426
+}

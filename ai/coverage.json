@@ -77,7 +77,11 @@
     "workflowOnlyLegacyImport",
     "orderedStagedCardSelection",
     "boundedClientRatingReward",
-    "productionFullMatchInitialization"
+    "productionFullMatchInitialization",
+    "historicalPolicySelfPlay",
+    "episodeStableModelOpponents",
+    "checkpointedOpponentPool",
+    "frozenModelEvaluation"
   ],
   "limits": {
     "maximumCandidateProposals": 100000,
@@ -105,11 +109,14 @@
   "notImplemented": [
     "bpPolicy",
     "liveRoomBots",
-    "multiModelPlayers",
-    "selfPlay",
     "multiEnemyTeamRelations"
   ],
   "modelStatus": "oldModelsDeletedFreshTrainingRequired",
   "trainingAlgorithm": "CPU-MaskablePPO-MultiInputPolicy",
-  "trainingCases": "ai/configs/full-match-winloss.json"
+  "trainingCases": "ai/configs/full-match-winloss.json",
+  "selfPlay": {
+    "algorithm": "single-seat PPO with frozen historical opponents",
+    "otherSeats": "one snapshot shared by all other seats per episode, including allies",
+    "strengthCertified": false
+  }
 }

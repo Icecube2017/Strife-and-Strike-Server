@@ -96,8 +96,19 @@ class EvaluationProgress:
             'elapsedSeconds': self.elapsed_seconds})
 
 
-def evaluate_model(model, root, run, config, metadata, suite=None, *, progress_path=None, resume=False, model_identity=None):
+def evaluate_model(model, root, run, config, metadata, suite=None, *, progress_path=None, resume=False, model_identity=None,
+                   opponent_checkpoint=None):
     settings = copy.deepcopy(suite or config["evaluation"])
+    if opponent_checkpoint is not None:
+        opponent_path, opponent_run, opponent_meta = bundle_paths(opponent_checkpoint)
+        verify_source(root, opponent_run, allow_workflow_changes=True)
+        if any(opponent_meta[k] != metadata[k] for k in ('encoder', 'registry')):
+            raise ValueError('Opponent model encoder or registry differs')
+        if read_json(opponent_run / 'assets/content.json') != read_json(run / 'assets/content.json'):
+            raise ValueError('Opponent model content differs')
+        settings['opponents'] = [*settings['opponents'], 'snapshot']
+        settings['opponentModel'] = {'path': str(opponent_path),
+            'sha256': hashlib.sha256(opponent_path.read_bytes()).hexdigest()}
     # Old partial evaluations must never be resumed under different decisions/rules.
     settings['decisionPolicy'] = DECISION_POLICY_ID
     catalog = scenario_catalog(run / 'assets/scenarios')
@@ -105,7 +116,9 @@ def evaluate_model(model, root, run, config, metadata, suite=None, *, progress_p
     settings['cases'] = cases
     expected_seats = {key: row['learners'] for key, row in catalog.items()}
     if (not cases or not settings.get('seeds') or not settings.get('opponents')
-            or any(x not in ('rules', 'random') for x in settings['opponents'])
+            or any(x not in ('rules', 'random', 'snapshot') for x in settings['opponents'])
+            or ('snapshot' in settings['opponents'] and opponent_checkpoint is None)
+            or len(set(settings['opponents'])) != len(settings['opponents'])
             or type(settings.get('maximumLearnerSteps')) is not int or settings['maximumLearnerSteps'] < 1
             or type(settings.get('deterministic')) is not bool
             or any(type(seed) is not int or seed < 0 for seed in settings['seeds'])):
@@ -123,7 +136,13 @@ def evaluate_model(model, root, run, config, metadata, suite=None, *, progress_p
     # Isolate evaluation sampling from training RNG; do not perturb the learner.
     with torch.random.fork_rng(devices=[]):
         for opponent in settings["opponents"]:
-            env = environment(root, run, cfg, opponent=opponent)
+            env_config = cfg
+            env_options = {'opponent': opponent}
+            if opponent == 'snapshot':
+                env_config = {**cfg, 'selfPlay': {**cfg.get('selfPlay', {}),
+                                                'deterministic': settings['deterministic']}}
+                env_options['opponent_checkpoint'] = opponent_path
+            env = environment(root, run, env_config, **env_options)
             try:
                 check_contract(env, metadata)
                 for case_index, case in enumerate(cases):
@@ -186,6 +205,8 @@ def main():
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--deterministic", action="store_true")
     parser.add_argument("--resume", action="store_true", help="Continue this output file's saved evaluation episodes")
+    parser.add_argument('--opponent-model', type=Path,
+                        help='Also evaluate all seats against this frozen model checkpoint')
     args = parser.parse_args()
     root = Path.cwd().resolve()
     model_path, run, metadata = bundle_paths(args.model)
@@ -201,7 +222,8 @@ def main():
     identity = {'model': str(model_path), 'modelSha256': hashlib.sha256(model_path.read_bytes()).hexdigest(),
                 'numTimesteps': metadata['numTimesteps']}
     result = evaluate_model(model, root, run, config, metadata, suite,
-        progress_path=args.out.with_suffix('.progress.json'), resume=args.resume, model_identity=identity)
+        progress_path=args.out.with_suffix('.progress.json'), resume=args.resume, model_identity=identity,
+        opponent_checkpoint=args.opponent_model)
     verify_source(root, run, allow_workflow_changes=True)
     result['importedWorkflowChanges'] = manifest['importedWorkflowChanges']
     result['importedRuntimeChanges'] = manifest['importedRuntimeChanges']

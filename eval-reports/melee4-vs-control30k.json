@@ -1,0 +1,111 @@
+{
+  "episodesPaired": 560,
+  "headToHead": {
+    "candidateAhead": 76,
+    "baselineAhead": 68,
+    "tied": 416
+  },
+  "pairedMeanRewardDifference": 0.02857142857142857,
+  "clusters": 10,
+  "perSeedClusterDifferenceMean": 0.028571428571428564,
+  "clustersCandidateAhead": 5,
+  "bootstrap95CI": [
+    -0.02857142857142857,
+    0.08214285714285716
+  ],
+  "byMode": {
+    "duel": {
+      "baseline": {
+        "episodes": 80,
+        "completed": 80,
+        "wins": 48,
+        "winRate": 0.6,
+        "meanReward": 0.2
+      },
+      "candidate": {
+        "episodes": 80,
+        "completed": 80,
+        "wins": 43,
+        "winRate": 0.5375,
+        "meanReward": 0.075
+      },
+      "pairedMeanRewardDifference": -0.125,
+      "bootstrap95CI": [
+        -0.35,
+        0.1
+      ],
+      "clustersCandidateAhead": 2,
+      "clusters": 10
+    },
+    "team": {
+      "baseline": {
+        "episodes": 240,
+        "completed": 240,
+        "wins": 119,
+        "winRate": 0.49583333333333335,
+        "meanReward": -0.008333333333333333
+      },
+      "candidate": {
+        "episodes": 240,
+        "completed": 240,
+        "wins": 128,
+        "winRate": 0.5333333333333333,
+        "meanReward": 0.06666666666666667
+      },
+      "pairedMeanRewardDifference": 0.075,
+      "bootstrap95CI": [
+        0.01666666666666667,
+        0.13333333333333333
+      ],
+      "clustersCandidateAhead": 6,
+      "clusters": 10
+    },
+    "ffa": {
+      "baseline": {
+        "episodes": 240,
+        "completed": 240,
+        "wins": 70,
+        "winRate": 0.2916666666666667,
+        "meanReward": -0.4166666666666667
+      },
+      "candidate": {
+        "episodes": 240,
+        "completed": 240,
+        "wins": 74,
+        "winRate": 0.30833333333333335,
+        "meanReward": -0.38333333333333336
+      },
+      "pairedMeanRewardDifference": 0.03333333333333333,
+      "bootstrap95CI": [
+        -0.09166666666666667,
+        0.15833333333333333
+      ],
+      "clustersCandidateAhead": 5,
+      "clusters": 10
+    }
+  },
+  "baseline": {
+    "report": "eval-reports/winloss-control30k-holdout.json",
+    "model": "D:\\FlutterProjects\\Strife-and-Strike-Server\\ai\\runs\\full-winloss-control30k\\checkpoints\\step-000030720\\model.zip",
+    "numTimesteps": 30720,
+    "overall": {
+      "episodes": 560,
+      "completed": 560,
+      "wins": 237,
+      "winRate": 0.4232142857142857,
+      "meanReward": -0.15357142857142858
+    }
+  },
+  "candidate": {
+    "report": "eval-reports/winloss-melee4-duel3-holdout.json",
+    "model": "D:\\FlutterProjects\\Strife-and-Strike-Server\\ai\\runs\\full-winloss-melee4-duel3-30k\\checkpoints\\step-000030720\\model.zip",
+    "numTimesteps": 30720,
+    "overall": {
+      "episodes": 560,
+      "completed": 560,
+      "wins": 245,
+      "winRate": 0.4375,
+      "meanReward": -0.125
+    }
+  }
+}
