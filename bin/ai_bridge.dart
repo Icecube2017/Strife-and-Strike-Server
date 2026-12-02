@@ -38,6 +38,11 @@ Future<void> main(List<String> arguments) async {
             (advanceBudget < 1 || advanceBudget > 4096)) {
           throw RangeError('Invalid automatic advance budget');
         }
+        // Budgeted callers already drain `advancing` frames. Bound their work
+        // by time as well as decision count, well below Python's 30s timeout.
+        final advanceDuration = advanceBudget == null
+            ? null
+            : const Duration(milliseconds: 250);
         if (capacity < 1 || capacity > 4096 || offset < 0) {
           throw RangeError('Invalid candidate page');
         }
@@ -118,7 +123,10 @@ Future<void> main(List<String> arguments) async {
                     ratingFeedback: request['ratingFeedback'] as bool? ?? false,
                   )
                 : null;
-            session?.advance(maximumDecisions: advanceBudget);
+            session?.advance(
+              maximumDecisions: advanceBudget,
+              maximumDuration: advanceDuration,
+            );
             response =
                 session?.frame(capacity: capacity) ??
                 _state(arena, capacity: capacity);
@@ -129,6 +137,7 @@ Future<void> main(List<String> arguments) async {
                 request['decisionId']! as String,
                 request['candidateIndex']! as int,
                 maximumOpponentDecisions: advanceBudget,
+                maximumOpponentDuration: advanceDuration,
               );
             } else {
               arena.step(
@@ -143,7 +152,10 @@ Future<void> main(List<String> arguments) async {
             if (session == null) {
               throw StateError('Call reset with a learner first');
             }
-            session.advance(maximumDecisions: advanceBudget);
+            session.advance(
+              maximumDecisions: advanceBudget,
+              maximumDuration: advanceDuration,
+            );
             response = session.frame(capacity: capacity);
           case 'decision':
             if (arena == null) throw StateError('Call reset first');
@@ -178,6 +190,9 @@ Future<void> main(List<String> arguments) async {
           case 'failureCase':
             if (arena == null) throw StateError('Call reset first');
             response = arena.failureCase();
+          case 'evaluationMetrics':
+            if (arena == null) throw StateError('Reset an arena first');
+            response = arena.evaluationMetrics(request['learnerId']! as String);
           case 'metrics':
             response = {
               'currentRss': ProcessInfo.currentRss,
@@ -230,7 +245,9 @@ Map<String, Object?> _selfPlayState(
     'terminated': terminated,
     'truncated': arena.truncatedReason != null,
     'reason': arena.truncatedReason,
-    'outcome': terminated ? arena.game.publicView()['outcome'] : null,
+    'outcome': terminated
+        ? arena.game.publicView(includeStatistics: false)['outcome']
+        : null,
     'learnerId': learnerId,
     'learnerTeamId': arena.game.state.players
         .singleWhere((p) => p.id == learnerId)
@@ -242,6 +259,8 @@ Map<String, Object?> _selfPlayState(
     'metrics': {
       'kernelCommands': arena.commandCount,
       'decisions': arena.decisionCount,
+      if (terminated || arena.truncatedReason != null)
+        'evaluation': arena.evaluationMetrics(learnerId),
     },
   };
 }
@@ -256,7 +275,7 @@ Map<String, Object?> _state(
     'terminated': arena.game.state.finished,
     'truncated': arena.truncatedReason != null,
     'reason': arena.truncatedReason,
-    'outcome': arena.game.publicView()['outcome'],
+    'outcome': arena.game.publicView(includeStatistics: false)['outcome'],
     'decision': decision?.toJson(offset: offset, capacity: capacity),
   };
 }

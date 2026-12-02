@@ -3,6 +3,8 @@
 # Files and directories created by the Operating System
 .DS_Store
 .vscode/
+.acl-recovery/
+.codeartsdoer/
 
 # Files and directories created by pub
 .dart_tool/
@@ -59,6 +61,7 @@ __pycache__/
 /ai/runs/
 /ai/reports/
 /ai/datasets/
+/ai/generated/
 /ai/.venv/
 /ai/models/
 /ai/tests/
@@ -66,4 +69,5 @@ __pycache__/
 /ai/__pycache__/
 /ai/src/*.egg-info/
 /ai/.pytest_cache/
+/ai/docs/
 /.pytest_cache/

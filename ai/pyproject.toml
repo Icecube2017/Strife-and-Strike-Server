@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "sns-ai"
-version = "0.3.0"
+version = "0.4.0"
 description = "Offline Strife-and-Strike Gymnasium environment"
 requires-python = ">=3.12"
 dependencies = ["gymnasium>=1.2,<2", "numpy>=2,<3", "psutil>=6.1,<8"]

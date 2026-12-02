@@ -286,8 +286,17 @@ final class _TraitKernelHost
       kernel.state.players.indexWhere((p) => p.character == actor);
   @override
   bool attackAllowed(CharacterInstance actor, CharacterInstance target) =>
+      (kernel._interactionRulesVersion < 33 || kernel._enemy(actor, target)) &&
       !kernel._blocked(actor, (s) => s.blockAttack) &&
-      kernel._incomingAttackTargetAllowed(actor, target);
+      kernel._incomingAttackTargetAllowed(actor, target) &&
+      (kernel._interactionRulesVersion < 34 ||
+          kernel
+              ._effectiveArmedAttacks(actor)
+              .every(
+                (attack) =>
+                    !attack.rule.copyDamage ||
+                    attack.targetId != target.instanceId,
+              ));
   @override
   void automaticAttack(CharacterInstance actor, CharacterInstance target) =>
       kernel._automaticAction(actor, () {
@@ -499,8 +508,14 @@ extension _TeamModuleStages on GameKernel {
     CharacterInstance actor,
     PendingResolution pending,
   ) => _supportModule.redirect(actor, pending);
-  void _offerSupportAttack(_ObservedAction action) => _supportModule
-      .offerAttack(action.actor, action.targets, recordable: action.recordable);
+  void _offerSupportAttack(_ObservedAction action) =>
+      _supportModule.offerAttack(
+        action.actor,
+        action.targets,
+        recordable: action.recordable,
+        // Older choices allocate IDs that must remain stable during recovery.
+        requireHostileTarget: _interactionRulesVersion >= 33,
+      );
   int _targetSurcharge(List<String> targets) => _buddyModule.surcharge(targets);
   void _rewardTargetFees(List<String> targets) => _buddyModule.reward(targets);
   void _buddyMpBoundary(String type, Map<String, Object?> data) =>

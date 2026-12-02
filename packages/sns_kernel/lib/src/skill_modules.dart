@@ -410,14 +410,18 @@ extension _SkillModules on GameKernel {
       if (skill.definition.numberParameter case final parameter?)
         'numberParameter': {
           'minimum': parameter.minimum,
-          'maximum': parameter.maximumValue == null
-              ? parameter.maximum
-              : _amount(
-                  0,
-                  parameter.maximumValue,
-                  actor,
-                  actor,
-                ).clamp(0, parameter.maximum),
+          'maximum': _patchedSkillNumberMaximum(
+            actor,
+            skill.definition,
+            parameter.maximumValue == null
+                ? parameter.maximum
+                : _amount(
+                    0,
+                    parameter.maximumValue,
+                    actor,
+                    actor,
+                  ).clamp(0, parameter.maximum),
+          ),
           'allowedValues': parameter.allowedValues,
         },
     },

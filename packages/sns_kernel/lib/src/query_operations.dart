@@ -286,10 +286,7 @@ extension _QueryOperations on GameKernel {
       selected,
       e.to,
     ).where((c) => c.alive).toList();
-    if (recipients.isEmpty &&
-        _effectTargets(actor, selected, e.to).any((c) => c.alive)) {
-      return;
-    }
+    if (recipients.isEmpty) return;
     final to = recipients.single;
     if (to == from) return;
     final matches = from.marks

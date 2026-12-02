@@ -7,24 +7,35 @@ from pathlib import Path
 
 import numpy as np
 
+EXCLUDED_CHARACTERS = frozenset({'character_loveless', 'c76173c7-70d9-44be-929d-1483d22635e9'})
 
-def scenario_catalog(directory):
+
+def scenario_catalog(directory, content=None):
+    aliases = {key: c.get('wikiId', c['id']) for c in (content or {}).get('characters', [])
+               for key in (c['id'], c.get('wikiId', c['id']))}
     result = {}
     for path in sorted(Path(directory).glob('*.json')):
         row = json.loads(path.read_text(encoding='utf-8'))
         if row['id'] in result:
             raise ValueError(f"Duplicate scenario ID: {row['id']}")
-        players = row['players']
+        players = [{**p, 'characterId': aliases.get(p['characterId'], p['characterId'])} for p in row['players']]
+        if any(p['characterId'] in EXCLUDED_CHARACTERS for p in players):
+            raise ValueError('Excluded character (恋慕) cannot appear in any scenario role')
         teams = {p['teamId'] for p in players}
         if len(players) == 2 and len(teams) == 2:
             mode = 'duel'
         elif len(teams) == len(players):
             mode = 'ffa'
-        elif len(teams) == 2:
+        elif len(teams) >= 2:
             mode = 'team'
         else:
-            raise ValueError('Numeric schema v1 does not represent relationships between multiple enemy teams')
-        result[row['id']] = {'mode': mode, 'learners': [p['id'] for p in players]}
+            raise ValueError('Scenarios require at least two teams')
+        result[row['id']] = {'mode': mode, 'learners': [p['id'] for p in players],
+            'characters': {p['id']: p['characterId'] for p in players},
+            'seats': {p['id']: i for i, p in enumerate(players)},
+            'characterTraits': {aliases.get(k, k): v for k, v in row.get('characterTraits', {}).items()},
+            'heldOutCharacters': [aliases.get(c, c) for c in row.get('heldOutCharacters', [])],
+            'split': row.get('split', 'train'), 'generalization': row.get('generalization', 'training')}
     if not result:
         raise ValueError('Scenario set is empty')
     return result
@@ -42,6 +53,9 @@ def resolve_cases(catalog, cases, *, unique=False):
         if case.get('mode', spec['mode']) != spec['mode']:
             raise ValueError('Task mode differs from scenario team structure')
         case['mode'] = spec['mode']
+        case.update(characterId=spec['characters'][case['learnerId']], seat=spec['seats'][case['learnerId']],
+                    split=spec['split'], generalization=spec['generalization'])
+        case['traits'] = spec['characterTraits'].get(case['characterId'], [])
         weight = case.get('weight', 1)
         if type(weight) is not int or not 1 <= weight <= 100:
             raise ValueError('Task weight must be an integer from 1 to 100')
@@ -52,17 +66,64 @@ def resolve_cases(catalog, cases, *, unique=False):
                 continue
         seen.add(key)
         result.append(case)
-    if not result or sum(c.get('weight', 1) for c in result) > 4096:
+    if not result or sum(c.get('weight', 1) for c in result) > 100000:
         raise ValueError('Empty or oversized task schedule')
     return result
 
 
+def evaluation_tasks(settings):
+    """Expand a Cartesian suite or a fixed sparse screening schedule.
+
+    Retain the original case index for policy RNG seeding, regardless of dispatch.
+    A schedule entry selects a case/seed pair for every configured opponent.
+    """
+    cases, seeds = settings['cases'], settings['seeds']
+    if 'episodeSchedule' not in settings:
+        pairs = [(i, seed) for i in range(len(cases)) for seed in seeds]
+    else:
+        if settings.get('purpose') != 'developmentScreening':
+            raise ValueError('Sparse schedules are only supported for development screening')
+        schedule = settings['episodeSchedule']
+        if not isinstance(schedule, list) or not schedule:
+            raise ValueError('Sparse episode schedule must be a nonempty list')
+        indices = {(c['scenarioId'], c['learnerId']): i for i, c in enumerate(cases)}
+        if len(indices) != len(cases):
+            raise ValueError('Sparse schedule requires unique cases')
+        allowed_seeds, seen, pairs = set(seeds), set(), []
+        for row in schedule:
+            if not isinstance(row, dict) or set(row) != {'scenarioId', 'learnerId', 'seed'}:
+                raise ValueError('Invalid sparse schedule entry fields')
+            if (not isinstance(row['scenarioId'], str) or not isinstance(row['learnerId'], str)
+                    or type(row['seed']) is not int):
+                raise ValueError('Invalid sparse schedule entry types')
+            case_key = row['scenarioId'], row['learnerId']
+            if case_key not in indices or row['seed'] not in allowed_seeds:
+                raise ValueError('Sparse schedule contains an unknown case or seed')
+            pair = indices[case_key], row['seed']
+            if pair in seen:
+                raise ValueError('Sparse schedule contains duplicate case/seed pairs')
+            seen.add(pair)
+            pairs.append(pair)
+        if {seed for _, seed in pairs} != allowed_seeds:
+            raise ValueError('Sparse schedule must use every declared seed')
+    return [(i, {**cases[i], 'seed': seed, 'opponent': opponent})
+            for opponent in settings['opponents'] for i, seed in pairs]
+
+
 class CaseSchedule:
     """Every complete shuffled cycle has the exact configured episode mix."""
-    def __init__(self, cases, seed, worker, low, high):
+    def __init__(self, cases, seed, worker, low, high, *, balance_traits=False):
         self.cases, self.low, self.high = cases, low, high
         self.rng = np.random.default_rng(np.random.SeedSequence([seed, worker]))
-        self.bag = [i for i, c in enumerate(cases) for _ in range(c.get('weight', 1))]
+        characters = {c.get('characterId'): set(c.get('traits', [])) for c in cases}
+        frequency = {t: sum(t in traits for traits in characters.values()) for traits in characters.values() for t in traits}
+        # A bounded mixture of character balance and inverse trait frequency.
+        # Character exposure differs by at most 2x; seat/mode ratios are retained.
+        def multiplicity(case):
+            traits = case.get('traits', [])
+            bonus = sum(1 / frequency[t] for t in traits) / len(traits) if traits else 0
+            return round(10 * (1 + bonus)) if balance_traits else 1
+        self.bag = [i for i, c in enumerate(cases) for _ in range(c.get('weight', 1) * multiplicity(c))]
         self.order = []
         self.position = 0
 

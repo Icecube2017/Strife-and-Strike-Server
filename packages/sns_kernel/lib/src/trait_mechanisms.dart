@@ -162,6 +162,20 @@ extension _TraitMechanisms on GameKernel {
     start();
   }
 
+  bool _generatedAttackTargetAllowed(
+    CharacterInstance actor,
+    CharacterInstance target,
+  ) {
+    // Use the execution check so generated choices obey every armed restriction,
+    // including damage copies that are still usable at this decision.
+    try {
+      _checkArmedAttackTarget(actor, [target.instanceId]);
+      return true;
+    } on StateError {
+      return false;
+    }
+  }
+
   void _generatedCardAction(
     CharacterInstance actor, {
     void Function()? complete,
@@ -214,11 +228,15 @@ extension _TraitMechanisms on GameKernel {
               c.alive &&
               (!selectedDefinition.attacks ||
                   (!identical(c, actor) &&
-                      _incomingAttackTargetAllowed(actor, c) &&
-                      (actor.nextAttackTargetId == null ||
-                          actor.nextAttackTargetId == c.instanceId) &&
-                      (actor.extraTurnAttackTarget == null ||
-                          actor.extraTurnAttackTarget == c.instanceId))),
+                      _enemy(actor, c) &&
+                      (_interactionRulesVersion >= 35
+                          ? _generatedAttackTargetAllowed(actor, c)
+                          : _incomingAttackTargetAllowed(actor, c) &&
+                                (actor.nextAttackTargetId == null ||
+                                    actor.nextAttackTargetId == c.instanceId) &&
+                                (actor.extraTurnAttackTarget == null ||
+                                    actor.extraTurnAttackTarget ==
+                                        c.instanceId)))),
         )
         .toList();
     void play(String? target) {

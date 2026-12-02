@@ -9,6 +9,7 @@ final class AiArena {
   AiArena(this.scenario, {int seed = 1, this.maximumDecisions = 10000})
     : game = scenario.create(seed: seed) {
     _baseKernel = game.recoveryCheckpoint();
+    _nextProgressCheckRound = game.state.round + _maximumInactiveRounds;
   }
   AiArena.restore(
     this.scenario,
@@ -25,6 +26,7 @@ final class AiArena {
     _baseKernel = saved['baseKernel'] is Map
         ? Map<String, Object?>.from(saved['baseKernel'] as Map)
         : game.recoveryCheckpoint();
+    _nextProgressCheckRound = game.state.round + _maximumInactiveRounds;
     if (saved['arenaVersion'] == 1) {
       decisionCount = saved['decisionCount']! as int;
       commandCount = saved['commandCount']! as int;
@@ -33,8 +35,24 @@ final class AiArena {
       _idleIndex = saved['idleIndex']! as int;
       _idlePlayers = (saved['idlePlayers']! as List).cast<String>();
       _cardPrefix.addAll((saved['cardPrefix'] as List? ?? []).cast<String>());
+      if (saved['traitSelection'] is Map) {
+        _traitSelection =
+            KernelRecoveryCodec.readCommand(
+                  Map<String, dynamic>.from(saved['traitSelection'] as Map),
+                )
+                as ActivateTraitCommand;
+      }
       _cardEditVersion = saved['cardEditVersion'] as int? ?? game.state.version;
       _cardEdits = saved['cardEdits'] as int? ?? 0;
+      _preparationCancellations =
+          saved['preparationCancellations'] as int? ?? 0;
+      _nextProgressCheckRound =
+          saved['nextProgressCheckRound'] as int? ??
+          game.state.round + _maximumInactiveRounds;
+      _progressActors.addAll(
+        (saved['progressActors'] as List? ?? []).cast<String>(),
+      );
+      progressInterventions = saved['progressInterventions'] as int? ?? 0;
       commandKinds.addAll(Map<String, int>.from(saved['commandKinds'] as Map));
       truncatedReason = saved['truncatedReason'] as String?;
       _committed.addAll([
@@ -53,8 +71,21 @@ final class AiArena {
   int _idleIndex = 0;
   List<String> _idlePlayers = [];
   final List<String> _cardPrefix = [];
+  ActivateTraitCommand? _traitSelection;
   int _cardEditVersion = -1;
   int _cardEdits = 0;
+  // Selection/cancellation changes kernel versions without spending resources.
+  // Bound navigation for every policy, not just Python snapshot opponents.
+  static const _maximumPreparationCancellations = 4;
+  int _preparationCancellations = 0;
+  // Only intervene after the WHOLE match stops progressing. Ordinary support
+  // play stays available while any seat commits actions or loses durability.
+  static const _maximumInactiveRounds = 8;
+  late int _nextProgressCheckRound;
+  // Arm all living seats together: the first forced attack must not let the
+  // other seats resume healing/passing forever without ever acting themselves.
+  final Set<String> _progressActors = {};
+  int progressInterventions = 0;
   AiDecision? _current;
   final List<int> decisionMicroseconds = [];
   final Map<String, int> commandKinds = {};
@@ -77,7 +108,9 @@ final class AiArena {
     if (_cardEditVersion != game.state.version) {
       _cardEditVersion = game.state.version;
       _cardEdits = 0;
+      _preparationCancellations = 0;
       _cardPrefix.clear();
+      _traitSelection = null;
     }
     final timer = Stopwatch()..start();
     AiDecision? value;
@@ -86,8 +119,20 @@ final class AiArena {
         game.state.preparation != null ||
         game.state.pending != null ||
         game.state.phase != GamePhase.action;
-    if (forced) {
-      value = game.aiDecision();
+    final allowCardEdits =
+        _cardEdits < 32 + 2 * game.state.activePlayer.character.hand.length;
+    if (_traitSelection != null) {
+      value = game.aiDecision(
+        playerId: _traitSelection!.playerId,
+        cardPrefix: _cardPrefix,
+        traitSelection: _traitSelection,
+        allowCardEdits: allowCardEdits,
+      );
+    } else if (forced) {
+      value = game.aiDecision(
+        cardPrefix: _cardPrefix,
+        allowCardEdits: allowCardEdits,
+      );
     } else {
       if (_idleVersion != game.state.version) {
         _idleVersion = game.state.version;
@@ -105,21 +150,67 @@ final class AiArena {
       }
       while (_idleIndex < _idlePlayers.length) {
         value = game.aiDecision(playerId: _idlePlayers[_idleIndex]);
-        if (value!.candidates.any((c) => c.command != null)) break;
+        if (value!.candidates.any(
+          (c) => c.command != null || c.adapterAction != null,
+        )) {
+          break;
+        }
         _idleIndex++;
         value = null;
       }
       value ??= game.aiDecision(
-        cardPrefix: scenario.definition['trainingMode'] == 'fullMatch'
-            ? _cardPrefix
-            : null,
-        allowCardEdits:
-            _cardEdits < 32 + 2 * game.state.activePlayer.character.hand.length,
+        cardPrefix: _cardPrefix,
+        allowCardEdits: allowCardEdits,
       );
     }
     timer.stop();
     decisionMicroseconds.add(timer.elapsedMicroseconds);
     if (value == null) return null;
+    if (!forced &&
+        value.phase == 'action' &&
+        _cardPrefix.isEmpty &&
+        _traitSelection == null) {
+      final attacks = value.candidates
+          .where((c) => c.command is AttackCommand)
+          .toList();
+      if (attacks.isNotEmpty) {
+        final actor = game.state.activePlayer;
+        if (game.state.round >= _nextProgressCheckRound) {
+          _progressActors.addAll([
+            for (final player in game.state.players)
+              if (player.character.alive) player.id,
+          ]);
+          _nextProgressCheckRound = game.state.round + _maximumInactiveRounds;
+        }
+        if (_progressActors.contains(actor.id)) {
+          value = AiDecision(
+            decisionId: value.decisionId,
+            gameVersion: value.gameVersion,
+            actorId: value.actorId,
+            phase: value.phase,
+            observation: value.observation,
+            candidates: attacks,
+          );
+        }
+      }
+    }
+    if (_preparationCancellations >= _maximumPreparationCancellations &&
+        value.candidates.any((c) => c.command is CancelAbilityCommand)) {
+      final candidates = value.candidates
+          .where((c) => c.command is! CancelAbilityCommand)
+          .toList();
+      if (candidates.isEmpty) {
+        throw const AiCoverageError('preparationHasNoProgressCandidate');
+      }
+      value = AiDecision(
+        decisionId: value.decisionId,
+        gameVersion: value.gameVersion,
+        actorId: value.actorId,
+        phase: value.phase,
+        observation: value.observation,
+        candidates: candidates,
+      );
+    }
     return _current = AiDecision.reidentified(
       value,
       '${value.decisionId}:$_epoch',
@@ -140,12 +231,20 @@ final class AiArena {
     if (candidate.adapterAction != null) {
       _cardEdits++;
       switch (candidate.adapterAction) {
+        case 'beginCardSelection':
+          _cardPrefix.clear();
+          _traitSelection = ActivateTraitCommand(
+            current.actorId,
+            candidate.features['traitInstanceId']! as String,
+            mode: candidate.features['mode']! as String,
+          );
         case 'selectCard':
           _cardPrefix.add(candidate.features['cardInstanceId']! as String);
         case 'unselectCard':
           _cardPrefix.removeLast();
         case 'cancelCardSelection':
           _cardPrefix.clear();
+          _traitSelection = null;
         default:
           throw StateError('Unknown adapter action');
       }
@@ -155,11 +254,67 @@ final class AiArena {
       }
       _idleIndex++;
     } else {
+      final wasPreparing = game.state.preparation != null;
+      final eventStart = game.state.events.length;
+      final durability = {
+        for (final player in game.state.players)
+          player.id: (
+            player.character.hp,
+            player.character.shield,
+            player.character.alive,
+            player.character.defenseLife
+                ? player.character.value(Stat.defense)
+                : null,
+          ),
+      };
+      final progressAttack =
+          candidate.command is AttackCommand &&
+          _progressActors.contains(current.actorId);
       _failedCommand = KernelRecoveryCodec.command(candidate.command!);
       game.submit(candidate.command!, expectedVersion: current.gameVersion);
+      if (progressAttack) progressInterventions++;
+      // Payment of a normal action is progress even if its attack is later
+      // blocked. Preparations, cancellations and MP-only healing are not.
+      // Inspect only this command's new events, never the entire match log.
+      for (var i = eventStart; i < game.state.events.length; i++) {
+        final event = game.state.events[i];
+        if (event.type == 'actionCommitted') {
+          _nextProgressCheckRound = game.state.round + _maximumInactiveRounds;
+          for (final player in game.state.players) {
+            if (player.character.instanceId == event.data['actorId']) {
+              _progressActors.remove(player.id);
+            }
+          }
+        }
+      }
+      // Skills, delayed effects and defense-life damage also advance combat,
+      // even when they do not spend a normal action. Healing alone cannot keep
+      // resetting this deadline. Use only publicly visible durability changes.
+      for (final player in game.state.players) {
+        final before = durability[player.id]!;
+        final actor = player.character;
+        if (actor.hp < before.$1 ||
+            actor.shield < before.$2 ||
+            actor.alive != before.$3 ||
+            (before.$4 != null && actor.value(Stat.defense) < before.$4!)) {
+          _nextProgressCheckRound = game.state.round + _maximumInactiveRounds;
+        }
+        if (!actor.alive) _progressActors.remove(player.id);
+      }
+      if (candidate.command is CancelAbilityCommand) {
+        _preparationCancellations++;
+      }
+      if (candidate.command is! ConfirmAbilityCommand &&
+          (wasPreparing || game.state.preparation != null)) {
+        // Opening, selecting and cancelling a preparation are navigation, not
+        // progress. Preserve BOTH budgets across their new kernel versions.
+        // A confirmation or another committed action resets them in decision().
+        _cardEditVersion = game.state.version;
+      }
       _committed.add(Map<String, dynamic>.from(_failedCommand!));
       _failedCommand = null;
       _cardPrefix.clear();
+      _traitSelection = null;
       commandCount++;
       commandKinds.update(candidate.kind, (v) => v + 1, ifAbsent: () => 1);
     }
@@ -210,8 +365,69 @@ final class AiArena {
       'kernelCommands': commandCount,
       'elapsedMicroseconds': timer.elapsedMicroseconds,
       'commandKinds': commandKinds,
+      'progressInterventions': progressInterventions,
       if (failure != null) 'error': '$failure',
       if (trace) 'trace': actions,
+    };
+  }
+
+  /// Evaluation-only facts. Never inserted into a model observation or reward.
+  Map<String, Object?> evaluationMetrics(String learnerId) {
+    final players = game.state.players;
+    final learner = players.singleWhere((p) => p.id == learnerId);
+    final deaths = <String, int>{};
+    final deathRounds = <String, int>{};
+    final mechanisms = <String, int>{};
+    final mechanismLog = <Map<String, Object?>>[];
+    for (final event in game.state.events) {
+      if (event.type == 'characterDied') {
+        deaths[event.data['instanceId']! as String] = event.sequence;
+        deathRounds[event.data['instanceId']! as String] = event.round;
+      }
+      if (const {
+        'traitTriggered',
+        'skillTriggered',
+        'attackDiceGrowth',
+        'continuationFailed',
+        'continuationExpired',
+        'scheduledEffectResolved',
+      }.contains(event.type)) {
+        final key =
+            '${event.type}:${event.data['traitId'] ?? event.data['definitionId'] ?? ''}';
+        mechanisms.update(key, (v) => v + 1, ifAbsent: () => 1);
+        mechanismLog.add({
+          'type': event.type,
+          'round': event.round,
+          'turn': event.turn,
+          'data': event.data,
+        });
+      }
+    }
+    final winner = game.state.outcome?.winnerPlayerId;
+    final death = deaths[learner.character.instanceId];
+    return {
+      'rounds': game.state.round,
+      'aliveAtEnd': learner.character.alive,
+      'survivalRounds': learner.character.alive
+          ? game.state.round
+          : deathRounds[learner.character.instanceId],
+      'rank': winner == learnerId
+          ? 1
+          : !learner.character.alive && death != null
+          ? 1 +
+                players
+                    .where(
+                      (p) =>
+                          p.id != learnerId &&
+                          (p.character.alive ||
+                              (deaths[p.character.instanceId] ?? -1) > death),
+                    )
+                    .length
+          : null,
+      'mechanismCounts': mechanisms,
+      'mechanismLog': mechanismLog,
+      'commandKinds': commandKinds,
+      'progressInterventions': progressInterventions,
     };
   }
 
@@ -258,8 +474,14 @@ final class AiArena {
               'idleIndex': _idleIndex,
               'idlePlayers': _idlePlayers,
               'cardPrefix': _cardPrefix,
+              if (_traitSelection != null)
+                'traitSelection': KernelRecoveryCodec.command(_traitSelection!),
               'cardEditVersion': _cardEditVersion,
               'cardEdits': _cardEdits,
+              'preparationCancellations': _preparationCancellations,
+              'nextProgressCheckRound': _nextProgressCheckRound,
+              'progressActors': _progressActors.toList()..sort(),
+              'progressInterventions': progressInterventions,
               'commandKinds': commandKinds,
               'truncatedReason': truncatedReason,
             }),

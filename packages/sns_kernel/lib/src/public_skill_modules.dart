@@ -15,7 +15,7 @@ extension _PublicSkillModules on GameKernel {
         (parameter.allowedValues.isNotEmpty &&
             !parameter.allowedValues.contains(number)) ||
         number < parameter.minimum ||
-        number > parameter.maximum ||
+        number > _patchedSkillNumberMaximum(actor, skill, parameter.maximum) ||
         (parameter.maximumValue != null &&
             number > _amount(0, parameter.maximumValue, actor, actor))) {
       throw StateError('Number is outside the configured range');
@@ -80,6 +80,27 @@ extension _PublicSkillModules on GameKernel {
     void Function() complete,
   ) {
     final primary = pending.targets.firstOrNull;
+    final copied = pending.armedAttacks
+        .where((a) => a.rule.copyDamage && a.targetId != null)
+        .toList();
+    final chaseSkills = <(SkillInstance, SkillInstance)>[
+      for (final owned in actor.skills.toList())
+        if (owned.definition.mechanism == SkillMechanism.copyPublicSkill)
+          for (final execution in _copyCandidates(actor, owned))
+            (owned, execution)
+        else
+          (owned, owned),
+    ];
+    // Most attacks have neither damage copies nor an after-attack checkpoint.
+    // Their event history is irrelevant; scanning it makes long duels quadratic.
+    if (copied.isEmpty &&
+        !chaseSkills.any(
+          (entry) =>
+              entry.$2.definition.checkpoint?.at == SkillCheckpoint.afterAttack,
+        )) {
+      complete();
+      return;
+    }
     final damageEvents = state.events
         .where(
           (e) =>
@@ -104,17 +125,6 @@ extension _PublicSkillModules on GameKernel {
               e.data['component'] == 'main',
         )
         .firstOrNull;
-    final copied = pending.armedAttacks
-        .where((a) => a.rule.copyDamage && a.targetId != null)
-        .toList();
-    final chaseSkills = <(SkillInstance, SkillInstance)>[
-      for (final owned in actor.skills.toList())
-        if (owned.definition.mechanism == SkillMechanism.copyPublicSkill)
-          for (final execution in _copyCandidates(actor, owned))
-            (owned, execution)
-        else
-          (owned, owned),
-    ];
     void chase(int index) {
       if (!actor.alive ||
           primary == null ||

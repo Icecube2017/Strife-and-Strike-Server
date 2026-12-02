@@ -40,7 +40,8 @@ extension _AbilityFlow on GameKernel {
   }
 
   void _pumpFlow() {
-    if (_pumpingFlow ||
+    if (_skillCommitDepth > 0 ||
+        _pumpingFlow ||
         _drainingTriggers ||
         _triggerInProgress ||
         state.choice != null ||
@@ -54,16 +55,46 @@ extension _AbilityFlow on GameKernel {
         final request = _generatedRequests.removeFirst();
         _flow.addFirst(() => _generatedCardAction(request));
       }
-      while (_flow.isNotEmpty &&
+      while ((_flow.isNotEmpty || _resolutionCheckPending) &&
           state.choice == null &&
           state.pending == null &&
           state.preparation == null &&
           !_triggerInProgress &&
           !state.finished) {
-        _flow.removeFirst()();
+        if (_flow.isNotEmpty) {
+          _flow.removeFirst()();
+          _drainTriggers();
+          continue;
+        }
+        // A finalizer is a settlement boundary, not an ordinary queue entry:
+        // later continuations and chained reactions must run before it.
+        if (_generatedRequests.isNotEmpty) {
+          final request = _generatedRequests.removeFirst();
+          _flow.addFirst(() => _generatedCardAction(request));
+          continue;
+        }
         _drainTriggers();
+        if (state.choice != null ||
+            state.pending != null ||
+            state.preparation != null ||
+            _triggerInProgress) {
+          break;
+        }
+        if (_flow.isNotEmpty || _generatedRequests.isNotEmpty) continue;
+        if (_triggerQueue.isNotEmpty ||
+            _settlingAttack ||
+            _damageDepth > 0 ||
+            _automaticRestores.isNotEmpty) {
+          break;
+        }
+        // Clear before advancing: a new action may request its own check.
+        _resolutionCheckPending = false;
+        _finishResolution();
       }
-      if (state.finished) _flow.clear();
+      if (state.finished) {
+        _flow.clear();
+        _resolutionCheckPending = false;
+      }
     } finally {
       _pumpingFlow = false;
     }
@@ -449,6 +480,13 @@ extension _AbilityFlow on GameKernel {
       if (effect is SelectOptionEffect) {
         context(
           () => _openAbilityOption(actor, selected, effect, (option) {
+            // Conditions are evaluated again after response windows and other
+            // suspended work. A previously legal branch may no longer be
+            // payable (for example, a life-cost branch after taking damage).
+            if (!_conditionMatches(option.when, actor, actor)) {
+              next();
+              return;
+            }
             _runAbility(
               actor,
               selected,

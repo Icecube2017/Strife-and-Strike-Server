@@ -69,6 +69,7 @@ part 'scenario_initialization.dart';
 part 'staging_engine.dart';
 part 'rule_expressions.dart';
 part 'skill_modules.dart';
+part 'skill_number_patches.dart';
 part 'special_traits.dart';
 part 'staged_trait_mechanisms.dart';
 part 'statistics_hooks.dart';
@@ -191,7 +192,14 @@ final class GameKernel {
   final Queue<CharacterInstance> _generatedRequests = Queue();
   CharacterInstance? _automaticActor;
   final List<void Function()> _automaticRestores = [];
-  static const _latestInteractionRulesVersion = 32;
+  // 33 prevents support attacks from following self/ally-targeted actions.
+  // 34 excludes support targets that conflict with copied-damage attacks.
+  // 35 applies armed attack restrictions to generated-card target choices.
+  // 36 bounds DeFen-5's Devotion number by current defense / 2.25.
+  // 37 excludes suppressed life costs from the private numeric skill view.
+  // 38 finalizes actions only after queued reactions and choices settle.
+  // 39 commits skills atomically before dispatching queued reactions.
+  static const _latestInteractionRulesVersion = 39;
   int _interactionRulesVersion = _latestInteractionRulesVersion;
   // Presentation layout is versioned independently of combat timing policies.
   bool _privateRecordViews = true;
@@ -266,7 +274,10 @@ final class GameKernel {
   final Set<String> _guardAncestors = {};
   bool _drainingTriggers = false;
   bool _triggerInProgress = false;
+  int _skillCommitDepth = 0;
   bool _pumpingFlow = false;
+  // Rebuilt by recovery replay, including when a reaction suspends for a choice.
+  bool _resolutionCheckPending = false;
   final Queue<void Function()> _flow = Queue();
   int _triggerBudget = 256;
   bool _triggerBudgetExhausted = false;
@@ -1923,6 +1934,26 @@ final class GameKernel {
   }
 
   void _commitSkill(
+    CharacterInstance actor,
+    SkillInstance skill,
+    List<String> targets,
+  ) {
+    if (_interactionRulesVersion < 39) {
+      _commitSkillBody(actor, skill, targets);
+      return;
+    }
+    // Refund effects can drain unrelated queued triggers and open a choice.
+    // Keep the caller's continuation context intact until its declaration is
+    // installed; the normal flow/response boundary then drains those triggers.
+    _skillCommitDepth++;
+    try {
+      _commitSkillBody(actor, skill, targets);
+    } finally {
+      _skillCommitDepth--;
+    }
+  }
+
+  void _commitSkillBody(
     CharacterInstance actor,
     SkillInstance skill,
     List<String> targets,
@@ -6292,18 +6323,28 @@ final class GameKernel {
         _temporaryReinforcement.clear();
         _recordingModule.clearCommitted();
         _expireUnusableAttackCopies();
-        if (_checkVictory()) return;
-        if (!state.activePlayer.character.alive &&
-            (_interactionRulesVersion < 12 || _endingAnchorPlayerId == null)) {
-          _flowSteps([
-            if (_interactionRulesVersion >= 12)
-              () => _endAnchorDecay(_beginAnchorEnd()),
-            _advanceSeat,
-            _enterPlayableTurn,
-          ]);
+        if (_interactionRulesVersion >= 38) {
+          // Reactions can still be behind this continuation in _flow. The pump
+          // performs this check only after all derived work has settled.
+          _resolutionCheckPending = true;
+        } else {
+          _finishResolution();
         }
       },
     ]);
+  }
+
+  void _finishResolution() {
+    if (_checkVictory()) return;
+    if (!state.activePlayer.character.alive &&
+        (_interactionRulesVersion < 12 || _endingAnchorPlayerId == null)) {
+      _flowSteps([
+        if (_interactionRulesVersion >= 12)
+          () => _endAnchorDecay(_beginAnchorEnd()),
+        _advanceSeat,
+        _enterPlayableTurn,
+      ]);
+    }
   }
 
   bool _checkVictory() {
@@ -6620,7 +6661,7 @@ final class GameKernel {
   }
 
   /// Detached views. Hidden skills and card identities are only in the owner's view.
-  Map<String, Object?> publicView() => {
+  Map<String, Object?> publicView({bool includeStatistics = true}) => {
     'prey': [
       for (final p in _preyModule.cards)
         {
@@ -6639,7 +6680,8 @@ final class GameKernel {
           'alive': unit.alive,
         },
     ],
-    'statistics': statisticsView(includeScores: state.finished),
+    if (includeStatistics)
+      'statistics': statisticsView(includeScores: state.finished),
     'variables': _variableView(),
     'gameId': state.gameId,
     'contentVersion': state.contentVersion,
@@ -6961,11 +7003,17 @@ final class GameKernel {
             if (skill.definition.numberParameter case final parameter?)
               'numberParameter': {
                 'minimum': parameter.minimum,
-                'maximum': actor.defenseLife || parameter.lifeCostPerUnit == 0
-                    ? parameter.maximum
-                    : ((actor.hp - skill.definition.lifeCost) ~/
-                              parameter.lifeCostPerUnit)
-                          .clamp(0, parameter.maximum),
+                'maximum': _patchedSkillNumberMaximum(
+                  actor,
+                  skill.definition,
+                  (_interactionRulesVersion >= 37 && _negateSkills(actor)) ||
+                          actor.defenseLife ||
+                          parameter.lifeCostPerUnit == 0
+                      ? parameter.maximum
+                      : ((actor.hp - skill.definition.lifeCost) ~/
+                                parameter.lifeCostPerUnit)
+                            .clamp(0, parameter.maximum),
+                ),
                 'lifeCostPerUnit': parameter.lifeCostPerUnit,
                 'mpCostPerUnit': parameter.mpCostPerUnit,
                 'countTargets': parameter.countTargets,

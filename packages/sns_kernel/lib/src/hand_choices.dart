@@ -250,7 +250,11 @@ extension _GeneratedChoices on GameKernel {
               (c) =>
                   c.alive &&
                   (!definition.attacks ||
-                      (c != actor && _incomingAttackTargetAllowed(actor, c))),
+                      (c != actor &&
+                          _enemy(actor, c) &&
+                          (_interactionRulesVersion >= 35
+                              ? _generatedAttackTargetAllowed(actor, c)
+                              : _incomingAttackTargetAllowed(actor, c)))),
             )
             .toList();
         if (candidates.isEmpty) {

@@ -223,8 +223,15 @@ extension _AbilityOptions on GameKernel {
     if (!preparing &&
         _preparedOptions.isNotEmpty &&
         identical(_preparedOptions.first.$1, effect)) {
-      select(_preparedOptions.removeFirst().$2);
-      return;
+      final prepared = _preparedOptions.first.$2;
+      if (_conditionMatches(prepared.when, actor, actor)) {
+        _preparedOptions.removeFirst();
+        select(prepared);
+        return;
+      }
+      // A cost choice can become unaffordable while a response window is open.
+      // Discard that stale selection and ask again against the current state.
+      _preparedOptions.removeFirst();
     }
     final options = effect.options
         .where(
