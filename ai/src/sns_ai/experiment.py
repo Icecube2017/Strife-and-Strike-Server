@@ -15,16 +15,18 @@ import gymnasium as gym
 import numpy as np
 import psutil
 from stable_baselines3.common.monitor import Monitor
-from stable_baselines3.common.vec_env import DummyVecEnv, SubprocVecEnv
+from .compact_training import CompactDummyVecEnv, CompactSubprocVecEnv
 
 from .env import StrifeEnv
+from .encoding import EncoderConfig
 from .tasks import CaseSchedule, resolve_cases, scenario_catalog
 from .rewards import reward_config
 
 
 # These files change experiment orchestration, not engine execution or encoding.
 # Legacy models may import across these changes; each new run remains strictly frozen.
-WORKFLOW_SOURCES = frozenset(f'ai/src/sns_ai/{name}.py' for name in ('train', 'evaluate', 'experiment', 'tasks'))
+WORKFLOW_SOURCES = frozenset(f'ai/src/sns_ai/{name}.py' for name in
+                             ('train', 'evaluate', 'experiment', 'tasks', 'release', 'curriculum'))
 
 # Optional self-play code does not execute in legacy fixed-opponent experiments.
 # Existing snapshots containing it still require byte-identical runtime sources.
@@ -33,6 +35,57 @@ SELF_PLAY_BRIDGE_UPGRADE = (
     '2cfef3ddb72dc74bae09632c1aa3c274ac955688fb195e83a2a4974ce354f9b1',
     'e2dfca0f0e2eef7bf746fa686463d05f6ec2aaafe534cd783cce9d1de5fd7303',
 )
+
+# Exact teammate-target legality correction; it preserves the model interface
+# while preventing generated attacks from offering engine-invalid friendly fire.
+GENERATED_ATTACK_TARGET_FIX = {
+    'packages/sns_kernel/lib/src/hand_choices.dart': (
+        'fe41d33f8821f46c07d4835fc40e4c1938aa9c49217f056d0b5a35642e601c07',
+        'b729bcd6533923c8ae714f56e370d8106c56f7bb20ce9f34bd1fe5fb5682d471'),
+    'packages/sns_kernel/lib/src/trait_mechanisms.dart': (
+        'e3bf3dbf199af408cc2a69a191a676f9b0ba0ff57597c6907b4c9561140c363a',
+        '5d227b473ad85607447441a8966215fc5351e89f08f183358903947286e01d03'),
+}
+
+# AI navigation semantics changed; this is NOT an equivalent optimization.
+# Only this exact arena upgrade may evaluate an existing frozen checkpoint.
+# Both seats use it, with unchanged weights, encoding and game cancellation rules.
+PREPARATION_PROGRESS_FIX = {
+    'lib/development/ai/arena.dart': (
+        '381f364ac9957973b4686ab07314bfed77d331a63ab2351b2f5cf1a272417371',
+        'e094efa45cac8a5f33320d9bf4973f8183859caeec12ce3dc3e77c12cae81347'),
+}
+
+# Bounded unused-action opportunities change decisions, not model tensors or
+# production rules. Reevaluate both seats under a newly frozen screening suite.
+# Accept only these reviewed arena predecessors and this exact implementation.
+UNUSED_ACTION_PROGRESS_FIX = {
+    'lib/development/ai/arena.dart': (
+        ('381f364ac9957973b4686ab07314bfed77d331a63ab2351b2f5cf1a272417371',
+         'e094efa45cac8a5f33320d9bf4973f8183859caeec12ce3dc3e77c12cae81347'),
+        'abca85c3a476602dfae2ebcb591e904dab6066ec0e09ab29ed38ebe9b343b23f'),
+}
+
+# Equivalent long-match optimization, validated against the frozen v4 runtime:
+# observations, rewards, candidate order and kernel checkpoints remain identical.
+# Accept only this complete set of audited source versions for existing models.
+LONG_MATCH_SOURCE_UPGRADE = {
+    'packages/sns_kernel/lib/src/engine.dart': (
+        'e46bfa664168ed045f633de83d7c1775af3bf6243ef2ef9f8c32bae2fbae724c',
+        '0c3db4879614d1561e2a8a6b1727a353a3f53473655e7e7a9472f995cae2a3b0'),
+    'packages/sns_kernel/lib/src/ai_decisions.dart': (
+        '410ee8dcd3b252c87e857f9bc4d71bdee91e836a845e06a825c97b20e5a674d3',
+        'a5e5bdda6c985dd7ca9a245ca502b8f6623edd6802d26e132b9e38488d731c58'),
+    'packages/sns_kernel/lib/src/public_skill_modules.dart': (
+        '358b602d396e7ca024eb6a4ff2099f941d1b5fd86cb220bc6f9cafbf97f76c3b',
+        '2c8816d3ed5b55c99e0d53022d419b2e47fdc8da17a64f0d809b9a13628f5859'),
+    'lib/development/ai/learner_session.dart': (
+        '18f6e3406334ff4ed1c6713f5288a129a7b2dc369654eb1769c81003fda46a9d',
+        'eb3b63d13f89bc85d4615c0311fc4f92e9d9e162f4d3d4db7dc84684c813ddee'),
+    'bin/ai_bridge.dart': (
+        '0daf0e10f05e3bb2e937ebb0c40a280d0bc5b9cae32c0fd540b97cb38326db56',
+        'b3bbe8c34b73eab8d4e161b5b8471a8489c28203aafddd85e6a4cd801b45c7fd'),
+}
 
 # Exact audited implementation pairs, not a general exemption for encoder/engine
 # edits. Model compatibility still uses the unchanged numeric schema and registry.
@@ -68,7 +121,9 @@ ADVANCE_SOURCE_UPGRADE = {
 
 # This is a deliberate decision/rule change, not a numerically equivalent
 # transport optimization. Only explicitly reviewed source pairs may opt in.
-DECISION_POLICY_ID = 'legal-progress-v4'
+DECISION_POLICY_ID = 'legal-progress-v6'
+# Historical migration receipts still identify the original v4 upgrade.
+DECISION_POLICY_UPGRADE_ID = 'legal-progress-v4'
 DECISION_POLICY_UPGRADE = {
     'ai/src/sns_ai/bridge.py': (('7509fba491a2c199734dc24cff968596a4927b509f9cab5cdec03411fbac03d3', 'fbd8505aa16c8f0ce3f14a0f413ee047fdf24da103372d6978f06c73524c3b0b'), 'fbd8505aa16c8f0ce3f14a0f413ee047fdf24da103372d6978f06c73524c3b0b'),
     'ai/src/sns_ai/env.py': (('0941e73559463c153a5e1cb0d9a4d3aaa6bc9ab5e7c085dfd63567bce08c61df', 'b4269c2d8cadcc073e7e6eae2285f9395768ddfcf7e48411fbb95d8959ddc8b4', 'd2937894ee1149c1ae105051970de78151a23c770f5835e44736affbacc9fab3'), 'd2937894ee1149c1ae105051970de78151a23c770f5835e44736affbacc9fab3'),
@@ -88,15 +143,71 @@ DECISION_POLICY_UPGRADE = {
     'packages/sns_kernel/lib/src/skill_modules.dart': (('022d06dec315bdeebe34e77a35d06b1a2a3604d62de1ed0552d89b33e15b047f', 'caa759ee2be47e6186c1e96187c8918d1856ac235221520884d7148b72ed24f2'), '022d06dec315bdeebe34e77a35d06b1a2a3604d62de1ed0552d89b33e15b047f'),
 }
 
+# Kept outside user-authored evaluation settings so a report cannot choose the
+# independent clusters used to certify its own result. The values are copied
+# into each run's frozen acceptance-suite asset before training starts.
+ACCEPTANCE_SEEDS = tuple(range(20_000_001, 20_000_021))
+ACCEPTANCE_OPPONENTS = ('rules', 'random', 'snapshot')
+
 
 def implementation_digest(path):
     # Line endings can differ between checkouts; executable statements cannot.
     return hashlib.sha256(path.read_bytes().replace(b'\r\n', b'\n')).hexdigest()
 
 
+def generated_attack_target_fix_pairs(root, run):
+    pairs = {}
+    for name, (before, after) in GENERATED_ATTACK_TARGET_FIX.items():
+        live, frozen = root / name, run / 'source' / name
+        if (not live.is_file() or not frozen.is_file()
+                or implementation_digest(frozen) != before
+                or implementation_digest(live) != after):
+            return {}
+        pairs[name] = {'before': before, 'after': after}
+    return pairs
+
+
+def long_match_source_pairs(root, run):
+    pairs = {}
+    for name, (before, after) in LONG_MATCH_SOURCE_UPGRADE.items():
+        live, frozen = root / name, run / 'source' / name
+        if not live.is_file() or not frozen.is_file():
+            return {}
+        previous = implementation_digest(frozen)
+        if previous not in (before, after) or implementation_digest(live) != after:
+            return {}
+        if previous != after:
+            pairs[name] = {'before': previous, 'after': after}
+    return pairs
+
+
+def preparation_progress_source_pairs(root, run):
+    pairs = {}
+    for name, (before, after) in PREPARATION_PROGRESS_FIX.items():
+        live, frozen = root / name, run / 'source' / name
+        if (not live.is_file() or not frozen.is_file()
+                or implementation_digest(frozen) != before
+                or implementation_digest(live) != after):
+            return {}
+        pairs[name] = {'before': before, 'after': after}
+    return pairs
+
+
+def unused_action_progress_source_pairs(root, run):
+    pairs = {}
+    for name, (accepted, after) in UNUSED_ACTION_PROGRESS_FIX.items():
+        live, frozen = root / name, run / 'source' / name
+        before = implementation_digest(frozen) if frozen.is_file() else None
+        if (before not in accepted or not live.is_file()
+                or implementation_digest(live) != after):
+            return {}
+        pairs[name] = {'before': before, 'after': after}
+    return pairs
+
+
 def runtime_source_pairs(root, run, migration_id=RUNTIME_MIGRATION_ID):
     pairs = {}
-    if migration_id == DECISION_POLICY_ID:
+    if migration_id == DECISION_POLICY_UPGRADE_ID:
         for name, (accepted, after) in DECISION_POLICY_UPGRADE.items():
             live, frozen = root / name, run / 'source' / name
             before = implementation_digest(frozen) if frozen.is_file() else None
@@ -122,12 +233,12 @@ def approved_runtime_migration(root, run):
     if policy_receipt.is_file():
         saved = read_json(policy_receipt)
         checks = saved.get('validation', {})
-        if (saved.get('migrationVersion') != 1 or saved.get('migrationId') != DECISION_POLICY_ID
+        if (saved.get('migrationVersion') != 1 or saved.get('migrationId') != DECISION_POLICY_UPGRADE_ID
                 or saved.get('validated') is not True or saved.get('behaviorEquivalent') is not False
                 or checks.get('verifiedCases') != 3 or checks.get('realTransitions', 0) < 1
                 or not all(checks.get(k) is True for k in (
                     'modelContractUnchanged', 'checkpointBytesUnchanged', 'noTechnicalFailures'))
-                or saved.get('sourcePairs') != runtime_source_pairs(root, run, DECISION_POLICY_ID)):
+                or saved.get('sourcePairs') != runtime_source_pairs(root, run, DECISION_POLICY_UPGRADE_ID)):
             raise ValueError('Invalid decision policy upgrade; run scripts/upgrade_ai_decision_policy.py')
         return saved
     receipt = run / 'runtime-migration.json'
@@ -205,7 +316,12 @@ def validate_config(config):
         raise ValueError("Training and evaluation seed ranges must be disjoint")
     if not config["evaluation"]["seeds"] or any(x not in ("rules", "random") for x in config["evaluation"]["opponents"]):
         raise ValueError("Invalid evaluation suite")
-    reward_config(config.get("reward"))
+    configured_reward = reward_config(config.get('reward'))
+    if configured_reward['mode'] == 'hybrid':
+        if 'discount' in config.get('reward', {}) and configured_reward['discount'] != config['gamma']:
+            raise ValueError('Potential shaping discount must match PPO gamma')
+        config['reward'] = {**configured_reward, 'discount': config['gamma']}
+    EncoderConfig(**config.get('encoder', {}))
     return config
 
 
@@ -219,11 +335,28 @@ def source_files(root):
     return sorted(p for p in files if p.is_file())
 
 
+def evaluation_runtime_identity(root):
+    """Actual evaluator/rules/dependency identity for development report reuse."""
+    from .bridge import find_dart
+    dart = Path(find_dart()).resolve()
+    return {
+        'version': 1,
+        'sources': {p.relative_to(root).as_posix(): implementation_digest(p)
+                    for p in source_files(root)},
+        'python': sys.version,
+        'dartSha256': hashlib.sha256(dart.read_bytes()).hexdigest(),
+        'packages': {name: version(name) for name in
+                     ('numpy', 'torch', 'gymnasium', 'stable-baselines3', 'sb3-contrib')},
+    }
+
+
 def verify_source(root, run, *, allow_workflow_changes=False, runtime_migration=None):
     manifest = read_json(run / "run.json")
+    if manifest.get('numericObservationSchema') != 5 or manifest.get('actionSchema') != 3:
+        raise ValueError('Incompatible model schema: requires numeric observation v5 and action v3; fresh training required')
     if manifest.get("experimentVersion") not in (1, 2):
         raise ValueError("Unsupported experimentVersion")
-    if runtime_migration not in (None, RUNTIME_MIGRATION_ID, ADVANCE_MIGRATION_ID, DECISION_POLICY_ID):
+    if runtime_migration not in (None, RUNTIME_MIGRATION_ID, ADVANCE_MIGRATION_ID, DECISION_POLICY_UPGRADE_ID):
         raise ValueError('Unknown runtime migration')
     receipt = None
     approved_runtime_files = set()
@@ -233,6 +366,11 @@ def verify_source(root, run, *, allow_workflow_changes=False, runtime_migration=
         receipt = approved_runtime_migration(root, run)
         if receipt:
             approved_runtime_files = set(receipt['sourcePairs'])
+    if allow_workflow_changes:
+        approved_runtime_files.update(long_match_source_pairs(root, run))
+        approved_runtime_files.update(generated_attack_target_fix_pairs(root, run))
+        approved_runtime_files.update(preparation_progress_source_pairs(root, run))
+        approved_runtime_files.update(unused_action_progress_source_pairs(root, run))
     workflow_changes = []
     runtime_changes = []
     for name in manifest["sourceFiles"]:
@@ -268,9 +406,66 @@ def verify_source(root, run, *, allow_workflow_changes=False, runtime_migration=
 
 
 def asset_contract(run):
-    return {'content': read_json(run / 'assets/content.json'),
-            'registry': read_json(run / 'assets/definitions.json'),
-            'scenarios': {p.name: read_json(p) for p in sorted((run / 'assets/scenarios').glob('*.json'))}}
+    contract = {'content': read_json(run / 'assets/content.json'),
+                'releaseGates': read_json(run / 'assets/release-gates.json'),
+                'registry': read_json(run / 'assets/definitions.json'),
+                'scenarios': {p.name: read_json(p) for p in sorted((run / 'assets/scenarios').glob('*.json'))}}
+    acceptance_suite = run / 'assets/acceptance-suite.json'
+    if acceptance_suite.is_file():
+        contract['acceptanceSuite'] = read_json(acceptance_suite)
+    return contract
+
+
+def build_acceptance_suite(catalog, config, development_seeds, training_seed_ranges):
+    """Freeze the complete evaluation scope and held-out learner roles pre-training."""
+    seeds = list(ACCEPTANCE_SEEDS)
+    if set(seeds).intersection(development_seeds) or any(
+            low <= seed <= high for seed in seeds for low, high in training_seed_ranges):
+        raise ValueError('Frozen acceptance seeds overlap training or development seeds')
+
+    evaluation = config['evaluation']
+    raw_cases = [{key: value for key, value in case.items()
+                  if key in ('scenarioId', 'learnerId', 'mode')}
+                 for case in evaluation.get('cases', config['cases'])]
+    required_holdout_cases, required_held_out = set(), set()
+    required_seen = set()
+    for scenario_id, spec in catalog.items():
+        if spec['split'] != 'holdout':
+            continue
+        held_out = set(spec['heldOutCharacters'])
+        for learner_id, character_id in spec['characters'].items():
+            if character_id not in held_out:
+                continue
+            required_holdout_cases.add((scenario_id, learner_id))
+            required_held_out.add(character_id)
+            if spec['generalization'] == 'seenMechanisms':
+                required_seen.add(character_id)
+            raw_cases.append({'scenarioId': scenario_id, 'learnerId': learner_id,
+                              'mode': spec['mode']})
+
+    cases = resolve_cases(catalog, raw_cases, unique=True)
+    case_keys = {(case['scenarioId'], case['learnerId']) for case in cases}
+    if not required_holdout_cases <= case_keys:
+        raise ValueError('Frozen acceptance suite does not cover every held-out learner role')
+    if not seeds or not evaluation.get('cases', config['cases']):
+        raise ValueError('Frozen acceptance suite requires cases and independent seeds')
+    settings = {
+        'suiteVersion': evaluation.get('suiteVersion', 1),
+        'cases': cases,
+        'seeds': seeds,
+        'opponents': list(ACCEPTANCE_OPPONENTS),
+        'deterministic': evaluation['deterministic'],
+        'maximumLearnerSteps': evaluation['maximumLearnerSteps'],
+        'maximumKernelDecisions': config['maximumKernelDecisions'],
+        'decisionPolicy': DECISION_POLICY_ID,
+    }
+    return {
+        'acceptanceSuiteVersion': 1,
+        'settings': settings,
+        'requiredHeldOutCases': [list(case) for case in sorted(required_holdout_cases)],
+        'requiredHeldOutCharacters': sorted(required_held_out),
+        'requiredSeenMechanismCharacters': sorted(required_seen),
+    }
 
 
 def prepare_run(root, run, config, parent=None, *, warm_start=None, asset_parent=None):
@@ -288,11 +483,32 @@ def prepare_run(root, run, config, parent=None, *, warm_start=None, asset_parent
         scenario = read_json(path)
         if scenario.get('trainingMode') != 'fullMatch':
             raise ValueError('Training requires production fullMatch scenarios; diagnostic fixtures cannot receive match rewards')
-    catalog = scenario_catalog(scenario_source)
+    content = read_json((asset_parent or parent) / 'assets/content.json') if asset_parent or parent else read_json(root / 'content/content_items.json')
+    catalog = scenario_catalog(scenario_source, content)
     resolved = resolve_cases(catalog, config['cases'])
+    aliases = {key: c.get('wikiId', c['id']) for c in content['characters'] for key in (c['id'], c.get('wikiId', c['id']))}
+    held = {aliases.get(c, c) for c in config.get('heldOutCharacters', [])}
+    held.update(c for spec in catalog.values() for c in spec['heldOutCharacters'])
+    training_characters = {c for case in resolved for c in catalog[case['scenarioId']]['characters'].values()}
+    if imported:
+        training_characters.update(imported['trainingCharacters'])
+    if held.intersection(training_characters):
+        raise ValueError('Character holdout leaked into training or a warm-start/resume ancestor')
+    seed_ranges = {(config['trainingSeedStart'], config['trainingSeedStop'])}
+    development_seeds = set(config['evaluation']['seeds'])
+    if imported:
+        seed_ranges.update(map(tuple, imported['trainingSeedRanges']))
+        development_seeds.update(imported['developmentSeeds'])
+    for case in resolved:
+        spec = catalog[case['scenarioId']]
+        if spec['split'] != 'train' or held.intersection(spec['characters'].values()):
+            raise ValueError('Character holdout leaked into a training seat, ally or opponent')
+    acceptance_suite = build_acceptance_suite(catalog, config, development_seeds, seed_ranges)
     run.mkdir(parents=True, exist_ok=False)
     assets = run / "assets"
     assets.mkdir()
+    gates = parent / 'assets/release-gates.json' if parent and not warm_start else root / 'ai/configs/release-gates.json'
+    shutil.copyfile(gates, assets / 'release-gates.json')
     content_parent = asset_parent or parent
     if content_parent:
         shutil.copyfile(content_parent / 'assets/content.json', assets / 'content.json')
@@ -301,6 +517,7 @@ def prepare_run(root, run, config, parent=None, *, warm_start=None, asset_parent
         shutil.copyfile(root / "content/content_items.json", assets / "content.json")
         shutil.copyfile(root / "ai/configs/definitions.json", assets / "definitions.json")
     shutil.copytree(scenario_source, assets / 'scenarios')
+    write_json(assets / 'acceptance-suite.json', acceptance_suite)
     files = source_files(root)
     names = []
     for source in files:
@@ -309,12 +526,15 @@ def prepare_run(root, run, config, parent=None, *, warm_start=None, asset_parent
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(source, target)
         names.append(name)
-    manifest = {"experimentVersion": 2, "numericObservationSchema": 3, "actionSchema": 2,
+    manifest = {"experimentVersion": 2, "numericObservationSchema": 5, "actionSchema": 3,
         "rulesVersion": "sns-ai-full-match-3", "balanceRevision": "2026-10-30.1",
         "decisionPolicy": DECISION_POLICY_ID,
-        "trainingContract": "full-match-reward-v2", "reward": reward_config(config.get("reward")),
+        "trainingContract": "full-match-potential-reward-v3", "reward": reward_config(config.get("reward")),
         "scope": config.get('taskName', "restricted-four-character-pilot"), "config": copy.deepcopy(config),
         "resolvedCases": resolved, 'caseCatalog': catalog,
+        'trainingCharacters': sorted(training_characters),
+        'trainingSeedRanges': [list(pair) for pair in sorted(seed_ranges)],
+        'developmentSeeds': sorted(development_seeds),
         "sourceFiles": names, "assets": asset_contract(run), "python": sys.version, "pythonExecutable": sys.executable,
         "packages": {p: version(p) for p in ("torch", "stable-baselines3", "sb3-contrib", "gymnasium", "numpy", "psutil")},
         "resumedFrom": str(parent) if parent and not warm_start else None,
@@ -333,6 +553,7 @@ def prepare_run(root, run, config, parent=None, *, warm_start=None, asset_parent
 
 
 def environment(root, run, config, **kwargs):
+    kwargs.setdefault('compact_observations', True)
     env_type = StrifeEnv
     if kwargs.get('opponent') == 'selfPlay' or kwargs.get('opponent_checkpoint'):
         from .self_play import SelfPlayEnv
@@ -342,19 +563,21 @@ def environment(root, run, config, **kwargs):
         scenarios=run / "assets/scenarios", registry=run / "assets/definitions.json",
         maximum_kernel_decisions=config["maximumKernelDecisions"],
         maximum_learner_steps=config["maximumLearnerSteps"],
+        encoder_config=EncoderConfig(**config.get('encoder', {})),
         failure_directory=run / "failures", reward=config.get("reward"), **kwargs)
 
 
 class PilotEnv(gym.Wrapper):
     def __init__(self, root, run, config, worker):
-        self.cases = resolve_cases(scenario_catalog(run / 'assets/scenarios'), config['cases'])
+        self.cases = resolve_cases(scenario_catalog(run / 'assets/scenarios', read_json(run / 'assets/content.json')), config['cases'])
         super().__init__(environment(root, run, config, opponent=config["opponent"]))
         self.config, self.worker, self.episode_index = config, worker, 0
         self.schedule = self._schedule(config['seed'])
 
     def _schedule(self, seed):
         return CaseSchedule(self.cases, seed, self.worker,
-                            self.config['trainingSeedStart'], self.config['trainingSeedStop'])
+                            self.config['trainingSeedStart'], self.config['trainingSeedStop'],
+                            balance_traits=self.config.get('balanceTraits', False))
 
     def reset(self, *, seed=None, options=None):
         if seed is not None:
@@ -370,8 +593,8 @@ class PilotEnv(gym.Wrapper):
         return obs, {**info, **self._case_info()}
 
     def _case_info(self):
-        return {'mode': self.current_case['mode'], 'scenarioId': self.current_case['scenarioId'],
-                'learnerId': self.current_case['learnerId']}
+        return {key: self.current_case[key] for key in
+                ('mode', 'scenarioId', 'learnerId', 'characterId', 'seat', 'split', 'generalization', 'traits')}
 
     def step(self, action):
         obs, reward, terminated, truncated, info = self.env.step(action)
@@ -381,7 +604,7 @@ class PilotEnv(gym.Wrapper):
         return self.env.action_masks()
 
 
-class OwnedSubprocVecEnv(SubprocVecEnv):
+class OwnedSubprocVecEnv(CompactSubprocVecEnv):
     """Bounded shutdown also covers a crashed worker with an unfinished receive."""
     def __init__(self, *args, failure_directory=None, **kwargs):
         self.failure_directory = Path(failure_directory) if failure_directory else None
@@ -452,7 +675,7 @@ def make_vector(root, run, config):
             return Monitor(PilotEnv(root, run, config, index))
         return create
     factories = [factory(i) for i in range(config["workers"])]
-    return DummyVecEnv(factories) if len(factories) == 1 else OwnedSubprocVecEnv(factories, start_method="spawn", failure_directory=run / "failures")
+    return CompactDummyVecEnv(factories) if len(factories) == 1 else OwnedSubprocVecEnv(factories, start_method="spawn", failure_directory=run / "failures")
 
 
 def bundle_paths(model_path):
@@ -462,15 +685,32 @@ def bundle_paths(model_path):
     metadata = read_json(model.parent / "checkpoint.json")
     if metadata.get("checkpointVersion") != 1:
         raise ValueError("Unsupported checkpointVersion")
+    require_model_schema(metadata.get('encoder', {}))
     run = model.parent.parent.parent
     if not model.is_file() or not (run / "run.json").is_file():
         raise ValueError("Expected a complete local experiment checkpoint bundle")
+    if metadata.get('modelSha256') != hashlib.sha256(model.read_bytes()).hexdigest():
+        raise ValueError('Model bytes differ from the published checkpoint metadata')
     return model, run, metadata
 
 
 def check_contract(env, metadata):
+    require_model_schema(metadata.get('encoder', {}))
     if env.encoder.manifest() != metadata["encoder"] or env.encoder.registry.document != metadata["registry"]:
         raise ValueError("Model encoder or definition registry differs")
+
+
+def require_model_schema(encoder):
+    if (encoder.get('numericObservationSchema') != 5 or encoder.get('actionSchema') != 3
+            or encoder.get('candidateFeatureSchema') != 3
+            or encoder.get('policyArchitecture') != 'shared-candidate-scorer-v2'):
+        raise ValueError('Incompatible model schema: requires numeric observation v5, action v3, candidate features v3 and shared-candidate-scorer-v2; '
+                         'legacy slot/paging models require fresh training')
+    rules = encoder.get('ruleFeatures') or {}
+    if (rules.get('version') != 3 or (rules.get('semantics') or {}).get('version') != 1
+            or (rules.get('structuredTrees') or {}).get('version') != 1):
+        raise ValueError('Incompatible model schema: requires rule features v3, semantic complexity v1 and structured rule trees v1; '
+                         'the rule vocabulary and observation widths changed; fresh training is required')
 
 
 def save_checkpoint(model, root, run, encoder, registry, *, self_play_pool=None):
@@ -482,6 +722,10 @@ def save_checkpoint(model, root, run, encoder, registry, *, self_play_pool=None)
     # antivirus/indexing still holds the large ZIP open; incomplete bundles cannot load.
     model.save(target / "model.zip")
     write_json(target / "checkpoint.json", {"checkpointVersion": 1, "numTimesteps": model.num_timesteps,
+        "modelSha256": hashlib.sha256((target / 'model.zip').read_bytes()).hexdigest(),
+        'trainingCharacters': read_json(run / 'run.json')['trainingCharacters'],
+        'trainingSeedRanges': read_json(run / 'run.json')['trainingSeedRanges'],
+        'developmentSeeds': read_json(run / 'run.json')['developmentSeeds'],
         "updates": model._n_updates, "encoder": encoder, "registry": registry,
         **({'selfPlayPool': self_play_pool.document()} if self_play_pool is not None else {})})
     write_json(run / "latest.json", {"model": str(target.relative_to(run) / "model.zip"),

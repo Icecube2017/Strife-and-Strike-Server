@@ -50,9 +50,12 @@ final class AiLearnerSession {
   int opponentDecisions = 0;
   int driverMicroseconds = 0;
 
-  void advance({int? maximumDecisions}) {
+  void advance({int? maximumDecisions, Duration? maximumDuration}) {
     if (maximumDecisions != null && maximumDecisions < 1) {
       throw RangeError('Advance budget must be positive');
+    }
+    if (maximumDuration != null && maximumDuration <= Duration.zero) {
+      throw RangeError('Advance duration must be positive');
     }
     var advanced = 0;
     final timer = Stopwatch()..start();
@@ -67,6 +70,9 @@ final class AiLearnerSession {
         arena.step(d.decisionId, selected.index);
         opponentDecisions++;
         advanced++;
+        // Yield only between complete decisions, preserving policy/RNG order.
+        // Always make progress even when one decision exceeds the time slice.
+        if (maximumDuration != null && timer.elapsed >= maximumDuration) break;
       }
     } catch (error, stack) {
       fail(error, stack);
@@ -80,7 +86,12 @@ final class AiLearnerSession {
     arena.failureStack = '$stack';
   }
 
-  void step(String decisionId, int index, {int? maximumOpponentDecisions}) {
+  void step(
+    String decisionId,
+    int index, {
+    int? maximumOpponentDecisions,
+    Duration? maximumOpponentDuration,
+  }) {
     final d = arena.decision();
     if (d == null ||
         d.actorId != learnerId ||
@@ -94,7 +105,10 @@ final class AiLearnerSession {
     } catch (error, stack) {
       fail(error, stack);
     }
-    advance(maximumDecisions: maximumOpponentDecisions);
+    advance(
+      maximumDecisions: maximumOpponentDecisions,
+      maximumDuration: maximumOpponentDuration,
+    );
   }
 
   Map<String, Object?> frame({int offset = 0, int capacity = 64}) {
@@ -126,7 +140,9 @@ final class AiLearnerSession {
       'terminated': terminated,
       'truncated': arena.truncatedReason != null,
       'reason': arena.truncatedReason,
-      'outcome': terminated ? arena.game.publicView()['outcome'] : null,
+      'outcome': terminated
+          ? arena.game.publicView(includeStatistics: false)['outcome']
+          : null,
       'learnerId': learnerId,
       'learnerTeamId': arena.game.state.players
           .singleWhere((p) => p.id == learnerId)
@@ -141,6 +157,8 @@ final class AiLearnerSession {
         'opponentDecisions': opponentDecisions,
         'driverMicroseconds': driverMicroseconds,
         'ratingMicroseconds': ratingMicroseconds,
+        if (terminated || arena.truncatedReason != null)
+          'evaluation': arena.evaluationMetrics(learnerId),
       },
     };
   }

@@ -1,7 +1,7 @@
 {
   "configVersion": 1,
   "device": "cpu",
-  "workers": 2,
+  "workers": 4,
   "torchThreads": 1,
   "seed": 7,
   "totalDecisionSteps": 100000,

@@ -9,11 +9,12 @@ import signal
 import time
 
 import torch
-from sb3_contrib import MaskablePPO
+from .compact_training import CompactMaskablePPO as MaskablePPO
 from stable_baselines3.common.callbacks import BaseCallback
 from stable_baselines3.common.logger import configure
 
 from .evaluate import evaluate_model
+from .policy import SharedCandidatePolicy
 from .experiment import (TrainingFailure, bundle_paths, check_contract, environment, make_vector,
                          prepare_run, read_json, save_checkpoint, validate_config, verify_source, write_json)
 
@@ -30,7 +31,10 @@ class EpisodeGuard(BaseCallback):
                 raise TrainingFailure(f"Environment failed; rollout rejected. See {self.run / 'failures'}")
             if 'episode' in info:
                 self.episodes.append({**info['episode'], 'reason': info.get('reason'), 'outcome': info.get('outcome'),
-                    **{k: info.get(k) for k in ('mode', 'scenarioId', 'learnerId', 'opponentType', 'opponentPolicy', 'opponentSteps')}})
+                    'gameMetrics': info.get('metrics', {}).get('evaluation'),
+                    'outcomeReward': info.get('outcome_reward'),
+                    **{k: info.get(k) for k in ('mode', 'scenarioId', 'learnerId', 'characterId', 'seat', 'split',
+                                              'generalization', 'traits', 'opponentType', 'opponentPolicy', 'opponentSteps')}})
         return True
 
 
@@ -85,7 +89,7 @@ def train(root, run, config, resume=None, evaluate=True, *, warm_start=None):
             # Begin fresh episodes with a fresh deterministic stream, not repeated parent games.
             model.set_random_seed(config['seed'] + model.num_timesteps)
         else:
-            model = MaskablePPO('MultiInputPolicy', vec, seed=config['seed'], device='cpu',
+            model = MaskablePPO(SharedCandidatePolicy, vec, seed=config['seed'], device='cpu',
                 learning_rate=config['learningRate'], n_steps=config['rolloutSteps'], batch_size=config['batchSize'],
                 n_epochs=config['optimizationEpochs'], gamma=config['gamma'], gae_lambda=config['gaeLambda'],
                 ent_coef=config['entropyCoefficient'], policy_kwargs={'net_arch': dict(pi=config['policyHiddenSizes'], vf=config['policyHiddenSizes'])}, verbose=1)
@@ -119,7 +123,8 @@ def train(root, run, config, resume=None, evaluate=True, *, warm_start=None):
                 latest = save_checkpoint(model, root, run, encoder, registry, self_play_pool=pool)
             if need_eval:
                 checkpoint_meta = read_json(latest.parent / 'checkpoint.json')
-                result = evaluate_model(model, root, run, config, checkpoint_meta)
+                result = evaluate_model(model, root, run, config, checkpoint_meta,
+                    workers=config['workers'], worker_threads=config['torchThreads'])
                 write_json(run / 'evaluations' / f'step-{model.num_timesteps:09d}.json', result)
                 summary = result['summary']
                 if summary['allCompleted'] and result['selectionScore'] > best:
@@ -150,6 +155,26 @@ def train(root, run, config, resume=None, evaluate=True, *, warm_start=None):
         write_json(run / 'summary.json', {'status': status, 'updatesThisRun': updates,
             'wallSeconds': time.perf_counter() - started, 'latestCompleteCheckpoint': str(latest) if latest else None,
             'episodes': guard.episodes, 'modelTrained': updates > 0})
+        def group(key):
+            return {str(value): {'episodes': len(items),
+                    'truncated': sum(e.get('reason') in ('decisionLimit', 'learnerDecisionLimit') for e in items),
+                    'wins': sum(e.get('outcomeReward') == 1 for e in items),
+                    'losses': sum(e.get('outcomeReward') == -1 for e in items),
+                    'meanReturn': sum(e['r'] for e in items) / len(items)}
+                    for value in sorted({e.get(key) for e in guard.episodes}, key=str)
+                    if (items := [e for e in guard.episodes if e.get(key) == value])}
+        write_json(run / 'training-report.json', {'reportVersion': 1, 'status': status,
+            'byCharacter': group('characterId'), 'byMode': group('mode'), 'bySeat': group('seat'),
+            'episodesByTrait': {trait: sum(trait in e.get('traits', []) for e in guard.episodes)
+                for e in guard.episodes for trait in e.get('traits', [])},
+            'byOpponent': group('opponentType'), 'episodes': guard.episodes,
+            'strengthCertified': False, 'reason': 'Training/development data are not independent acceptance'})
+        from .release import record_training
+        if latest:
+            reports = sorted((run / 'evaluations').glob('*.json'))
+            record_training(root, run, latest, trained=updates > 0,
+                            validation_only=config.get('validationOnly', False),
+                            report=reports[-1] if reports else run / 'training-report.json')
 
 
 def main():

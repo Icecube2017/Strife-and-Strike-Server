@@ -1,0 +1,6 @@
+{
+  "minimumSeedClusters": 20,
+  "overallLowerBound": 0.0,
+  "ffaSnapshotLowerBound": 0.02,
+  "holdoutLowerBound": 0.0
+}

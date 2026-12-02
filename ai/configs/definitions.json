@@ -1,6 +1,6 @@
 {
   "registrySchema": 1,
-  "revision": 1,
+  "revision": 2,
   "idScale": 65535,
   "groups": {
     "characters": [
@@ -88,7 +88,14 @@
       "eba61aab-059d-443a-940b-d5e7e8478f56",
       "f0d653ab-49b1-4911-99e2-9bdf56f07258",
       "fd18a91d-0413-4af2-837e-087deae3ee98",
-      "practice"
+      "practice",
+      "1a007e16-0a60-45a6-b2ee-e0cc26536e39",
+      "2c3babff-e056-40f1-b4d6-5e74f84f10cb",
+      "36dbdea0-2199-4dcc-8879-15d7d09ff3db",
+      "b07e71d2-5f8e-481a-a0f4-f38ff6229a31",
+      "b9976ae6-5234-48d7-b0fa-22a16060963c",
+      "bbbf127f-0398-4894-a238-5c267600a2a4",
+      "c02a5872-b017-4ea3-af93-db208793fd3b"
     ],
     "templates": [
       null,
@@ -128,7 +135,10 @@
       "f43b8164-352a-4a0e-9c92-5974211bc789",
       "f4c1a5fb-efdb-42fa-94a5-0dc4eb024d9d",
       "f626bd38-8f30-47da-be09-da2882c791ec",
-      "f656b565-76f0-4f71-9cb2-6e8917dcf4ee"
+      "f656b565-76f0-4f71-9cb2-6e8917dcf4ee",
+      "3368046d-2486-41ee-bbc0-92157047262f",
+      "3584658e-ddfb-4adb-a1a5-9772c75e48bf",
+      "b1a5bde6-7fac-42dd-9da5-325e9e1fc08c"
     ],
     "traits": [
       null,
@@ -239,7 +249,17 @@
       "f680ea2c-1aa9-4d9f-b20d-777ca62cf549",
       "f9f212d3-3bf3-4daa-b3b8-4a75e8833f82",
       "fa7f073d-f1b8-44a3-8030-a23ebc208e72",
-      "ff9da67a-764b-4e9c-ae27-e68ee9c19a2d"
+      "ff9da67a-764b-4e9c-ae27-e68ee9c19a2d",
+      "1e15392d-a1d9-4ec1-9eae-ece7574a9274",
+      "2cffcc6d-4df3-4f5e-b9b8-afddd85a7f0a",
+      "43294639-41e8-4a5b-a7e1-a4725c72d1cb",
+      "71be84a6-2ca4-48b0-9028-840009dee1da",
+      "8ae15bf2-d757-4540-8dd8-5a3616a92280",
+      "92dc0794-ee12-419d-be5e-25c7a8964409",
+      "93f76a73-7322-4da4-bce4-0e7d80ddaf58",
+      "b50e5dd7-e526-4d79-96a5-8378227526eb",
+      "dbe6e7d1-0b1a-4702-9209-5442ad93e616",
+      "de92b40a-40c0-4c8b-873d-5e6ff046abf6"
     ],
     "cards": [
       null,
@@ -392,7 +412,8 @@
       "ef9fd9e1-8f40-4a73-8e51-294b7fd72579",
       "f2e5b5bd-edec-4ef2-848f-2e7c30ebc21d",
       "fb3e11c2-1919-4da4-a098-58f46cfcba53",
-      "fe1f06eb-3227-49a3-a32b-276e4bde079f"
+      "fe1f06eb-3227-49a3-a32b-276e4bde079f",
+      "1fc442dd-5ca7-499d-8515-baf1b9aec4d4"
     ],
     "statuses": [
       null,
@@ -475,7 +496,8 @@
       "status_velocity_surcharge",
       "status_yearning_attack",
       "status_yearning_defense",
-      "vomit_decree_lock"
+      "vomit_decree_lock",
+      "status_reserve_energy"
     ],
     "marks": [
       null,
@@ -490,7 +512,12 @@
       "mark_white_piece",
       "mark_wind",
       "othello_black_piece",
-      "othello_white_piece"
+      "othello_white_piece",
+      "mark_defense_penetration",
+      "mark_emptiness",
+      "mark_karma",
+      "mark_onerous_attack",
+      "mark_onerous_defense"
     ],
     "variables": [
       null,
@@ -529,7 +556,8 @@
       "trait_reversi:othello_steal_amount",
       "trait_utopia_of_upspring:an_shanding_cards_used",
       "trait_utopia_of_upspring:an_shanding_skills_used",
-      "trait_yearning:starcondon_attack_damage"
+      "trait_yearning:starcondon_attack_damage",
+      "trait_shared_track:shen_card_plays"
     ],
     "tags": [
       null,

@@ -10,10 +10,10 @@ import shutil
 import numpy as np
 import torch
 from sb3_contrib import MaskablePPO
-from sb3_contrib.common.maskable.policies import MaskableActorCriticPolicy
+from .policy import SharedCandidatePolicy
 
 from .env import StrifeEnv
-from .experiment import read_json, write_json
+from .experiment import read_json, write_json, bundle_paths, check_contract
 
 
 DEFAULTS = {
@@ -134,6 +134,7 @@ class SelfPlayEnv(StrifeEnv):
         self.opponent_steps = 0
 
     def reset(self, *, seed=None, options=None):
+        self.opponent_histories = {}
         # Separate random stream: opponent inference never consumes learner Torch RNG.
         if seed is None:
             seed = int(self.np_random.integers(1, 2147483646))
@@ -157,9 +158,13 @@ class SelfPlayEnv(StrifeEnv):
             # Protect learner RNG even when DummyVecEnv shares this Python process.
             with torch.random.fork_rng(devices=[]):
                 if self.opponent_checkpoint:
+                    _, _, metadata = bundle_paths(path)
+                    check_contract(self, metadata)
                     self.opponent_policy = MaskablePPO.load(path, device='cpu').policy
                 else:
-                    self.opponent_policy = MaskableActorCriticPolicy.load(path, device='cpu')
+                    self.opponent_policy = SharedCandidatePolicy.load(path, device='cpu')
+            if not isinstance(self.opponent_policy, SharedCandidatePolicy):
+                raise ValueError('Incompatible opponent policy: shared candidate scorer required')
             if (self.opponent_policy.observation_space != self.observation_space
                     or self.opponent_policy.action_space != self.action_space):
                 raise ValueError('Opponent observation/action spaces differ')
@@ -191,43 +196,32 @@ class SelfPlayEnv(StrifeEnv):
             raise
 
     def _opponent_turn(self, frame):
-        offset, navigation_steps = 0, 0
-        while True:
-            decision = frame['decision']
-            actor = decision['actorId']
-            if frame['learnerObservation']['private']['playerId'] != actor:
-                raise ValueError('Opponent received another player observation')
-            observation = self.encoder.encode(frame, offset=offset)
-            pages = (decision['candidateCount'] + self.payload_capacity - 1) // self.payload_capacity
-            # Same paging guard as the learner environment.
-            if navigation_steps >= 2 * pages + 4:
-                observation['action_mask'][1] = 0
-            mask = observation['action_mask'].astype(bool)
-            with torch.no_grad():
-                tensor, _ = self.opponent_policy.obs_to_tensor(observation)
-                distribution = self.opponent_policy.get_distribution(tensor, action_masks=mask)
-                probabilities = distribution.distribution.probs[0].cpu().numpy().astype(np.float64)
-            probabilities[~mask] = 0
-            probabilities /= probabilities.sum()
-            action = (int(np.argmax(probabilities)) if self.settings['deterministic']
-                      else int(self.opponent_rng.choice(len(probabilities), p=probabilities)))
-            self.opponent_steps += 1
-            if action >= 2:
-                return self.bridge.request('selfPlayStep', decisionId=decision['decisionId'],
-                    candidateIndex=offset + action - 2, capacity=self.payload_capacity)
-            navigation_steps += 1
-            offset += self.payload_capacity * (-1 if action == 0 else 1)
-            frame = self.bridge.request('selfPlayDecision', offset=offset, capacity=self.payload_capacity)
+        frame, indices = self._collect_candidates(frame, 'selfPlayDecision')
+        decision = frame['decision']
+        actor = decision['actorId']
+        if frame['learnerObservation']['private']['playerId'] != actor:
+            raise ValueError('Opponent received another player observation')
+        observation = self.encoder.encode(frame, compact=self.compact_observations
+            and hasattr(self.opponent_policy.observation_space, 'candidate_summaries'))
+        self._fill_history(observation, self.opponent_histories.setdefault(actor, []))
+        mask = np.zeros(self.action_space.n, dtype=bool)
+        mask[:len(decision['candidates'])] = True
+        with torch.no_grad():
+            tensor, _ = self.opponent_policy.obs_to_tensor(observation)
+            distribution = self.opponent_policy.get_distribution(tensor, action_masks=mask)
+            probabilities = distribution.distribution.probs[0].cpu().numpy().astype(np.float64)
+        probabilities[~mask] = 0
+        probabilities /= probabilities.sum()
+        action = (int(np.argmax(probabilities)) if self.settings['deterministic']
+                  else int(self.opponent_rng.choice(len(probabilities), p=probabilities)))
+        self.opponent_steps += 1
+        return self.bridge.request('selfPlayStep', decisionId=decision['decisionId'],
+            candidateIndex=indices[action], capacity=self.payload_capacity)
 
     def _page(self):
         if not self.neural_episode:
             return super()._page()
-        decision = self.frame.get('decision')
-        if decision is not None:
-            expected = min(self.payload_capacity, decision['candidateCount'] - self.offset)
-            if decision['candidateOffset'] != self.offset or len(decision['candidates']) != expected:
-                self.frame = self.bridge.request('selfPlayDecision', offset=self.offset,
-                                                 capacity=self.payload_capacity)
+        self.frame, self.candidate_indices = self._collect_candidates(self.frame, 'selfPlayDecision')
 
     def _info(self, **extra):
         return {**super()._info(**extra), 'opponentPolicy': self.selected_identity,
