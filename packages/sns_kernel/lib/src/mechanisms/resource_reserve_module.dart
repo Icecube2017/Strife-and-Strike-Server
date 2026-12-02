@@ -78,7 +78,7 @@ final class ResourceReserveModule {
         .whereType<DiscardReserveRule>()
         .firstOrNull;
     if (rule == null) return false;
-    final cards = actor.hand.where((c) => !c.disabled).toList();
+    final cards = actor.hand.where((c) => c.canDiscard).toList();
     host.discardCards(actor, cards);
     if (cards.isNotEmpty) {
       host.emit('cardsDiscarded', {

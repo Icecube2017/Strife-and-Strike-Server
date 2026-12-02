@@ -751,6 +751,7 @@ extension _TriggerEngine on GameKernel {
     try {
       while (!_triggerInProgress && state.choice == null) {
         _refillReserveHands();
+        if (_openQueuedCardPromotion()) break;
         if (_triggerQueue.isEmpty) break;
         final entry = _triggerQueue.removeFirst();
         if (!_stillEligible(entry) ||

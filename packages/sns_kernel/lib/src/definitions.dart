@@ -317,6 +317,7 @@ final class EffectValue {
     this.statusId,
     this.summonKind,
     this.tags = const [],
+    this.discardableOnly = false,
     this.markId,
     this.markFromSelf = true,
     this.perIntensity = false,
@@ -343,6 +344,7 @@ final class EffectValue {
   final String? statusId;
   final String? summonKind;
   final List<String> tags;
+  final bool discardableOnly;
   final String? markId;
   final bool markFromSelf;
   final bool perIntensity;
@@ -954,6 +956,7 @@ final class TraitDefinition {
     this.attackFormula,
     this.attackOverflowPenetration,
     this.handReserve,
+    this.handCardPromotion,
     this.incomingAttack,
     this.incomingAttackTargetWhen,
     this.blocksGroupEffects = false,
@@ -1076,6 +1079,7 @@ final class TraitDefinition {
   final AttackFormula? attackFormula;
   final AttackOverflowPenetration? attackOverflowPenetration;
   final HandReserveRule? handReserve;
+  final HandCardPromotion? handCardPromotion;
   final IncomingAttackRule? incomingAttack;
   final ConditionDefinition? incomingAttackTargetWhen;
   final bool blocksGroupEffects;
@@ -1559,6 +1563,16 @@ final class GenerateChosenCard extends EffectDefinition {
 
 enum CardDestination { discard, hand, deck }
 
+enum CardOperation { use, acquire, discard }
+
+const allCardOperations = {
+  CardOperation.use,
+  CardOperation.acquire,
+  CardOperation.discard,
+};
+
+enum CardRestrictionZone { hand, staging }
+
 final class ChooseCards extends EffectDefinition {
   const ChooseCards({
     required this.minimum,
@@ -1792,6 +1806,14 @@ final class DiceContest extends EffectDefinition {
 
 enum CardResponse { dodge, counterDodge }
 
+final class HandCardPromotion {
+  HandCardPromotion(this.cardId, Iterable<String> choices)
+    : choices = List.unmodifiable(choices);
+
+  final String cardId;
+  final List<String> choices;
+}
+
 final class CardDefinition {
   CardDefinition({
     required this.id,
@@ -1800,6 +1822,10 @@ final class CardDefinition {
     this.mpCost = 1,
     this.mirrorCardId,
     this.actionCostBonus = 0,
+    this.discardable = true,
+    this.passAtTurnEnd = false,
+    this.extraAttackTargets = 0,
+    this.copyRecentPositiveStatus = false,
     this.attacks = true,
     this.isLimited = false,
     Set<String> attacksWithCardIds = const {},
@@ -1813,7 +1839,9 @@ final class CardDefinition {
     this.defenseMultiplier = 1,
     this.finalDamageBonus = 0,
     this.finalDamageMultiplier = 1,
+    this.reinforcedFinalDamageMultiplier,
     this.diceSides,
+    this.diceSidesBonus = 0,
     this.reinforcedDiceSides,
     this.diceBonus = 0,
     this.ignoreDefense = false,
@@ -1834,6 +1862,10 @@ final class CardDefinition {
   final List<EffectDefinition> onHit;
   final int mpCost;
   final int actionCostBonus;
+  final bool discardable;
+  final bool passAtTurnEnd;
+  final int extraAttackTargets;
+  final bool copyRecentPositiveStatus;
   final List<AttackModifier> attackModifiers;
   final bool attacks;
 
@@ -1849,7 +1881,9 @@ final class CardDefinition {
   final double defenseMultiplier;
   final int finalDamageBonus;
   final double finalDamageMultiplier;
+  final double? reinforcedFinalDamageMultiplier;
   final int? diceSides;
+  final int diceSidesBonus;
   final int? reinforcedDiceSides;
   final int diceBonus;
   final bool ignoreDefense;
@@ -2052,10 +2086,13 @@ final class MarkDefinition {
     this.group,
     this.groupLimit,
     this.clearAtRoundStart = false,
+    this.clearAtHolderTurnStart = false,
+    this.clearWhenSourceTraitsBlocked = false,
     this.modifiersPerCount = const {},
     this.countStep = 1,
     this.turnStartMpPerStep = 0,
     this.discardDecayPerCard = 0,
+    this.turnEnd = const [],
   });
   final String id;
   final int? maxCount;
@@ -2065,10 +2102,13 @@ final class MarkDefinition {
   final String? group;
   final int? groupLimit;
   final bool clearAtRoundStart;
+  final bool clearAtHolderTurnStart;
+  final bool clearWhenSourceTraitsBlocked;
   final Map<Stat, int> modifiersPerCount;
   final int countStep;
   final int turnStartMpPerStep;
   final int discardDecayPerCard;
+  final List<EffectDefinition> turnEnd;
 
   int completedSteps(int count) => count ~/ countStep;
 }
@@ -2665,11 +2705,13 @@ final class DisableHandCards extends EffectDefinition {
   const DisableHandCards({
     this.count = 2,
     this.rounds = 1,
+    this.operations = allCardOperations,
     this.otherwise = const [],
     EffectTarget target = EffectTarget.selected,
   }) : super(target);
   final int count;
   final int rounds;
+  final Set<CardOperation> operations;
   final List<EffectDefinition> otherwise;
 }
 

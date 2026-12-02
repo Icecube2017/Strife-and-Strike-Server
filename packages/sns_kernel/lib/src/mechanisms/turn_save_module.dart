@@ -63,7 +63,10 @@ final class TurnSaveModule {
       .whereType<TurnSaveRule>()
       .firstOrNull;
 
-  bool restore(CharacterInstance actor) {
+  bool restore(
+    CharacterInstance actor, {
+    bool respectDiscardRestrictions = false,
+  }) {
     final rule = _rule(actor);
     final save = _saves[actor.instanceId];
     if (rule == null ||
@@ -99,22 +102,36 @@ final class TurnSaveModule {
     }
     host.emit('saveRestored', {'actorId': actor.instanceId, 'saveId': save.id});
     if (rule.restoreHand) {
-      host.enqueueFirst(() => restoreHandCount(actor, save.handCount));
+      host.enqueueFirst(
+        () => _restoreHandCount(
+          actor,
+          save.handCount,
+          respectDiscardRestrictions,
+        ),
+      );
     }
     return true;
   }
 
-  void restoreHandCount(CharacterInstance actor, int count) {
+  void _restoreHandCount(
+    CharacterInstance actor,
+    int count,
+    bool respectDiscardRestrictions,
+  ) {
     if (!actor.alive) return;
     if (actor.hand.length < count) {
       host.draw(actor, count - actor.hand.length);
       return;
     }
     if (actor.hand.length == count) return;
+    final discardable = actor.hand
+        .where((c) => !respectDiscardRestrictions || c.canDiscard)
+        .toList();
+    if (discardable.isEmpty) return;
     host.choose(
       actor,
       [
-        for (final c in actor.hand)
+        for (final c in discardable)
           {
             'action': 'restoreDiscard',
             'instanceId': c.instanceId,
@@ -122,7 +139,7 @@ final class TurnSaveModule {
           },
       ],
       (o) {
-        final card = actor.hand.singleWhere(
+        final card = discardable.singleWhere(
           (c) => c.instanceId == o['instanceId'],
         );
         host.discardCard(actor, card);
@@ -133,7 +150,7 @@ final class TurnSaveModule {
         });
         host.sequence([
           host.drainTriggers,
-          () => restoreHandCount(actor, count),
+          () => _restoreHandCount(actor, count, respectDiscardRestrictions),
         ]);
       },
     );

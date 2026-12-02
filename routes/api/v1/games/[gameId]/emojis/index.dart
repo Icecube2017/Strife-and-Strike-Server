@@ -11,9 +11,14 @@ Future<Response> onRequest(RequestContext context, String gameId) async {
     final body = await context.request.json();
     if (body case {'emojiId': final String id}) {
       final service = context.read<GameService>();
-      final playerId = context.read<AuthenticatedUser>().id.toString();
+      final user = context.read<AuthenticatedUser>();
       await service.ensureGameLoaded(gameId);
-      service.sendEmoji(gameId, playerId, id);
+      service.sendEmoji(
+        gameId,
+        user.id.toString(),
+        id,
+        displayName: user.displayName,
+      );
       return Response.json(body: {'success': true});
     }
     throw const FormatException('Expected emojiId');

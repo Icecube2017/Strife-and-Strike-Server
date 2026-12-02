@@ -131,6 +131,13 @@ final class ExecutableContent {
           openingSkillBonus: _integer(d, 'openingSkillBonus'),
           attackDiceBonusValue: _value(d, 'attackDiceBonusValue'),
           handReserve: _handReserve(d['handReserve'] as _Json?),
+          handCardPromotion: switch (d['handCardPromotion']) {
+            final _Json rule => HandCardPromotion(
+              rule['cardId'] as String,
+              _strings(rule, 'choices'),
+            ),
+            _ => null,
+          },
           attackOverflowPenetration: d['attackOverflowPenetration'] == null
               ? null
               : _attackOverflowPenetration(
@@ -281,6 +288,10 @@ final class ExecutableContent {
           onHit: _effects(d, 'onHit'),
           mpCost: _integer(d, 'mpCost', 1),
           actionCostBonus: _integer(d, 'actionCostBonus'),
+          discardable: d['discardable'] as bool? ?? true,
+          passAtTurnEnd: _bool(d, 'passAtTurnEnd'),
+          extraAttackTargets: _integer(d, 'extraAttackTargets'),
+          copyRecentPositiveStatus: _bool(d, 'copyRecentPositiveStatus'),
           attackModifiers: _rows(
             d,
             'attackModifiers',
@@ -300,7 +311,10 @@ final class ExecutableContent {
           defenseMultiplier: _number(d, 'defenseMultiplier', 1),
           finalDamageBonus: _integer(d, 'finalDamageBonus'),
           finalDamageMultiplier: _number(d, 'finalDamageMultiplier', 1),
+          reinforcedFinalDamageMultiplier:
+              (d['reinforcedFinalDamageMultiplier'] as num?)?.toDouble(),
           diceSides: d['diceSides'] as int?,
+          diceSidesBonus: _integer(d, 'diceSidesBonus'),
           reinforcedDiceSides: d['reinforcedDiceSides'] as int?,
           diceBonus: _integer(d, 'diceBonus'),
           ignoreDefense: _bool(d, 'ignoreDefense'),
@@ -425,10 +439,16 @@ final class ExecutableContent {
           group: d['group'] as String?,
           groupLimit: d['groupLimit'] as int?,
           clearAtRoundStart: _bool(d, 'clearAtRoundStart'),
+          clearAtHolderTurnStart: _bool(d, 'clearAtHolderTurnStart'),
+          clearWhenSourceTraitsBlocked: _bool(
+            d,
+            'clearWhenSourceTraitsBlocked',
+          ),
           modifiersPerCount: _stats(d, 'modifiersPerCount'),
           countStep: _integer(d, 'countStep', 1),
           turnStartMpPerStep: _integer(d, 'turnStartMpPerStep'),
           discardDecayPerCard: _integer(d, 'discardDecayPerCard'),
+          turnEnd: _effects(d, 'turnEnd'),
         ),
       ),
       statuses: _rows(root, 'statuses').map(
@@ -703,6 +723,7 @@ EffectValue? _value(_Json d, [String key = 'value']) {
       v,
       v['field'] == 'stagingCardCount' ? 'stagingTags' : 'tags',
     ),
+    discardableOnly: _bool(v, 'discardableOnly'),
     counter: v['counter'] as String?,
     variable: v['variable'] as String?,
     variableKey: v['variableKey'] as String?,
@@ -723,6 +744,15 @@ EffectValue? _value(_Json d, [String key = 'value']) {
     subject: subject,
     factor: _number(v, 'factor', 1),
   );
+}
+
+Set<CardOperation> _cardOperations(_Json json) {
+  if (!json.containsKey('operations')) return allCardOperations;
+  final operations = _strings(json, 'operations');
+  if (operations.isEmpty) {
+    throw const FormatException('Card restriction requires operations');
+  }
+  return operations.map(CardOperation.values.byName).toSet();
 }
 
 ConditionDefinition? _condition(Object? value) {
@@ -944,6 +974,9 @@ List<EffectDefinition> _effects(_Json d, String key) => _rows(d, key).map((e) {
       tags: op == 'restrictTags' || op == 'clearCardTagRestriction',
       remove: op == 'unlockCards' || op == 'clearCardTagRestriction',
       query: _cardQuery(e['query'] as _Json? ?? {}),
+      zone: CardRestrictionZone.values.byName(e['zone'] as String? ?? 'hand'),
+      operations: _cardOperations(e),
+      stagingTag: e['stagingTag'] as String?,
       tagNames: _strings(e, 'tags'),
       ids: _strings(e, 'ids'),
       selection: e['selection'] as String?,
@@ -1185,6 +1218,7 @@ List<EffectDefinition> _effects(_Json d, String key) => _rows(d, key).map((e) {
     'disableHandCards' => DisableHandCards(
       count: _integer(e, 'count', 2),
       rounds: _integer(e, 'rounds', 1),
+      operations: _cardOperations(e),
       otherwise: _effects(e, 'otherwise'),
       target: target,
     ),

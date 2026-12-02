@@ -96,16 +96,56 @@ extension _StatusMarkEngine on GameKernel {
 
   void _clearRoundMarks(CharacterInstance holder) {
     for (final mark in holder.marks.toList()) {
-      if (!mark.definition.clearAtRoundStart) continue;
-      _modifyMark(
-        mark.sourceId == null ? holder : _character(mark.sourceId!),
-        holder,
-        ModifyMark(mark.definition.id, amount: 0, set: true),
-        1,
-        preserveSource: true,
-        originalSourceId: mark.sourceId,
-      );
+      if (mark.definition.clearAtRoundStart) _clearMark(holder, mark);
     }
+  }
+
+  void _clearTurnStartMarks(CharacterInstance holder) {
+    final marks = holder.marks
+        .where((mark) => mark.definition.clearAtHolderTurnStart)
+        .toList();
+    if (marks.isEmpty) return;
+    state
+      ..phase = GamePhase.start
+      ..extraTurn = false;
+    for (final mark in marks) {
+      _clearMark(holder, mark);
+    }
+  }
+
+  void _clearMarksOfBlockedTraits(CharacterInstance source) {
+    // A queued application must not return if the source recovers before
+    // the current batch of effects finishes.
+    _triggerQueue.removeWhere(
+      (entry) =>
+          entry.owner == source &&
+          entry.trait != null &&
+          _walkEffects(entry.definition.effects).whereType<ModifyMark>().any(
+            (effect) =>
+                catalog.marks[effect.markId]?.clearWhenSourceTraitsBlocked ??
+                false,
+          ),
+    );
+    for (final player in state.players) {
+      final holder = player.character;
+      for (final mark in holder.marks.toList()) {
+        if (mark.sourceId == source.instanceId &&
+            mark.definition.clearWhenSourceTraitsBlocked) {
+          _clearMark(holder, mark);
+        }
+      }
+    }
+  }
+
+  void _clearMark(CharacterInstance holder, MarkInstance mark) {
+    _modifyMark(
+      mark.sourceId == null ? holder : _character(mark.sourceId!),
+      holder,
+      ModifyMark(mark.definition.id, amount: 0, set: true),
+      1,
+      preserveSource: true,
+      originalSourceId: mark.sourceId,
+    );
   }
 
   void _recoverMarkMpAtTurnStart(CharacterInstance actor) {
@@ -132,6 +172,25 @@ extension _StatusMarkEngine on GameKernel {
         originalSourceId: mark.sourceId,
       );
     }
+  }
+
+  void _settleTurnEndMarks(CharacterInstance holder) {
+    final scheduled = holder.marks
+        .where((mark) => mark.definition.turnEnd.isNotEmpty)
+        .toList();
+    _flowSteps([
+      for (final mark in scheduled)
+        () {
+          if (holder.alive && holder.marks.contains(mark)) {
+            _runAbility(
+              holder,
+              [holder.instanceId],
+              mark.definition.turnEnd,
+              () {},
+            );
+          }
+        },
+    ]);
   }
 
   int _modifyMark(

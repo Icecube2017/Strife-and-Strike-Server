@@ -43,6 +43,13 @@ extension _ContentExtensions on GameKernel {
       }
       if (e.rounds < 1 ||
           e.rounds > 1000000 ||
+          e.operations.isEmpty ||
+          (e.tags || e.remove) &&
+              e.operations.length != allCardOperations.length ||
+          e.tags && e.zone != CardRestrictionZone.hand ||
+          e.stagingTag != null &&
+              (e.zone != CardRestrictionZone.staging ||
+                  e.stagingTag!.isEmpty) ||
           !{
             DurationClock.globalRound,
             DurationClock.anchoredRound,
@@ -703,6 +710,7 @@ extension _ContentExtensions on GameKernel {
     String? tag,
     required int rounds,
     required DurationClock clock,
+    Set<CardOperation> operations = allCardOperations,
   }) {
     final list = card?.restrictions ?? owner.tagRestrictions;
     if (list.length >= 128) throw StateError('Too many source restrictions');
@@ -710,6 +718,7 @@ extension _ContentExtensions on GameKernel {
       state.id('restriction'),
       source.instanceId,
       tag: tag,
+      operations: operations,
       anchor: clock == DurationClock.anchoredRound
           ? _newAnchorExpiry(rounds)
           : null,
@@ -810,7 +819,18 @@ extension _ContentExtensions on GameKernel {
           }
         }
       } else {
-        for (final card in target.hand.where(
+        final cards = switch (e.zone) {
+          CardRestrictionZone.hand => target.hand,
+          CardRestrictionZone.staging =>
+            state.cardCustody.staging
+                .where(
+                  (s) =>
+                      s.holderId == target.instanceId &&
+                      (e.stagingTag == null || s.tags.contains(e.stagingTag)),
+                )
+                .map((s) => s.held.card),
+        };
+        for (final card in cards.where(
           (c) => _matchesCard(c, e.query, actor, target),
         )) {
           final was = card.disabled;
@@ -836,18 +856,19 @@ extension _ContentExtensions on GameKernel {
               card: card,
               rounds: e.rounds,
               clock: e.clock,
+              operations: e.operations,
             );
             restrictionIds.add(added.id);
             ids.add(card.instanceId);
           }
           _refreshCardRestrictionSummary(card);
-          if (was && !card.disabled) {
+          if (e.zone == CardRestrictionZone.hand && was && !card.disabled) {
             _event('handCardEnabled', {
               'ownerId': target.instanceId,
               'count': 1,
             });
           }
-          if (!was && card.disabled) {
+          if (e.zone == CardRestrictionZone.hand && !was && card.disabled) {
             _event('handCardsDisabled', {
               'sourceId': source.instanceId,
               'targetId': target.instanceId,

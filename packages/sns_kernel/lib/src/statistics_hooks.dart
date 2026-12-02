@@ -738,18 +738,22 @@ extension _StatisticsHooks on GameKernel {
               trait.activeUses < a.maxUsesPerRound!) &&
           (actor.noMp || actor.mp >= _traitMpCost(actor, a)) &&
           (!a.requireFullMp || actor.mp >= actor.value(Stat.maxMp)) &&
-          actor.hand.where((c) => !c.disabled).length >= a.discardCount &&
+          actor.hand.where((c) => c.canDiscard).length >= a.discardCount &&
           _canPayMarks(actor, a.markCosts),
     );
   }
 
-  int _scoreAvailableDraw(int requested) => requested.clamp(
-    0,
-    state.drawPile.length +
-        (rules.emptyDeckPolicy == EmptyDeckPolicy.recycleDiscards
-            ? state.discardPile.length
-            : 0),
-  );
+  int _scoreAvailableDraw(int requested) {
+    if (requested <= 0) return 0;
+    final draw = state.drawPile.where(_canDrawCard).take(requested).length;
+    if (draw == requested ||
+        rules.emptyDeckPolicy != EmptyDeckPolicy.recycleDiscards) {
+      return draw;
+    }
+    return draw +
+        state.discardPile.where(_canDrawCard).take(requested - draw).length;
+  }
+
   void _scoreBlockedDrawPhase(CharacterInstance actor, int amount) {
     _performance.blockedResource(
       actor,
@@ -759,11 +763,15 @@ extension _StatisticsHooks on GameKernel {
     );
   }
 
-  void _scoreBlockedNaturalMp(CharacterInstance actor) {
+  void _scoreBlockedNaturalMp(
+    CharacterInstance actor, {
+    bool advanceFromExtraTurn = false,
+  }) {
     if (_statisticsRulesVersion < 2 ||
         !actor.alive ||
         actor.noMp ||
-        _skipOpeningMpRecovery(actor.race.regenPhase)) {
+        (!advanceFromExtraTurn &&
+            _skipOpeningMpRecovery(actor.race.regenPhase))) {
       return;
     }
     final race = actor.race;

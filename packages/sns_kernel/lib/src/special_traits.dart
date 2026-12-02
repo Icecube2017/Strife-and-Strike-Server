@@ -18,7 +18,7 @@ final class _ObservedAction {
   final int start;
   final bool recordable;
   final bool countsAsAction;
-  final int paidMp;
+  int paidMp;
   List<CardInstance>? playedCards;
   final Set<String> declaredHandCards;
   Map<String, int> cardTagCounts = const {};
@@ -31,8 +31,9 @@ extension _SpecialTraits on GameKernel {
   void _mechanismChoice(
     CharacterInstance actor,
     List<Map<String, Object?>> options,
-    void Function(Map<String, Object?>) resolve,
-  ) {
+    void Function(Map<String, Object?>) resolve, {
+    Map<String, Object?>? source,
+  }) {
     final player = state.players.firstWhere((p) => p.character == actor);
     final entries = [
       for (final option in options) {'optionId': state.id('option'), ...option},
@@ -42,6 +43,7 @@ extension _SpecialTraits on GameKernel {
       playerId: player.id,
       kind: ChoiceKind.mechanism,
       options: entries,
+      details: {if (source != null) 'source': source},
     );
     _choiceContinuation = (id) =>
         resolve(entries.singleWhere((o) => o['optionId'] == id));
@@ -109,7 +111,7 @@ extension _SpecialTraits on GameKernel {
         _blocked(actor, (s) => s.blockTraits)) {
       return;
     }
-    final cards = actor.hand.where((c) => !c.disabled).toList();
+    final cards = actor.hand.where((c) => c.canDiscard).toList();
     if (cards.isEmpty) return;
     _mechanismChoice(
       actor,
@@ -411,7 +413,9 @@ extension _SpecialTraits on GameKernel {
         .toList();
     final highest = others.fold(0, (n, c) => c.hp > n ? c.hp : n);
     final candidates = others
-        .where((c) => c.hp == highest && c.hand.any((card) => !card.disabled))
+        .where(
+          (c) => c.hp == highest && c.hand.any((card) => card.canBeAcquired),
+        )
         .toList();
     _mechanismChoice(
       actor,
@@ -431,10 +435,10 @@ extension _SpecialTraits on GameKernel {
           return;
         }
         final owner = _character(o['targetId']! as String);
-        final available = owner.hand.where((c) => !c.disabled).length;
+        final available = owner.hand.where((c) => c.canBeAcquired).length;
         final takeCount = actor.idleTakeCount.clamp(0, available);
         for (var i = 0; i < takeCount; i++) {
-          final cards = owner.hand.where((c) => !c.disabled).toList();
+          final cards = owner.hand.where((c) => c.canBeAcquired).toList();
           if (cards.isEmpty) return;
           final card = cards[_nextInt(cards.length)];
           final before = actor.hand.length;
@@ -452,7 +456,7 @@ extension _SpecialTraits on GameKernel {
             1,
             resource: StatisticsResource.hand,
           );
-          _handCountIncreased(actor, before, source: owner);
+          _handCountIncreased(actor, before, source: owner, cards: [card]);
           _event('cardsLost', {'actorId': owner.instanceId, 'count': 1});
           _event('cardTaken', {
             'actorId': actor.instanceId,

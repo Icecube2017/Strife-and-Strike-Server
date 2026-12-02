@@ -282,10 +282,7 @@ extension _ResponseEngine on GameKernel {
 
   int _remainingCardDice(PendingResolution pending) =>
       pending.forcedDiceSides ??
-      pending.cards.fold<int>(
-        pending.baseDiceSides,
-        (sides, c) => _cardDiceSides(c) ?? sides,
-      );
+      _cardAttackDiceSides(pending.baseDiceSides, pending.cards);
 
   int _responseMinTargets(SkillDefinition skill) {
     final selected = skill.effects.any(
@@ -738,6 +735,7 @@ extension _ResponseEngine on GameKernel {
               pending.targets = List.unmodifiable([
                 player.character.instanceId,
               ]);
+              pending.extraCardTargets = 0;
               _attackCaps[pending.id] = _AttackCap(player.character, effect);
               _event('attackRedirected', {
                 'actorId': player.character.instanceId,
@@ -770,6 +768,17 @@ extension _ResponseEngine on GameKernel {
                   (c) => c.instanceId != command.cardInstanceId,
                 ),
               );
+              final extraTargets = _extraCardAttackTargets(pending.cards);
+              if (extraTargets < pending.extraCardTargets) {
+                pending.targets = List.unmodifiable(
+                  pending.targets.take(
+                    pending.targets.length -
+                        pending.extraCardTargets +
+                        extraTargets,
+                  ),
+                );
+                pending.extraCardTargets = extraTargets;
+              }
               _performance.countered(
                 player.character,
                 _player(pending.actorId).character,

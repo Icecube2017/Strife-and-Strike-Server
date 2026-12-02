@@ -307,8 +307,19 @@ class GameService {
     String gameId, {
     bool includeEmojis = false,
   }) => _kernel.subscribe(gameId, includeEmojis: includeEmojis);
-  void sendEmoji(String gameId, String playerId, String emojiId) =>
-      _kernel.sendEmoji(gameId, playerId, emojiId);
+  void sendEmoji(
+    String gameId,
+    String playerId,
+    String emojiId, {
+    required String displayName,
+  }) => _kernel.sendEmoji(
+    gameId,
+    playerId,
+    emojiId,
+    spectatorName: _rooms.isSpectatorForGame(gameId, playerId)
+        ? displayName
+        : null,
+  );
   bool canReceiveEmojis(String gameId, String playerId) =>
       _rooms.isSpectatorForGame(gameId, playerId) ||
       _kernel.isGamePlayer(gameId, playerId);

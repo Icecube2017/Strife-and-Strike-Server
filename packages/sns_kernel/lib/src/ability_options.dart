@@ -179,7 +179,8 @@ extension _AbilityOptions on GameKernel {
       return first.optional ||
           state.discardPile.any(
             (c) =>
-                !c.disabled && _matchesCard(c, first.cardQuery, actor, actor),
+                c.canBeAcquired &&
+                _matchesCard(c, first.cardQuery, actor, actor),
           );
     }
     if (first is ChooseEffect && first.kind == ChoiceKind.deckCard) {

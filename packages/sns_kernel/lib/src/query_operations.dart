@@ -406,7 +406,15 @@ extension _QueryOperations on GameKernel {
     final recipient = recipients?.single;
     final subject = owners.firstOrNull ?? actor;
     final candidates = _queryCards(e.zone, owners)
-        .where((c) => !c.disabled && _matchesCard(c, e.query, actor, subject))
+        .where(
+          (c) =>
+              (e.copy
+                  ? c.canBeAcquired &&
+                        (e.destination != CardDestination.discard ||
+                            c.definition.discardable)
+                  : c.canMoveTo(e.destination)) &&
+              _matchesCard(c, e.query, actor, subject),
+        )
         .toList();
     final count = e.amount == null
         ? candidates.length
@@ -445,6 +453,7 @@ extension _QueryOperations on GameKernel {
       throw StateError('This card zone can only be copied');
     }
     final before = recipient?.hand.length ?? 0;
+    final acquired = <CardInstance>[];
     for (final source in cards) {
       final card = e.copy
           ? CardInstance(state.id('card'), source.definition)
@@ -456,6 +465,7 @@ extension _QueryOperations on GameKernel {
       switch (e.destination) {
         case CardDestination.hand:
           recipient!.hand.add(card);
+          acquired.add(card);
           _performance.resourceChange(
             actor,
             recipient,
@@ -474,7 +484,7 @@ extension _QueryOperations on GameKernel {
       }
     }
     if (recipient != null) {
-      _handCountIncreased(recipient, before, source: actor);
+      _handCountIncreased(recipient, before, source: actor, cards: acquired);
     }
   }
 }

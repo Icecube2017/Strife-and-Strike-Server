@@ -136,7 +136,7 @@ extension _CardEffects on GameKernel {
       }
       final card = cards[index];
       _discardedCount = _cardDiscardCounts[card.instanceId] ?? 0;
-      _runAbility(
+      void runEffects() => _runAbility(
         actor,
         targets,
         _withCardStackFactor(
@@ -161,6 +161,15 @@ extension _CardEffects on GameKernel {
         ),
         cards: cards,
       );
+      if (phase == EffectPhase.resolve &&
+          targets.isNotEmpty &&
+          card.definition.copyRecentPositiveStatus &&
+          !card.effectsReplaced &&
+          !_cardSuppressed(actor, card)) {
+        _copyRecentCardStatus(actor, targets.first, card, runEffects);
+      } else {
+        runEffects();
+      }
     }
 
     run(0, EffectPhase.ruleSetup);
@@ -307,7 +316,7 @@ extension _CardEffects on GameKernel {
               in state.discardPile
                   .where(
                     (c) =>
-                        !c.disabled &&
+                        c.canBeAcquired &&
                         _matchesCard(c, effect.cardQuery, actor, target),
                   )
                   .toList()) {
@@ -317,7 +326,7 @@ extension _CardEffects on GameKernel {
                 'definitionId': card.definition.id,
               },
               () {
-                if (!state.discardPile.remove(card)) {
+                if (!card.canBeAcquired || !state.discardPile.remove(card)) {
                   _event('cardRetrievalSkipped', {
                     'instanceId': card.instanceId,
                   });
@@ -331,7 +340,7 @@ extension _CardEffects on GameKernel {
                   1,
                   resource: StatisticsResource.hand,
                 );
-                _handCountIncreased(actor, before);
+                _handCountIncreased(actor, before, cards: [card]);
                 _event('cardRetrieved', {
                   'actorId': actor.instanceId,
                   'instanceId': card.instanceId,
@@ -352,7 +361,7 @@ extension _CardEffects on GameKernel {
                 1,
                 resource: StatisticsResource.hand,
               );
-              _handCountIncreased(actor, before);
+              _handCountIncreased(actor, before, cards: [card]);
               _event('cardCopied', {
                 'actorId': actor.instanceId,
                 'instanceId': card.instanceId,
@@ -400,8 +409,12 @@ extension _CardEffects on GameKernel {
           // Opaque options must not preserve a known hand order for a blind choice.
           final canSeeCards = effect.reveal || identical(chooser, target);
           if (!canSeeCards) _shuffle(hand);
+          bool eligible(CardInstance card) =>
+              effect.kind == ChoiceKind.discardCard
+              ? card.canDiscard
+              : card.canBeAcquired;
           for (final card in hand) {
-            if (card.disabled ||
+            if (!eligible(card) ||
                 !_matchesCard(card, effect.cardQuery, actor, target)) {
               continue;
             }
@@ -415,7 +428,7 @@ extension _CardEffects on GameKernel {
               },
               () {
                 final before = actor.hand.length;
-                target.hand.remove(card);
+                if (!eligible(card) || !target.hand.remove(card)) return;
                 _performance.resourceChange(
                   actor,
                   target,
@@ -430,7 +443,12 @@ extension _CardEffects on GameKernel {
                     1,
                     resource: StatisticsResource.hand,
                   );
-                  _handCountIncreased(actor, before, source: target);
+                  _handCountIncreased(
+                    actor,
+                    before,
+                    source: target,
+                    cards: actor == target ? const [] : [card],
+                  );
                 } else if (effect.kind == ChoiceKind.returnCardToDeck) {
                   state.drawPile.insert(
                     _nextInt(state.drawPile.length + 1),
@@ -596,7 +614,7 @@ extension _CardEffects on GameKernel {
           ),
         );
       case DiscardHand():
-        final cards = actor.hand.where((c) => !c.disabled).toList();
+        final cards = actor.hand.where((c) => c.canDiscard).toList();
         actor.hand.removeWhere((c) => cards.contains(c));
         state.discardPile.addAll(cards);
         _discardedCount += cards.length;
@@ -643,8 +661,8 @@ extension _CardEffects on GameKernel {
         if (target == actor) return;
         final actorBefore = actor.hand.length;
         final targetBefore = target.hand.length;
-        final left = actor.hand.where((c) => !c.disabled).toList();
-        final right = target.hand.where((c) => !c.disabled).toList();
+        final left = actor.hand.where((c) => c.canBeAcquired).toList();
+        final right = target.hand.where((c) => c.canBeAcquired).toList();
         actor.hand
           ..removeWhere(left.contains)
           ..addAll(right);
@@ -685,8 +703,8 @@ extension _CardEffects on GameKernel {
             reportHandGain: false,
           );
         }
-        _handCountIncreased(actor, actorBefore, source: target);
-        _handCountIncreased(target, targetBefore, source: actor);
+        _handCountIncreased(actor, actorBefore, source: target, cards: right);
+        _handCountIncreased(target, targetBefore, source: actor, cards: left);
       case SwapStatuses():
         if (target == actor) return;
         final actorLimits = _resourceLimits(actor);

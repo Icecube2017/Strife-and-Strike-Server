@@ -153,12 +153,18 @@ final class KernelGameService {
   bool isGamePlayer(String gameId, String playerId) =>
       _get(gameId).state.players.any((player) => player.id == playerId);
 
-  void sendEmoji(String gameId, String playerId, String emojiId) {
+  void sendEmoji(
+    String gameId,
+    String playerId,
+    String emojiId, {
+    String? spectatorName,
+  }) {
     if (!battleEmojiIds.contains(emojiId)) {
       throw const FormatException('Invalid emoji');
     }
     final game = _get(gameId);
-    if (!game.state.players.any((player) => player.id == playerId)) {
+    if (spectatorName == null &&
+        !game.state.players.any((player) => player.id == playerId)) {
       throw StateError('emojiPlayerRequired');
     }
     if (game.state.finished) throw StateError('Game already finished');
@@ -173,7 +179,12 @@ final class KernelGameService {
     sent.add(now);
     _updates[gameId]!.add(
       _GameUpdate(
-        {'type': 'emoji', 'playerId': playerId, 'emojiId': emojiId},
+        {
+          'type': 'emoji',
+          'playerId': playerId,
+          'emojiId': emojiId,
+          if (spectatorName != null) 'spectatorName': spectatorName,
+        },
         const {},
         isEmoji: true,
       ),

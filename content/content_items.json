@@ -1,6 +1,6 @@
 {
   "formatVersion": 2,
-  "version": "2611253",
+  "version": "2611294",
   "wikiRevision": 67,
   "templates": [
     {
@@ -580,6 +580,22 @@
   ],
   "characters": [
     {
+      "id": "ccd334d9-3ef8-449e-9b23-1c34338420c0",
+      "wikiId": "character_beryl",
+      "name": "贝瑞尔",
+      "templateId": "template_challenging",
+      "raceId": "f4c1a5fb-efdb-42fa-94a5-0dc4eb024d9d",
+      "traits": [
+        "5b4b5d0e-3e6b-463c-af64-4f4c157259c5"
+      ],
+      "skills": [],
+      "tags": [
+        "输出",
+        "干扰"
+      ],
+      "aliases": []
+    },
+    {
       "id": "c02a5872-b017-4ea3-af93-db208793fd3b",
       "wikiId": "character_tu_yu",
       "name": "涂聿",
@@ -603,7 +619,7 @@
       "templateId": "template_supportive",
       "raceId": "b1a5bde6-7fac-42dd-9da5-325e9e1fc08c",
       "traits": [
-        "93f76a73-7322-4da4-bce4-0e7d80ddaf58",
+        "4494fa1a-d43d-46cc-9f1e-1508bb15fae1",
         "1e15392d-a1d9-4ec1-9eae-ece7574a9274"
       ],
       "skills": [],
@@ -2189,6 +2205,21 @@
   ],
   "traits": [
     {
+      "id": "5b4b5d0e-3e6b-463c-af64-4f4c157259c5",
+      "wikiId": "trait_queens_gambit",
+      "name": "后翼弃兵",
+      "description": "#个人轮次开始时#，获得一张【兵】；$兵$#不可弃置#，任意角色个人轮次结束时，将手中的所有$兵$转移给下家（不可无效化）；自身从其他途径获得$兵$时，立刻选择将其#升变#为【战车】、【骑士】、【主教】或【王后】",
+      "handCardPromotion": {
+        "cardId": "08f27a8d-e825-4c80-a3c6-62177765af2c",
+        "choices": [
+          "7b8725b4-212d-488f-be76-824f5540565e",
+          "bc51d73d-6108-44a1-81ed-ecd4a4f8e250",
+          "0100f402-62ae-417d-90d3-5a84155ac7e5",
+          "0b97f63a-6db2-4626-8b52-cd0b0087c10a"
+        ]
+      }
+    },
+    {
       "id": "de92b40a-40c0-4c8b-873d-5e6ff046abf6",
       "wikiId": "trait_karmic_hindrance",
       "name": "业障",
@@ -2289,10 +2320,10 @@
       ]
     },
     {
-      "id": "93f76a73-7322-4da4-bce4-0e7d80ddaf58",
-      "wikiId": "trait_fourfold_invocation",
-      "name": "四相星召",
-      "description": "自身行动结算后，若打出的牌合计有至少4个标签（重复标签照计），从抽取结束后的通用技能池随机复制一个原始CD≥5的技能，使用1次后移除。",
+      "id": "4494fa1a-d43d-46cc-9f1e-1508bb15fae1",
+      "wikiId": "trait_fivefold_invocation",
+      "name": "五曜星召",
+      "description": "自身行动后，若打出的所有卡牌标签数至少为5，则$召唤$一个CD至少为5的一次性技能",
       "triggers": [
         {
           "on": "actionResolved",
@@ -2302,7 +2333,7 @@
               {
                 "query": "eventTotalTagCount"
               },
-              4
+              5
             ]
           },
           "effects": [
@@ -2314,7 +2345,8 @@
             }
           ]
         }
-      ]
+      ],
+      "comment": "重复标签照计。技能从抽取完毕后的通用技能池复制，按原始CD筛选，使用一次后移除。"
     },
     {
       "id": "1e15392d-a1d9-4ec1-9eae-ece7574a9274",
@@ -2398,7 +2430,7 @@
       "id": "71be84a6-2ca4-48b0-9028-840009dee1da",
       "wikiId": "trait_onerous_march",
       "name": "负重前行",
-      "description": "非友方角色手牌净增加时，每增加1张使其防御力-3。其通过行动打出手牌或通过特质、技能使手牌生效时，每1张使其攻击力-3。两项分别累计，从各自第3张起，每张改为-5。全局回合开始时清空。",
+      "description": "任意非友方角色手牌数每#增加#1张则防御力#-3#，每#打出#1张手牌或使1张手牌#生效#则攻击力#-3#，使用超过2张的部分，每1张牌使攻击力#-5#；每个角色的个人轮次开始时，清除#该角色#的所有上述效果",
       "triggers": [
         {
           "on": "handCardsUsed",
@@ -2476,65 +2508,19 @@
               "markId": "mark_onerous_defense",
               "target": "eventTarget",
               "amount": {
-                "op": "subtract",
+                "op": "multiply",
                 "args": [
+                  3,
                   {
-                    "op": "multiply",
-                    "args": [
-                      5,
-                      {
-                        "ref": "event.amount"
-                      }
-                    ]
-                  },
-                  {
-                    "op": "multiply",
-                    "args": [
-                      2,
-                      {
-                        "op": "min",
-                        "args": [
-                          {
-                            "ref": "event.amount"
-                          },
-                          {
-                            "op": "max",
-                            "args": [
-                              0,
-                              {
-                                "op": "subtract",
-                                "args": [
-                                  2,
-                                  {
-                                    "op": "floor",
-                                    "args": [
-                                      {
-                                        "op": "divide",
-                                        "args": [
-                                          {
-                                            "query": "markCount",
-                                            "subject": "selected",
-                                            "markId": "mark_onerous_defense"
-                                          },
-                                          3
-                                        ]
-                                      }
-                                    ]
-                                  }
-                                ]
-                              }
-                            ]
-                          }
-                        ]
-                      }
-                    ]
+                    "ref": "event.amount"
                   }
                 ]
               }
             }
           ]
         }
-      ]
+      ],
+      "comment": "江大桥的特质被禁用时，立即清除由其施加的所有攻防减益。特质恢复后从新触发的效果重新累计。"
     },
     {
       "id": "43294639-41e8-4a5b-a7e1-a4725c72d1cb",
@@ -5597,7 +5583,7 @@
       "id": "cd8fb8ca-2654-49da-b6b3-9ae5088633c6",
       "wikiId": "trait_reversi",
       "name": "黑白棋",
-      "description": "开场时，自身获得8枚$黑棋$；在场时，所有角色在攻击后获得一枚$棋子$，角色轮次结束时依照剩余手牌数为#奇数#/#偶数#将自身所有棋子翻为$黑棋$/$白棋$；个人轮次结束时，$偷取$持有棋子颜色与奥赛罗不同的非友方角色2.5*场上棋子总数的生命值（向下取整）",
+      "description": "开场时，自身获得8枚$黑棋$；在场时，所有角色在攻击后获得一枚【棋子】；个人轮次结束时，$偷取$持有棋子颜色与奥赛罗不同的非友方角色2.5*场上棋子总数的生命值（向下取整）",
       "triggers": [
         {
           "effects": [
@@ -5640,49 +5626,6 @@
           ],
           "scope": "all",
           "on": "attackResolved"
-        },
-        {
-          "effects": [
-            {
-              "op": "conditional",
-              "target": "eventSource",
-              "when": {
-                "op": "eq",
-                "args": [
-                  {
-                    "op": "modulo",
-                    "args": [
-                      {
-                        "ref": "target.handCount"
-                      },
-                      2
-                    ]
-                  },
-                  1
-                ]
-              },
-              "effects": [
-                {
-                  "op": "flipMarks",
-                  "target": "eventSource",
-                  "first": "othello_black_piece",
-                  "second": "othello_white_piece",
-                  "mode": "first"
-                }
-              ],
-              "otherwise": [
-                {
-                  "op": "flipMarks",
-                  "target": "eventSource",
-                  "first": "othello_black_piece",
-                  "second": "othello_white_piece",
-                  "mode": "second"
-                }
-              ]
-            }
-          ],
-          "scope": "all",
-          "on": "turnEnd"
         },
         {
           "effects": [
@@ -9334,6 +9277,84 @@
   ],
   "cards": [
     {
+      "id": "08f27a8d-e825-4c80-a3c6-62177765af2c",
+      "wikiId": "card_pawn",
+      "name": "兵",
+      "description": "自身流失50点生命值",
+      "tags": [
+        "tag_magic"
+      ],
+      "isLimited": false,
+      "attacks": true,
+      "discardable": false,
+      "passAtTurnEnd": true,
+      "effects": [
+        {
+          "op": "damage",
+          "target": "self",
+          "amount": 50,
+          "kind": "lifeLoss"
+        }
+      ]
+    },
+    {
+      "id": "7b8725b4-212d-488f-be76-824f5540565e",
+      "wikiId": "card_rook",
+      "name": "战车",
+      "description": "本次行动消耗的行动点-2，自身所有技能CD-1",
+      "tags": [
+        "tag_sense"
+      ],
+      "isLimited": false,
+      "attacks": true,
+      "actionCostBonus": -2,
+      "effects": [
+        {
+          "op": "modifyCooldown",
+          "amount": -1
+        }
+      ]
+    },
+    {
+      "id": "bc51d73d-6108-44a1-81ed-ecd4a4f8e250",
+      "wikiId": "card_knight",
+      "name": "骑士",
+      "description": "本次攻击目标+1，最终伤害-50%",
+      "tags": [
+        "tag_weird"
+      ],
+      "isLimited": false,
+      "attacks": true,
+      "extraAttackTargets": 1,
+      "finalDamageMultiplier": 0.5,
+      "reinforcedFinalDamageMultiplier": 0.75
+    },
+    {
+      "id": "0100f402-62ae-417d-90d3-5a84155ac7e5",
+      "wikiId": "card_bishop",
+      "name": "主教",
+      "description": "复制目标最后获得的一个正面效果",
+      "tags": [
+        "tag_mystique"
+      ],
+      "isLimited": false,
+      "attacks": true,
+      "copyRecentPositiveStatus": true
+    },
+    {
+      "id": "0b97f63a-6db2-4626-8b52-cd0b0087c10a",
+      "wikiId": "card_queen",
+      "name": "王后",
+      "description": "本次攻击骰子面数+2，最终骰点+1",
+      "tags": [
+        "tag_destiny"
+      ],
+      "isLimited": false,
+      "attacks": true,
+      "diceSidesBonus": 2,
+      "diceBonus": 1
+    },
+    {
       "id": "3533c722-806f-447c-bc54-55a96c6d2a8d",
       "name": "阿波罗之箭",
       "description": "目标防御力为非友方单位中最低时，本次攻击伤害+75",
@@ -12332,7 +12353,7 @@
       "id": "ccf0f767-5191-4cd5-b493-7f8197d665a8",
       "wikiId": "skill_reinforcement",
       "name": "强化",
-      "cooldown": 3,
+      "cooldown": 4,
       "beforeCards": true,
       "minTargets": 0,
       "maxTargets": 0,
@@ -14048,6 +14069,7 @@
         "maximum": 3,
         "maximumValue": {
           "query": "stagingCardCount",
+          "discardableOnly": true,
           "stagingTags": [
             "reserve_grain"
           ]
@@ -14300,8 +14322,9 @@
     {
       "id": "mark_onerous_attack",
       "name": "负重·攻击降低",
-      "description": "表示本全局回合因【负重前行】降低的攻击力，于下一个全局回合开始时清空。",
-      "clearAtRoundStart": true,
+      "description": "由【负重前行】造成的攻击力降低。该角色的个人轮次最开始时清空，来源特质被禁用时立即清空。",
+      "clearAtHolderTurnStart": true,
+      "clearWhenSourceTraitsBlocked": true,
       "modifiersPerCount": {
         "attack": -1
       }
@@ -14309,8 +14332,9 @@
     {
       "id": "mark_onerous_defense",
       "name": "负重·防御降低",
-      "description": "表示本全局回合因【负重前行】降低的防御力，于下一个全局回合开始时清空。",
-      "clearAtRoundStart": true,
+      "description": "由【负重前行】造成的防御力降低。该角色的个人轮次最开始时清空，来源特质被禁用时立即清空。",
+      "clearAtHolderTurnStart": true,
+      "clearWhenSourceTraitsBlocked": true,
       "modifiersPerCount": {
         "defense": -1
       }
@@ -14384,14 +14408,70 @@
       "name": "黑棋",
       "sourceScoped": false,
       "visibility": "public",
-      "description": "奥赛罗的黑棋；轮次结束时依照手牌奇偶翻色，黑白棋会读取颜色与场上棋子总数结算生命偷取。"
+      "description": "个人轮次结束时，若自身手牌数为偶数，则变为【白棋】",
+      "turnEnd": [
+        {
+          "op": "conditional",
+          "target": "self",
+          "when": {
+            "op": "eq",
+            "args": [
+              {
+                "op": "modulo",
+                "args": [
+                  { "ref": "self.handCount" },
+                  2
+                ]
+              },
+              0
+            ]
+          },
+          "effects": [
+            {
+              "op": "flipMarks",
+              "target": "self",
+              "first": "othello_black_piece",
+              "second": "othello_white_piece",
+              "mode": "second"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "othello_white_piece",
       "name": "白棋",
       "sourceScoped": false,
       "visibility": "public",
-      "description": "奥赛罗的白棋；轮次结束时依照手牌奇偶翻色，黑白棋会读取颜色与场上棋子总数结算生命偷取。"
+      "description": "个人轮次结束时，若自身手牌数为奇数，则变为【黑棋】",
+      "turnEnd": [
+        {
+          "op": "conditional",
+          "target": "self",
+          "when": {
+            "op": "eq",
+            "args": [
+              {
+                "op": "modulo",
+                "args": [
+                  { "ref": "self.handCount" },
+                  2
+                ]
+              },
+              1
+            ]
+          },
+          "effects": [
+            {
+              "op": "flipMarks",
+              "target": "self",
+              "first": "othello_black_piece",
+              "second": "othello_white_piece",
+              "mode": "first"
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "mark_dark_energy",

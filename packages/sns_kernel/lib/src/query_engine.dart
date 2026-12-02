@@ -17,6 +17,8 @@ extension _ContentQueries on GameKernel {
     'attacks': c.definition.attacks,
     'isLimited': c.definition.isLimited,
     'disabled': c.disabled,
+    if (c.canBeAcquired != c.canUse) 'canAcquire': c.canBeAcquired,
+    if (c.canDiscard != c.canUse) 'canDiscard': c.canDiscard,
   };
 
   Map<String, Object?> _statusQueryData(StatusInstance s) => {
@@ -131,6 +133,10 @@ extension _ContentQueries on GameKernel {
         (q.attacks == null || c['attacks'] == q.attacks) &&
         (q.isLimited == null || c['isLimited'] == q.isLimited) &&
         (q.disabled == null || c['disabled'] == q.disabled) &&
+        (q.canAcquire == null ||
+            (c['canAcquire'] ?? c['disabled'] != true) == q.canAcquire) &&
+        (q.canDiscard == null ||
+            (c['canDiscard'] ?? c['disabled'] != true) == q.canDiscard) &&
         _queryRange(
           c['mpCost'],
           q.minimumMpCost,

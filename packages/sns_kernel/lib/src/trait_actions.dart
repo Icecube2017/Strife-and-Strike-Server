@@ -40,15 +40,15 @@ extension _TraitActions on GameKernel {
   void _regenerateMp(
     CharacterInstance actor, {
     MpRegenPhase phase = MpRegenPhase.turnStart,
+    bool advanceFromExtraTurn = false,
   }) {
     if (actor.race.regenPhase != phase) return;
-    // Round one skips start recovery, but end-recovering races still recover.
-    // Games pinned before v17 keep the historical prohibition at both phases.
-    // A skipped recovery does not advance the recovery clock.
-    if (_skipOpeningMpRecovery(phase)) return;
+    // The first natural start skips recovery and leaves the clock unchanged.
+    // An extra turn still advances it. Before v17, the first end also skipped.
+    if (!advanceFromExtraTurn && _skipOpeningMpRecovery(phase)) return;
     if (!actor.alive) return;
     if (_blocked(actor, (s) => s.blockMpRegen)) {
-      _scoreBlockedNaturalMp(actor);
+      _scoreBlockedNaturalMp(actor, advanceFromExtraTurn: advanceFromExtraTurn);
       return;
     }
     final race = actor.race;
@@ -161,7 +161,10 @@ extension _TraitActions on GameKernel {
     if (!_leadingSelectionAvailable(actor, [actor.instanceId], a.effects)) {
       return 'noChoiceCandidates';
     }
-    if (actor.hand.length < a.discardCount) return 'insufficientCards';
+    final available = _interactionRulesVersion >= 34
+        ? actor.hand.where((card) => card.canDiscard).length
+        : actor.hand.length;
+    if (available < a.discardCount) return 'insufficientCards';
     if (a.markLayers != null &&
         _markCount(actor, a.markLayers!, sourceId: actor.instanceId) +
                 _markCount(
@@ -187,7 +190,11 @@ extension _TraitActions on GameKernel {
           'maxUses': _traitUseLimit(t),
           'uses': _traitUseCount(actor, t),
           'discardCount': t.definition.active!.discardCount,
-          'cardCandidates': actor.hand.map((c) => c.instanceId).toList(),
+          'cardCandidates': [
+            for (final card in actor.hand)
+              if (_interactionRulesVersion < 34 || card.canDiscard)
+                card.instanceId,
+          ],
           'markCosts': [
             for (final c in t.definition.active!.markCosts)
               {'markId': c.markId, 'amount': c.amount},
@@ -260,7 +267,13 @@ extension _TraitActions on GameKernel {
     }
     final cards = command.cardInstanceIds.isEmpty
         ? <CardInstance>[]
-        : _selectCards(actor, command.cardInstanceIds);
+        : _selectCards(
+            actor,
+            command.cardInstanceIds,
+            operation: _interactionRulesVersion >= 34
+                ? CardOperation.discard
+                : CardOperation.use,
+          );
     if (base!.options.isEmpty &&
         command.mode != 'self' &&
         !(action.markLayers != null && command.mode == 'attack')) {

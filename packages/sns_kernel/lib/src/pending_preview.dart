@@ -86,6 +86,8 @@ extension KernelPendingPreview on GameKernel {
       'kind': pending.kind.name,
       'actorId': pending.actorId,
       'targets': pending.targets.toList(),
+      if (pending.extraCardTargets > 0)
+        'extraCardTargets': pending.extraCardTargets,
       'cards': [
         for (final c in pending.cards)
           {
@@ -197,6 +199,7 @@ extension KernelPendingPreview on GameKernel {
       kind: PendingKind.values.byName(raw['kind'] as String),
       actorId: raw['actorId'] as String,
       targets: (raw['targets'] as List).cast<String>(),
+      extraCardTargets: raw['extraCardTargets'] as int? ?? 0,
       skill: declaredSkill,
       cards: [
         for (final card in raw['cards'] as List)

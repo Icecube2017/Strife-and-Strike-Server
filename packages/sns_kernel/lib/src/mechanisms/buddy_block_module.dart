@@ -24,8 +24,10 @@ final class BuddyBlockModule {
   ];
   int surcharge(List<String> targets) =>
       _targetFeeRules(targets).fold(0, (n, r) => n + r.$2.surcharge);
-  void reward(List<String> targets) {
+  void reward(List<String> targets, {List<String> excluding = const []}) {
+    final previous = _targetFeeRules(excluding).toSet();
     for (final (owner, rule) in _targetFeeRules(targets)) {
+      if (previous.contains((owner, rule))) continue;
       host.effects(owner, [], [ModifyMp(rule.recovery)]);
       host.emit('targetFeeApplied', {
         'actorId': owner.instanceId,

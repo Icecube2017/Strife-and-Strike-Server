@@ -34,7 +34,11 @@ final class MentalGateModule {
     return floor;
   }
 
-  bool gate(CharacterInstance actor, void Function() resume) {
+  bool gate(
+    CharacterInstance actor,
+    void Function() resume, {
+    required bool Function(bool resuming) canContinue,
+  }) {
     if (_passedMentalActions.remove(actor.instanceId)) return false;
     if (host.isAutomatic(actor)) return false;
     final living = host.players.where((p) => p.character.alive).toList();
@@ -68,7 +72,9 @@ final class MentalGateModule {
       }
       final (owner, rule) = checks[i];
       host.roll(actor, rule.sides, 1, (roll) {
-        if (roll != rule.failure) {
+        final passed = roll != rule.failure;
+        if (!canContinue(passed && i + 1 == checks.length)) return;
+        if (passed) {
           next(i + 1);
           return;
         }

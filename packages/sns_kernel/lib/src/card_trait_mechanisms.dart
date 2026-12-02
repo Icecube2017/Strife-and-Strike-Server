@@ -82,13 +82,17 @@ extension _CardTraitMechanisms on GameKernel {
     final playedIds = played.map((card) => card.instanceId).toSet();
     final available = {
       for (final card in state.discardPile)
-        if (!card.disabled && playedIds.contains(card.instanceId))
+        if (card.canBeAcquired && playedIds.contains(card.instanceId))
           card.instanceId: card,
     };
     if (available.length < count) return;
 
     void take(List<CardInstance> cards) {
-      if (cards.any((card) => !state.discardPile.contains(card))) return;
+      if (cards.any(
+        (card) => !card.canBeAcquired || !state.discardPile.contains(card),
+      )) {
+        return;
+      }
       final before = actor.hand.length;
       _event('traitTriggered', {
         'actorId': actor.instanceId,
@@ -109,7 +113,7 @@ extension _CardTraitMechanisms on GameKernel {
         cards.length,
         resource: StatisticsResource.hand,
       );
-      _handCountIncreased(actor, before);
+      _handCountIncreased(actor, before, cards: cards);
     }
 
     void open(

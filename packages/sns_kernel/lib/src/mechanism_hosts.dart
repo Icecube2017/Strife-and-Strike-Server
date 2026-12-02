@@ -40,7 +40,7 @@ final class _PreyKernelHost implements PreyHost {
   void returnCard(CharacterInstance owner, CardInstance card) {
     final before = owner.hand.length;
     owner.hand.add(card);
-    kernel._handCountIncreased(owner, before);
+    kernel._handCountIncreased(owner, before, cards: [card]);
   }
 
   @override
@@ -428,7 +428,10 @@ extension _SaveModuleStages on GameKernel {
   void _captureSave(CharacterInstance actor) => _turnSaveModule.capture(actor);
   bool _restoreSave(CharacterInstance actor) {
     final previousLimits = _resourceLimits(actor);
-    final restored = _turnSaveModule.restore(actor);
+    final restored = _turnSaveModule.restore(
+      actor,
+      respectDiscardRestrictions: _interactionRulesVersion >= 34,
+    );
     if (restored) {
       _logResourceLimitChanges(actor, previousLimits, source: actor);
     }
@@ -502,14 +505,47 @@ extension _TeamModuleStages on GameKernel {
   void _offerSupportAttack(_ObservedAction action) => _supportModule
       .offerAttack(action.actor, action.targets, recordable: action.recordable);
   int _targetSurcharge(List<String> targets) => _buddyModule.surcharge(targets);
-  void _rewardTargetFees(List<String> targets) => _buddyModule.reward(targets);
+  void _rewardTargetFees(
+    List<String> targets, {
+    List<String> excluding = const [],
+  }) => _buddyModule.reward(targets, excluding: excluding);
   void _buddyMpBoundary(String type, Map<String, Object?> data) =>
       _buddyModule.onFact(type, data);
   void _releaseNegativeMp(CharacterInstance actor) =>
       _mentalGateModule.releaseDead(actor);
   int _mpFloor(CharacterInstance actor) => _mentalGateModule.floor(actor);
-  bool _mentalActionGate(CharacterInstance actor, void Function() resume) =>
-      _mentalGateModule.gate(actor, resume);
+  bool _mentalActionGate(
+    PlayerInstance player,
+    List<String> targets,
+    void Function() resume,
+  ) {
+    final actor = player.character;
+    final checkEveryRoll = _interactionRulesVersion >= 36;
+    return _mentalGateModule.gate(
+      actor,
+      resume,
+      canContinue: (resuming) {
+        // Older recordings retain completed mental failures. A successful
+        // retry against a dead target previously threw and could not be saved.
+        if (!checkEveryRoll && !resuming) return true;
+        if (state.finished) return false;
+        final actorUnavailable =
+            checkEveryRoll &&
+            (!actor.alive ||
+                state.activePlayer != player ||
+                state.phase != GamePhase.action);
+        if (!actorUnavailable && targets.every((id) => _character(id).alive)) {
+          return true;
+        }
+        _event('actionCancelled', {
+          'actorId': actor.instanceId,
+          'reason': actorUnavailable ? 'actorUnavailable' : 'targetUnavailable',
+        });
+        _afterResolution();
+        return false;
+      },
+    );
+  }
 }
 
 extension _SkillBorrowModuleStages on GameKernel {

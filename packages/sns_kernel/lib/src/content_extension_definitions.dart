@@ -32,6 +32,9 @@ final class RestrictionEffect extends EffectDefinition {
     required this.tags,
     required this.remove,
     this.query = const CardQuery(),
+    this.zone = CardRestrictionZone.hand,
+    this.operations = allCardOperations,
+    this.stagingTag,
     this.tagNames = const [],
     this.ids = const [],
     this.selection,
@@ -44,6 +47,9 @@ final class RestrictionEffect extends EffectDefinition {
   final bool tags;
   final bool remove;
   final CardQuery query;
+  final CardRestrictionZone zone;
+  final Set<CardOperation> operations;
+  final String? stagingTag;
   final List<String> tagNames;
   final List<String> ids;
   final String? selection;

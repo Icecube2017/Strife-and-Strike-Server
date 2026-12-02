@@ -49,6 +49,7 @@ part 'attack_rules.dart';
 part 'bound_choices.dart';
 part 'card_effects.dart';
 part 'card_trait_mechanisms.dart';
+part 'chess_card_rules.dart';
 part 'choice_provenance.dart';
 part 'content_operations.dart';
 part 'content_extension_engine.dart';
@@ -191,7 +192,7 @@ final class GameKernel {
   final Queue<CharacterInstance> _generatedRequests = Queue();
   CharacterInstance? _automaticActor;
   final List<void Function()> _automaticRestores = [];
-  static const _latestInteractionRulesVersion = 32;
+  static const _latestInteractionRulesVersion = 36;
   int _interactionRulesVersion = _latestInteractionRulesVersion;
   // Presentation layout is versioned independently of combat timing policies.
   bool _privateRecordViews = true;
@@ -271,6 +272,8 @@ final class GameKernel {
   int _triggerBudget = 256;
   bool _triggerBudgetExhausted = false;
   final Queue<_TriggerInvocation> _triggerQueue = Queue();
+  final Queue<(CharacterInstance, CardInstance, TraitDefinition)>
+  _cardPromotions = Queue();
   _TriggerInvocation? _currentTrigger;
   final Set<String> _piercingTargets = {};
   late final KernelState state;
@@ -406,6 +409,7 @@ final class GameKernel {
 
     for (final mark in catalog.marks.values) {
       if (mark.countStep < 1 ||
+          (mark.clearWhenSourceTraitsBlocked && !mark.sourceScoped) ||
           mark.turnStartMpPerStep < 0 ||
           mark.discardDecayPerCard < 0 ||
           (mark.playerCountBonus != null &&
@@ -415,6 +419,7 @@ final class GameKernel {
               (mark.group == null || mark.groupLimit! < 1))) {
         throw StateError('Invalid mark capacity');
       }
+      check(mark.turnEnd);
     }
     for (final card in catalog.cards.values) {
       if (card.mirrorCardId != null) {
@@ -437,6 +442,11 @@ final class GameKernel {
           (card.reinforcedDiceSides != null &&
               card.reinforcedDiceSides! <= 0) ||
           card.defenseMultiplier <= 0 ||
+          card.diceSidesBonus < 0 ||
+          card.extraAttackTargets < 0 ||
+          (card.reinforcedFinalDamageMultiplier != null &&
+              (!card.reinforcedFinalDamageMultiplier!.isFinite ||
+                  card.reinforcedFinalDamageMultiplier! < 0)) ||
           card.defenseBonus <= -50) {
         throw StateError('Invalid executable card parameters: ${card.id}');
       }
@@ -644,6 +654,19 @@ final class GameKernel {
     _checkAttackDiceSequences();
     for (final trait in catalog.traits.values) {
       _checkCardTraitRules(trait);
+      if (trait.handCardPromotion case final rule?) {
+        if (rule.choices.isEmpty ||
+            rule.choices.toSet().length != rule.choices.length ||
+            rule.choices.contains(rule.cardId)) {
+          throw StateError('Invalid card promotion choices');
+        }
+        if (catalog.characters.values.any((c) => c.traits.contains(trait.id))) {
+          _require(catalog.cards, rule.cardId);
+          for (final id in rule.choices) {
+            _require(catalog.cards, id);
+          }
+        }
+      }
       if ((trait.rerollOfferCost != null && trait.rerollOfferCost! < 0) ||
           !trait.incomingDamageMultiplier.isFinite ||
           trait.incomingDamageMultiplier < 0 ||
@@ -1141,40 +1164,38 @@ final class GameKernel {
     final target = _target(command.targetId);
     if (target == actor) throw StateError('Cannot attack self');
     _checkHostileAttackTarget(player, target);
-    _checkArmedAttackTarget(actor, [target.instanceId]);
+    final targets = [target.instanceId];
+    _checkArmedAttackTarget(actor, targets);
     final cost = identical(_automaticActor, actor)
         ? 0
         : _actionCost(actor, rules.normalAttackCost) +
-              _targetSurcharge([target.instanceId]);
+              _targetSurcharge(targets);
     _checkMp(actor, cost, allowNegative: false);
     costQuote?.call(actor.noMp ? 0 : cost);
     if (validateOnly) return;
     if (_offerTimeReserve(actor, () => _attack(player, command))) return;
-    if (_mentalActionGate(actor, () => _attack(player, command))) return;
-    final duelConditions = _captureAttackDuelConditions(actor, [
-      target.instanceId,
-    ]);
+    if (_mentalActionGate(player, targets, () => _attack(player, command))) {
+      return;
+    }
+    final duelConditions = _captureAttackDuelConditions(actor, targets);
     if (!identical(_automaticActor, actor)) {
       _scoreActionFee(
         actor,
         rules.normalAttackCost,
-        cost - _targetSurcharge([target.instanceId]),
+        cost - _targetSurcharge(targets),
       );
     }
     if (!identical(_automaticActor, actor)) _commitActionAllowance(actor);
     _payMp(actor, cost);
-    _rewardTargetFees([target.instanceId]);
+    _rewardTargetFees(targets);
     _beginObservedAction(
       actor,
-      [target.instanceId],
+      targets,
       const [],
       paidMp: actor.noMp ? 0 : cost,
     );
     _event('actionCommitted', {'actorId': actor.instanceId});
-    _assembleAttack(player.id, [target.instanceId], const [], (
-      actionId,
-      cards,
-    ) {
+    _assembleAttack(player.id, targets, const [], (actionId, cards) {
       void finish() {
         _flowSteps([
           _drainTriggers,
@@ -1187,10 +1208,15 @@ final class GameKernel {
               }
               _declareAttack(
                 player.id,
-                [target.instanceId],
+                targets,
                 cards,
                 actionId: actionId,
-                conditionalBranches: duelConditions,
+                conditionalBranches: {
+                  ...duelConditions,
+                  if (targets.length > 1)
+                    ..._captureAttackDuelConditions(actor, targets.sublist(1)),
+                },
+                extraCardTargets: targets.length - 1,
               );
             });
           },
@@ -1200,7 +1226,7 @@ final class GameKernel {
       if (cards.isNotEmpty) {
         _recordPlayedCards(
           actor,
-          [target.instanceId],
+          targets,
           cards,
           handLossCount: 0,
           actionId: actionId,
@@ -1217,6 +1243,7 @@ final class GameKernel {
     PlayCardsCommand command, {
     bool validateOnly = false,
     void Function(int)? costQuote,
+    List<String>? extraTargets,
   }) {
     final actor = player.character;
     if (actor.actionsRemaining <= 0 && !identical(_automaticActor, actor)) {
@@ -1283,6 +1310,7 @@ final class GameKernel {
     ];
     final needsTarget =
         attacks ||
+        executionCards.any((c) => c.definition.copyRecentPositiveStatus) ||
         effects.any((e) => e.target == EffectTarget.selected) ||
         _tagNeedsTarget(actor, cards);
     if (needsTarget && command.targetId == null) {
@@ -1290,12 +1318,16 @@ final class GameKernel {
     }
     final targets = command.targetId == null
         ? <String>[]
-        : [_target(command.targetId!).instanceId];
-    if (attacks && targets.single == actor.instanceId) {
+        : [_target(command.targetId!).instanceId, ...?extraTargets];
+    if (attacks && targets.contains(actor.instanceId)) {
       throw StateError('Cannot attack self');
     }
-    if (attacks) _checkHostileAttackTarget(player, _target(targets.single));
-    if (attacks) _checkArmedAttackTarget(actor, targets);
+    if (attacks) {
+      for (final id in targets) {
+        _checkHostileAttackTarget(player, _target(id));
+      }
+      _checkArmedAttackTarget(actor, targets);
+    }
     _checkEffects(effects);
     final pendingReinforcement = actor.statuses.any(
       (s) => s.definition.reinforceFirstCard,
@@ -1361,12 +1393,19 @@ final class GameKernel {
       }
       return;
     }
+    if (attacks &&
+        extraTargets == null &&
+        _offerCardAttackTargets(player, command, executionCards)) {
+      return;
+    }
+    void resume() => _playCards(player, command, extraTargets: extraTargets);
+
     if (_prepareAbility(
       actor,
       effects,
       targets,
       cost,
-      () => _playCards(player, command),
+      resume,
       input: {
         'kind': 'playCards',
         'cardInstanceIds': command.cardInstanceIds,
@@ -1378,8 +1417,9 @@ final class GameKernel {
     )) {
       return;
     }
-    if (_offerTimeReserve(actor, () => _playCards(player, command))) return;
-    if (_mentalActionGate(actor, () => _playCards(player, command))) return;
+    if (_offerTimeReserve(actor, resume)) return;
+    if (_mentalActionGate(player, targets, resume)) return;
+    final declaredTargetCount = targets.length;
     final duelConditions = attacks
         ? _captureAttackDuelConditions(actor, targets)
         : const <(ConditionalEffect, String), bool>{};
@@ -1456,7 +1496,15 @@ final class GameKernel {
                   targets,
                   played,
                   actionId: actionId!,
-                  conditionalBranches: duelConditions,
+                  conditionalBranches: {
+                    ...duelConditions,
+                    if (targets.length > declaredTargetCount)
+                      ..._captureAttackDuelConditions(
+                        actor,
+                        targets.sublist(declaredTargetCount),
+                      ),
+                  },
+                  extraCardTargets: targets.length - 1,
                 );
               } else {
                 _openResponse(
@@ -1486,7 +1534,15 @@ final class GameKernel {
     }
 
     if (attacks) {
-      _assembleAttack(player.id, targets, executionCards, resolve);
+      _assembleAttack(
+        player.id,
+        targets,
+        executionCards,
+        resolve,
+        extraTargetCost: (increase) =>
+            (state.capFieldCardCost(actor, beforeField + increase) - cost)
+                .clamp(0, 1000000),
+      );
     } else {
       resolve(null, executionCards);
     }
@@ -1560,6 +1616,7 @@ final class GameKernel {
     List<CardInstance> cards, {
     required String actionId,
     Map<(ConditionalEffect, String), bool> conditionalBranches = const {},
+    int extraCardTargets = 0,
   }) {
     final actor = _player(playerId).character;
     var sides = rules.defaultDiceSides;
@@ -1572,9 +1629,7 @@ final class GameKernel {
           sides;
     }
     final baseDiceSides = sides;
-    for (final card in cards) {
-      sides = _cardDiceSides(card) ?? sides;
-    }
+    sides = _cardAttackDiceSides(baseDiceSides, cards);
     final diceOverrides = actor.statuses
         .where((s) => s.definition.attackDiceSides != null)
         .toList();
@@ -1652,6 +1707,7 @@ final class GameKernel {
           baseDiceSides: baseDiceSides,
           forcedDiceSides: diceOverrides.lastOrNull?.definition.attackDiceSides,
           conditionalBranches: conditionalBranches,
+          extraCardTargets: extraCardTargets,
         );
         _event('attackDeclared', {
           'actorId': _player(playerId).character.instanceId,
@@ -2285,9 +2341,7 @@ final class GameKernel {
             dice: d.diceBonus * scale,
             attackFactor: _scaledMultiplier(d.attackMultiplier, scale),
             finalBonus: ignoreCardFinal ? 0 : d.finalDamageBonus * scale,
-            finalFactor: ignoreCardFinal
-                ? 1
-                : _scaledMultiplier(d.finalDamageMultiplier, scale),
+            finalFactor: ignoreCardFinal ? 1 : _cardFinalDamageMultiplier(card),
           ),
         );
         scorePieces.add(
@@ -2306,7 +2360,7 @@ final class GameKernel {
         defenseMultiplier *= _scaledMultiplier(d.defenseMultiplier, scale);
         if (!ignoreCardFinal) {
           finalBonus += d.finalDamageBonus * scale;
-          finalMultiplier *= _scaledMultiplier(d.finalDamageMultiplier, scale);
+          finalMultiplier *= _cardFinalDamageMultiplier(card);
         }
         if (d.damageKind != DamageKind.physical) kind = d.damageKind;
         pierces = pierces || d.piercesContinuation;
@@ -3532,7 +3586,10 @@ final class GameKernel {
         throw StateError('Invalid tag restriction duration');
       }
       if (effect is DisableHandCards) {
-        if (effect.count < 1 || effect.count > 128 || effect.rounds < 1) {
+        if (effect.count < 1 ||
+            effect.count > 128 ||
+            effect.rounds < 1 ||
+            effect.operations.isEmpty) {
           throw StateError('Invalid hand restriction');
         }
         _checkEffects(effect.otherwise);
@@ -4385,7 +4442,7 @@ final class GameKernel {
             final cards = target.hand
                 .where(
                   (c) =>
-                      !c.disabled &&
+                      c.canDiscard &&
                       _matchesCard(c, effect.query, actor, target),
                 )
                 .toList();
@@ -5028,7 +5085,8 @@ final class GameKernel {
         _ownedStaging(subject)
             .where(
               (card) =>
-                  value.tags.isEmpty || value.tags.any(card.tags.contains),
+                  (value.tags.isEmpty || value.tags.any(card.tags.contains)) &&
+                  (!value.discardableOnly || _canDiscardStagedCard(card)),
             )
             .length,
       ValueField.shield => subject.shield,
@@ -5345,6 +5403,7 @@ final class GameKernel {
       'negative': definition.negative,
       'intensity': status.intensity,
     });
+    if (definition.blockTraits) _clearMarksOfBlockedTraits(target);
     _logResourceLimitChanges(target, previousLimits, source: actor);
   }
 
@@ -5628,7 +5687,9 @@ final class GameKernel {
       ..hp = 0;
     _releaseNegativeMp(target);
     final lostCards = target.hand.length;
-    state.discardPile.addAll(target.hand);
+    state.discardPile.addAll(
+      target.hand.where((card) => card.definition.discardable),
+    );
     target.hand.clear();
     if (lostCards > 0) {
       _event('cardsLost', {
@@ -5672,8 +5733,11 @@ final class GameKernel {
       state.phase = GamePhase.start;
       _event('extraTurnStarted', {'actorId': actor.instanceId});
       _flowSteps([
-        () => _mpRecoveryNode(actor),
-        () => _recoverMarkMpAtTurnStart(actor),
+        if (_interactionRulesVersion < 35) ...[
+          () => _mpRecoveryNode(actor),
+          () => _recoverMarkMpAtTurnStart(actor),
+        ] else
+          () => _regenerateMp(actor, advanceFromExtraTurn: true),
         () => _triggers(actor, TriggerTiming.turnStartEnd),
         () => _settleOwnerStartStatuses(actor),
         () => _offerHandReserve(actor),
@@ -5701,7 +5765,7 @@ final class GameKernel {
     state.phase = GamePhase.discard;
     if (_discardReserve(actor)) return;
     if (actor.hand.length > actor.value(Stat.maxHand) &&
-        actor.hand.any((c) => !c.disabled)) {
+        actor.hand.any((c) => c.canDiscard)) {
       return;
     }
     _closeTurn();
@@ -5712,14 +5776,11 @@ final class GameKernel {
     List<String> ids, {
     bool validateOnly = false,
   }) {
-    final overflow = (actor.hand.length - actor.value(Stat.maxHand)).clamp(
-      0,
-      actor.hand.where((c) => !c.disabled).length,
-    );
+    final overflow = _handDiscardCount(actor);
     if (ids.length != overflow) {
       throw StateError('Must discard exactly $overflow cards');
     }
-    final cards = _selectCards(actor, ids);
+    final cards = _selectCards(actor, ids, operation: CardOperation.discard);
     if (validateOnly) return;
     for (final card in cards) {
       actor.hand.remove(card);
@@ -5763,6 +5824,9 @@ final class GameKernel {
       () =>
           _mpRecoveryNode(actor, phase: MpRegenPhase.turnEnd, skipped: skipped),
       () {
+        if (!skipped && actor.alive) _settleTurnEndMarks(actor);
+      },
+      () {
         if (!skipped && actor.alive) {
           actor.normalTurnsEnded++;
           _triggers(actor, TriggerTiming.turnEnd);
@@ -5789,6 +5853,7 @@ final class GameKernel {
           },
       ]),
       () => _runScheduled(SchedulePhase.turnEnd, actor),
+      () => _passTurnEndCards(actor),
       () => _endAnchorDecay(endDecay),
       () {
         state.actualTurn++;
@@ -5953,6 +6018,7 @@ final class GameKernel {
     ]);
     _flowSteps([
       () {
+        _clearTurnStartMarks(actor);
         actor.turnsStarted++;
         actor.temporaryDefense.removeWhere(
           (b) => b.expires <= actor.turnsStarted,
@@ -6026,7 +6092,11 @@ final class GameKernel {
             if (status.definition.skipTurn) _consumeStatus(actor, status);
           }
           if (_interactionRulesVersion >= 15) {
-            _flowSteps([() => _mpRecoveryNode(actor, skipped: true), advance]);
+            _flowSteps([
+              () => _mpRecoveryNode(actor, skipped: true),
+              () => _passTurnEndCards(actor),
+              advance,
+            ]);
           } else {
             advance();
           }
@@ -6034,6 +6104,7 @@ final class GameKernel {
         }
         _flowSteps([
           () => _triggers(actor, TriggerTiming.turnStartEarly),
+          () => _grantTurnStartCard(actor),
           () => _specialTurnStart(actor),
           () => _craftDreamAtStart(actor),
           () => _configuredTurnStart(actor),
@@ -6354,30 +6425,42 @@ final class GameKernel {
       return;
     }
     final before = actor.hand.length;
-    var drawn = 0;
+    final drawn = <CardInstance>[];
     for (var i = 0; i < count; i++) {
-      if (state.drawPile.isEmpty &&
-          rules.emptyDeckPolicy == EmptyDeckPolicy.recycleDiscards &&
-          state.discardPile.isNotEmpty) {
-        state.drawPile.addAll(state.discardPile);
-        state.discardPile.clear();
-        _shuffle(state.drawPile);
+      var index = state.drawPile.indexWhere(_canDrawCard);
+      if (index < 0 &&
+          rules.emptyDeckPolicy == EmptyDeckPolicy.recycleDiscards) {
+        final available = state.discardPile.where(_canDrawCard).toList();
+        if (available.isNotEmpty) {
+          state.discardPile.removeWhere(_canDrawCard);
+          _shuffle(available);
+          index = state.drawPile.length;
+          state.drawPile.addAll(available);
+        }
       }
-      if (state.drawPile.isEmpty) break;
-      actor.hand.add(state.drawPile.removeAt(0));
-      drawn++;
+      if (index < 0) break;
+      final card = state.drawPile.removeAt(index);
+      actor.hand.add(card);
+      drawn.add(card);
     }
-    _event('cardsDrawn', {'actorId': actor.instanceId, 'count': drawn});
+    _event('cardsDrawn', {'actorId': actor.instanceId, 'count': drawn.length});
     if (source != null) {
       _scoreResourceChange(
         source,
         actor,
-        drawn,
+        drawn.length,
         resource: StatisticsResource.hand,
       );
     }
-    if (reportHandGain) _handCountIncreased(actor, before);
+    if (reportHandGain) {
+      _handCountIncreased(actor, before, cards: drawn);
+    } else {
+      _queueCardPromotions(actor, drawn);
+    }
   }
+
+  bool _canDrawCard(CardInstance card) =>
+      _interactionRulesVersion < 33 || card.canBeAcquired;
 
   int _projectedHandCount(CharacterInstance actor) =>
       actor.hand.length + (_previewUnknownHandCounts[actor.instanceId] ?? 0);
@@ -6388,7 +6471,9 @@ final class GameKernel {
     CharacterInstance owner,
     int before, {
     CharacterInstance? source,
+    Iterable<CardInstance> cards = const [],
   }) {
+    _queueCardPromotions(owner, cards);
     final gained = owner.hand.length - before;
     if (gained <= 0 || !_hasTriggerListener(TriggerTiming.cardsGained)) return;
     _enqueueTrigger(
@@ -6419,14 +6504,30 @@ final class GameKernel {
     return true;
   }
 
-  List<CardInstance> _selectCards(CharacterInstance actor, List<String> ids) {
+  int _handDiscardCount(CharacterInstance actor) =>
+      (actor.hand.length - actor.value(Stat.maxHand)).clamp(
+        0,
+        actor.hand.where((c) => c.canDiscard).length,
+      );
+
+  List<CardInstance> _selectCards(
+    CharacterInstance actor,
+    List<String> ids, {
+    CardOperation operation = CardOperation.use,
+  }) {
     if (ids.isEmpty || ids.toSet().length != ids.length) {
       throw StateError('Select distinct cards');
     }
     return ids.map((id) {
       final card = actor.hand.where((c) => c.instanceId == id).firstOrNull;
       if (card == null) throw StateError('Card instance is not owned');
-      if (card.disabled) throw StateError('Card instance is disabled');
+      if (!card.allows(operation)) {
+        throw StateError(
+          operation == CardOperation.use
+              ? 'Card instance is disabled'
+              : 'Card instance cannot be discarded',
+        );
+      }
       return card;
     }).toList();
   }
@@ -6677,8 +6778,10 @@ final class GameKernel {
         state.pending?.waitingPlayerId ??
         (state.finished ? null : state.activePlayer.id),
     'discardCount': state.phase == GamePhase.discard
-        ? state.activePlayer.character.hand.length -
-              state.activePlayer.character.value(Stat.maxHand)
+        ? (_interactionRulesVersion >= 33
+              ? _handDiscardCount(state.activePlayer.character)
+              : state.activePlayer.character.hand.length -
+                    state.activePlayer.character.value(Stat.maxHand))
         : 0,
     'revealedCards': Map<String, String>.of(state.revealedCards),
     'cardCustody': [
@@ -6847,6 +6950,7 @@ final class GameKernel {
           'attackCompanion': _companionCard(actor, card),
           'requiresTarget':
               _tagNeedsTarget(actor, [card]) ||
+              card.definition.copyRecentPositiveStatus ||
               _cardEffectsFor(
                 actor,
                 _repeatCardReplacements(actor, [card])[card.instanceId] ??
@@ -6920,6 +7024,8 @@ final class GameKernel {
             'instanceId': c.instanceId,
             'definitionId': c.definition.id,
             'disabled': c.disabled,
+            if (c.canDiscard != c.canUse) 'canDiscard': c.canDiscard,
+            if (c.canBeAcquired != c.canUse) 'canAcquire': c.canBeAcquired,
             'disabledUntilRound': c.disabledUntilRound,
             if (c.disabledUntilAnchor != null)
               'disabledUntilAnchor': c.disabledUntilAnchor!.toJson(),
@@ -6928,6 +7034,7 @@ final class GameKernel {
               'attackCompanion': _companionCard(actor, c),
               'requiresTarget':
                   _tagNeedsTarget(actor, [c]) ||
+                  c.definition.copyRecentPositiveStatus ||
                   _cardEffectsFor(
                     actor,
                     _repeatCardReplacements(actor, [c])[c.instanceId] ??

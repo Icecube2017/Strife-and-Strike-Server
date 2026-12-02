@@ -7,6 +7,25 @@ extension _ContentOperations on GameKernel {
       ? card.definition.reinforcedDiceSides ?? card.definition.diceSides
       : card.definition.diceSides;
 
+  int _cardAttackDiceSides(int initial, List<CardInstance> cards) {
+    var sides = initial;
+    var bonus = 0;
+    for (final card in cards) {
+      sides = _cardDiceSides(card) ?? sides;
+      bonus += card.definition.diceSidesBonus * _cardScale(card);
+    }
+    return sides + bonus;
+  }
+
+  double _cardFinalDamageMultiplier(CardInstance card) =>
+      (card.reinforced
+          ? card.definition.reinforcedFinalDamageMultiplier
+          : null) ??
+      _scaledMultiplier(
+        card.definition.finalDamageMultiplier,
+        _cardScale(card),
+      );
+
   int _cardStatusStackFactor(String definitionId, List<CardInstance> cards) =>
       cards.fold<int>(
         1,
@@ -376,7 +395,9 @@ extension _ContentOperations on GameKernel {
           next();
         };
       } else if (effect is DisableHandCards) {
-        final eligible = target.hand.where((c) => !c.disabled).toList();
+        final eligible = target.hand
+            .where((c) => effect.operations.any(c.allows))
+            .toList();
         if (eligible.length < effect.count) {
           _runAbility(actor, [target.instanceId], effect.otherwise, next);
           return;
@@ -395,6 +416,7 @@ extension _ContentOperations on GameKernel {
                   card: card,
                   rounds: effect.rounds,
                   clock: DurationClock.anchoredRound,
+                  operations: effect.operations,
                 );
               } else {
                 card

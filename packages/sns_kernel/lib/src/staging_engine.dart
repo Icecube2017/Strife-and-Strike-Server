@@ -4,6 +4,9 @@ extension _StagingEngine on GameKernel {
   Iterable<StagedCard> _ownedStaging(CharacterInstance actor) =>
       state.cardCustody.staging.where((card) => card.held.owner == actor);
 
+  bool _canDiscardStagedCard(StagedCard staged) =>
+      _interactionRulesVersion < 33 || staged.held.card.canDiscard;
+
   Map<String, Object?> _stagingRow(StagedCard staged, bool revealed) => {
     'id': staged.held.id,
     'holderId': staged.holderId,
@@ -63,7 +66,10 @@ extension _StagingEngine on GameKernel {
     final current = _ownedStaging(
       actor,
     ).where((card) => card.tags.contains(rule.tag)).toList();
-    if (current.isEmpty && actor.hand.isEmpty) return;
+    final hand = actor.hand
+        .where((card) => _interactionRulesVersion < 33 || card.canBeAcquired)
+        .toList();
+    if (current.isEmpty && hand.isEmpty) return;
     if (_previewMode) throw const PreviewBoundary('stagingAdjustment');
     final added = <CardInstance>{};
     final returned = <StagedCard>{};
@@ -80,7 +86,7 @@ extension _StagingEngine on GameKernel {
               'stagingId': staged.held.id,
               'definitionId': staged.held.card.definition.id,
             },
-        for (final card in actor.hand)
+        for (final card in hand)
           if (added.contains(card) || size < rule.capacity)
             {
               'action': added.contains(card) ? 'keepHandCard' : 'stageHandCard',
@@ -110,14 +116,16 @@ extension _StagingEngine on GameKernel {
                   actionId: id,
                   owner: actor,
                   card: card,
-                  allowDisabled: true,
+                  ignoreAcquisitionRestriction: _interactionRulesVersion < 33,
                 );
                 state.cardCustody.stage(held, actor.instanceId, [rule.tag]);
               }
-              for (final staged in returned) {
-                actor.hand.add(state.cardCustody.take(staged.held));
-              }
-              _handCountIncreased(actor, before);
+              final retrieved = [
+                for (final staged in returned)
+                  state.cardCustody.take(staged.held),
+              ];
+              actor.hand.addAll(retrieved);
+              _handCountIncreased(actor, before, cards: retrieved);
               if (actor.hand.length < before) {
                 _event('cardsLost', {
                   'actorId': actor.instanceId,
@@ -128,9 +136,7 @@ extension _StagingEngine on GameKernel {
               return;
             case 'stageHandCard':
               added.add(
-                actor.hand.singleWhere(
-                  (c) => c.instanceId == option['instanceId'],
-                ),
+                hand.singleWhere((c) => c.instanceId == option['instanceId']),
               );
             case 'keepHandCard':
               added.removeWhere((c) => c.instanceId == option['instanceId']);
@@ -157,9 +163,12 @@ extension _StagingEngine on GameKernel {
   }) {
     if (_previewMode) throw const PreviewBoundary('stagingChoice');
     final count = _amount(0, effect.count, actor, actor);
-    final available = _ownedStaging(
-      actor,
-    ).where((staged) => staged.tags.contains(effect.tag)).toList();
+    final available = _ownedStaging(actor)
+        .where(
+          (staged) =>
+              staged.tags.contains(effect.tag) && _canDiscardStagedCard(staged),
+        )
+        .toList();
     if (count <= 0 || count > available.length) {
       complete();
       return;
@@ -167,6 +176,13 @@ extension _StagingEngine on GameKernel {
     final selected = <StagedCard>[];
 
     void finish() {
+      if (selected.any(
+        (staged) =>
+            !_canDiscardStagedCard(staged) ||
+            !state.cardCustody.isStaged(staged.held),
+      )) {
+        throw StateError('Selected staging card cannot be discarded');
+      }
       final cards = [
         for (final staged in selected) state.cardCustody.take(staged.held),
       ];
@@ -298,11 +314,13 @@ extension _StagingEngine on GameKernel {
             .toList()) {
       final owner = staged.held.owner;
       final card = zone.take(staged.held);
-      if (owner.alive && owner.hand.length < owner.value(Stat.maxHand)) {
+      final protected = !_canDiscardStagedCard(staged);
+      if (owner.alive &&
+          (protected || owner.hand.length < owner.value(Stat.maxHand))) {
         final before = owner.hand.length;
         owner.hand.add(card);
-        _handCountIncreased(owner, before);
-      } else {
+        _handCountIncreased(owner, before, cards: [card]);
+      } else if (!protected) {
         state.discardPile.add(card);
       }
     }

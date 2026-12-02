@@ -17,8 +17,17 @@ final class CardInstance {
   final bool effectsReplaced;
   bool legacyDisabled = false;
   final List<ContentRestriction> restrictions = [];
-  bool get disabled => legacyDisabled || restrictions.isNotEmpty;
+  bool allows(CardOperation operation) =>
+      (operation != CardOperation.discard || definition.discardable) &&
+      !legacyDisabled &&
+      !restrictions.any((r) => r.operations.contains(operation));
+  bool get canUse => allows(CardOperation.use);
+  bool get disabled => !canUse;
   set disabled(bool value) => legacyDisabled = value;
+  bool get canBeAcquired => allows(CardOperation.acquire);
+  bool get canDiscard => allows(CardOperation.discard);
+  bool canMoveTo(CardDestination destination) =>
+      destination == CardDestination.discard ? canDiscard : canBeAcquired;
   int? disabledUntilRound;
   AnchorExpiry? disabledUntilAnchor;
   bool reinforced = false;
@@ -53,11 +62,13 @@ final class ContentRestriction {
     this.tag,
     this.untilRound,
     this.anchor,
+    this.operations = allCardOperations,
   });
   final String id;
   final String sourceId;
   final String? tag;
   final int? untilRound;
+  final Set<CardOperation> operations;
   AnchorExpiry? anchor;
   Map<String, Object?> toJson() => {
     'id': id,
@@ -65,6 +76,11 @@ final class ContentRestriction {
     if (tag != null) 'tag': tag,
     if (untilRound != null) 'untilRound': untilRound,
     if (anchor != null) 'anchor': anchor!.toJson(),
+    if (operations.length != allCardOperations.length)
+      'operations': [
+        for (final op in CardOperation.values)
+          if (operations.contains(op)) op.name,
+      ],
   };
   factory ContentRestriction.fromJson(Map<String, dynamic> j) =>
       ContentRestriction(
@@ -72,6 +88,11 @@ final class ContentRestriction {
         j['sourceId'] as String,
         tag: j['tag'] as String?,
         untilRound: j['untilRound'] as int?,
+        operations:
+            (j['operations'] as List?)
+                ?.map((op) => CardOperation.values.byName(op as String))
+                .toSet() ??
+            allCardOperations,
         anchor: j['anchor'] == null
             ? null
             : AnchorExpiry.fromJson(
@@ -158,12 +179,12 @@ final class CardCustodyZone {
     required CharacterInstance owner,
     required CardInstance card,
     bool revealed = false,
-    bool allowDisabled = false,
+    bool ignoreAcquisitionRestriction = false,
   }) {
     final index = owner.hand.indexOf(card);
     if (_entries.containsKey(id) ||
         index < 0 ||
-        (!allowDisabled && card.disabled) ||
+        (!ignoreAcquisitionRestriction && !card.canBeAcquired) ||
         _entries.values.any((e) => identical(e.card, card))) {
       throw StateError('Card cannot enter temporary custody');
     }
@@ -186,7 +207,7 @@ final class CardCustodyZone {
   void restore(HeldCard held, List<CardInstance> discardPile) {
     final card = take(held);
     if (!held.owner.alive) {
-      discardPile.add(card);
+      if (card.definition.discardable) discardPile.add(card);
       return;
     }
     held.owner.hand.insert(
@@ -495,6 +516,7 @@ final class PendingResolution {
     this.attackPowerBonus = 0,
     this.baseDiceSides = 4,
     this.forcedDiceSides,
+    this.extraCardTargets = 0,
   }) : targets = List.unmodifiable(targets),
        _diceResult = diceRoll?.finalTotal ?? diceResult,
        cards = List.unmodifiable(cards);
@@ -512,6 +534,7 @@ final class PendingResolution {
   int diceSides;
   final int baseDiceSides;
   final int? forcedDiceSides;
+  int extraCardTargets;
   String? responseWindowId;
   String get windowId => responseWindowId ?? id;
   bool rerolled = false;

@@ -18,6 +18,8 @@ final class CardQuery {
     this.attacks,
     this.isLimited,
     this.disabled,
+    this.canAcquire,
+    this.canDiscard,
     this.minimumMpCost,
     this.maximumMpCost,
     this.selection,
@@ -32,6 +34,8 @@ final class CardQuery {
   final bool? attacks;
   final bool? isLimited;
   final bool? disabled;
+  final bool? canAcquire;
+  final bool? canDiscard;
   final EffectValue? minimumMpCost;
   final EffectValue? maximumMpCost;
   final String? selection;

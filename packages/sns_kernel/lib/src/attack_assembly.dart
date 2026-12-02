@@ -5,8 +5,9 @@ extension _AttackAssembly on GameKernel {
     String playerId,
     List<String> targets,
     List<CardInstance> originals,
-    void Function(String, List<CardInstance>) complete,
-  ) {
+    void Function(String, List<CardInstance>) complete, {
+    int Function(int)? extraTargetCost,
+  }) {
     final actionId = state.id('action');
     final actor = _player(playerId).character;
     final cards = List<CardInstance>.of(originals);
@@ -20,13 +21,56 @@ extension _AttackAssembly on GameKernel {
         for (final card in originals)
           if (card.effectsReplaced) card.instanceId: card,
       };
-      complete(
-        actionId,
-        List.unmodifiable([
-          for (final card in _assembleRotatingCards(actor, actionId, cards))
-            replacements[card.instanceId] ?? card,
-        ]),
+      final assembled = List<CardInstance>.unmodifiable([
+        for (final card in _assembleRotatingCards(actor, actionId, cards))
+          replacements[card.instanceId] ?? card,
+      ]);
+      void ready() => complete(actionId, assembled);
+      if (!actor.alive || _extraCardAttackTargets(assembled) == 0) {
+        ready();
+        return;
+      }
+      final declared = originals.map((card) => card.instanceId).toSet();
+      final attached = assembled
+          .where((card) => !declared.contains(card.instanceId))
+          .toList();
+      if (_extraCardAttackTargets(attached) == 0) {
+        ready();
+        return;
+      }
+      final originalSurcharge = _targetSurcharge(targets);
+      final automatic = identical(actor, _automaticActor);
+      int fee(List<String> additional) {
+        if (automatic) return 0;
+        final difference =
+            _targetSurcharge([...targets, ...additional]) - originalSurcharge;
+        return extraTargetCost?.call(difference) ?? difference;
+      }
+
+      final pending = _offerExtraAttackTargets(
+        _player(playerId),
+        targets,
+        attached,
+        (extra) {
+          _checkArmedAttackTarget(actor, [...targets, ...extra]);
+          _checkMp(actor, fee(extra), allowNegative: false);
+        },
+        (extra) {
+          if (extra.isNotEmpty) {
+            final cost = fee(extra);
+            if (cost > 0) _payMp(actor, cost);
+            final originalTargets = targets.toList();
+            targets.addAll(extra);
+            if (_observedAction case final action?) {
+              action.targets.addAll(extra);
+              if (!actor.noMp) action.paidMp += cost;
+            }
+            _rewardTargetFees(targets, excluding: originalTargets);
+          }
+          ready();
+        },
       );
+      if (!pending) ready();
     }
 
     _activatePrey(actor, targets, actionId, cards);
@@ -57,7 +101,9 @@ extension _AttackAssembly on GameKernel {
         );
         return;
       }
-      final candidates = owner.hand.where((c) => !c.disabled).toList();
+      final candidates = owner.hand
+          .where((c) => c.canBeAcquired && !c.disabled)
+          .toList();
       if (!owner.alive || candidates.isEmpty) {
         next(index + 1);
         return;
@@ -147,7 +193,7 @@ extension _AttackAssembly on GameKernel {
     List<CardInstance> cards,
     void Function() complete,
   ) {
-    final candidates = owner.hand.where((c) => !c.disabled).toList();
+    final candidates = owner.hand.where((c) => c.canBeAcquired).toList();
     if (!owner.alive || candidates.isEmpty) {
       complete();
       return;
@@ -196,6 +242,7 @@ extension _AttackAssembly on GameKernel {
       if (id == attach &&
           actor.alive &&
           owner.alive &&
+          card.canBeAcquired &&
           !card.disabled &&
           owner.hand.contains(card) &&
           !_blocked(actor, (s) => s.blockCards || s.blockAttackCards)) {

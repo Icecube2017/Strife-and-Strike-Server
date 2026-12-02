@@ -76,8 +76,7 @@ final class PreyModule {
     final prey = _preyCards
         .where((p) => p.held.owner == actor && p.holderId == targets.first)
         .firstOrNull;
-    if (prey == null) return;
-    _consumePrey(prey);
+    if (prey == null || prey.held.card.disabled || !_consumePrey(prey)) return;
     cards.add(host.effectiveCard(actor, prey.held.card));
     _preyActivatedCards
         .putIfAbsent(actionId, () => {})
@@ -92,10 +91,11 @@ final class PreyModule {
     });
   }
 
-  void _consumePrey(PreyCard prey) {
-    _preyCards.remove(prey);
+  bool _consumePrey(PreyCard prey) {
+    if (!prey.held.card.canDiscard || !_preyCards.remove(prey)) return false;
     host.takeCard(prey.held);
     host.discardCard(prey.held.card);
+    return true;
   }
 
   void offerDefense(CharacterInstance actor, PendingResolution pending) {
@@ -107,7 +107,10 @@ final class PreyModule {
             (p) => p.held.owner == target && p.holderId == actor.instanceId,
           )
           .firstOrNull;
-      if (prey == null || !target.alive || host.traitsBlocked(target)) {
+      if (prey == null ||
+          !prey.held.card.canDiscard ||
+          !target.alive ||
+          host.traitsBlocked(target)) {
         continue;
       }
       steps.add(
@@ -118,8 +121,7 @@ final class PreyModule {
             {'action': 'skip'},
           ],
           (o) {
-            if (o['action'] != 'consumePrey') return;
-            _consumePrey(prey);
+            if (o['action'] != 'consumePrey' || !_consumePrey(prey)) return;
             final factors = _preyFactors.putIfAbsent(pending.id, () => {});
             factors.update(
               id,
@@ -154,7 +156,7 @@ final class PreyModule {
         )) {
       return;
     }
-    final cards = actor.hand.where((c) => !c.disabled).toList();
+    final cards = actor.hand.where((c) => c.canBeAcquired).toList();
     if (cards.isEmpty) return;
     if (host.previewMode) {
       throw const PreviewBoundary('preyCustodyChoiceRequired');
@@ -207,17 +209,21 @@ final class PreyModule {
       final returned =
           owner != dead &&
           owner.alive &&
-          owner.hand.length < owner.value(Stat.maxHand);
+          (!card.canDiscard || owner.hand.length < owner.value(Stat.maxHand));
       if (returned) {
         host.returnCard(owner, card);
-      } else {
+      } else if (card.canDiscard) {
         host.discardCard(card);
       }
       host.emit('preyReleased', {
         'actorId': owner.instanceId,
         'targetId': dead.instanceId,
         'instanceId': card.instanceId,
-        'destination': returned ? 'hand' : 'discardPile',
+        'destination': returned
+            ? 'hand'
+            : card.canDiscard
+            ? 'discardPile'
+            : 'removed',
       });
     }
   }

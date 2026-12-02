@@ -53,7 +53,7 @@ final class DreamCraftModule {
       if (rule == null) continue;
       if (!actor.alive ||
           host.traitsBlocked(actor) ||
-          actor.hand.where((c) => !c.disabled).length < rule.discardCount ||
+          actor.hand.where((c) => c.canDiscard).length < rule.discardCount ||
           (!actor.noMp && actor.mp < rule.mpCost)) {
         continue;
       }
@@ -64,7 +64,7 @@ final class DreamCraftModule {
           [
             {'action': 'cancel'},
             for (final card in actor.hand.where(
-              (c) => !c.disabled && !selected.contains(c),
+              (c) => c.canDiscard && !selected.contains(c),
             ))
               {
                 'action': 'discardForDream',

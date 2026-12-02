@@ -9,7 +9,7 @@ extension _HandChoices on GameKernel {
       .expand((c) => c.hand)
       .where(
         (c) =>
-            !c.disabled &&
+            c.canMoveTo(effect.destination) &&
             c.definition.tags.length >= effect.minimumTags &&
             (effect.anyTags.isEmpty ||
                 effect.anyTags.any(c.definition.tags.contains)) &&
@@ -157,9 +157,16 @@ extension _HandChoices on GameKernel {
     final before = {
       for (final recipient in recipients) recipient: recipient.hand.length,
     };
+    if (cards.any(
+      (card) =>
+          !card.canMoveTo(effect.destination) ||
+          !owners.any((owner) => owner.hand.contains(card)),
+    )) {
+      throw StateError('Selected card cannot be moved');
+    }
+    final transferred = <CardInstance>[];
     for (final card in cards) {
       final owner = owners.singleWhere((c) => c.hand.contains(card));
-      if (card.disabled) throw StateError('Selected card became locked');
       owner.hand.remove(card);
       _performance.resourceChange(
         actor,
@@ -173,6 +180,7 @@ extension _HandChoices on GameKernel {
           _discardedCount++;
         case CardDestination.hand:
           recipients.single.hand.add(card);
+          if (recipients.single != owner) transferred.add(card);
           _performance.resourceChange(
             actor,
             recipients.single,
@@ -199,7 +207,12 @@ extension _HandChoices on GameKernel {
       });
     }
     for (final entry in before.entries) {
-      _handCountIncreased(entry.key, entry.value, source: actor);
+      _handCountIncreased(
+        entry.key,
+        entry.value,
+        source: actor,
+        cards: transferred,
+      );
     }
   }
 }

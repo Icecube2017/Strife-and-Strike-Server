@@ -459,7 +459,7 @@ extension KernelAiDecisions on GameKernel {
     } else if (state.phase == GamePhase.discard) {
       phase = 'discard';
       final cards = actor.hand
-          .where((c) => !c.disabled)
+          .where((c) => c.canDiscard)
           .map((c) => c.instanceId)
           .toList();
       final count = (actor.hand.length - actor.value(Stat.maxHand)).clamp(
