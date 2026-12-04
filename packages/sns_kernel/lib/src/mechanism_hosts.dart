@@ -287,7 +287,9 @@ final class _TraitKernelHost
   @override
   bool attackAllowed(CharacterInstance actor, CharacterInstance target) =>
       !kernel._blocked(actor, (s) => s.blockAttack) &&
-      kernel._incomingAttackTargetAllowed(actor, target);
+      (kernel._interactionRulesVersion >= 37
+          ? kernel._automaticAttackTargetAllowed(actor, target)
+          : kernel._incomingAttackTargetAllowed(actor, target));
   @override
   void automaticAttack(CharacterInstance actor, CharacterInstance target) =>
       kernel._automaticAction(actor, () {
@@ -502,8 +504,13 @@ extension _TeamModuleStages on GameKernel {
     CharacterInstance actor,
     PendingResolution pending,
   ) => _supportModule.redirect(actor, pending);
-  void _offerSupportAttack(_ObservedAction action) => _supportModule
-      .offerAttack(action.actor, action.targets, recordable: action.recordable);
+  void _offerSupportAttack(_ObservedAction action) =>
+      _supportModule.offerAttack(
+        action.actor,
+        action.targets,
+        recordable: action.recordable,
+        revalidateTarget: _interactionRulesVersion >= 37,
+      );
   int _targetSurcharge(List<String> targets) => _buddyModule.surcharge(targets);
   void _rewardTargetFees(
     List<String> targets, {
@@ -517,13 +524,28 @@ extension _TeamModuleStages on GameKernel {
   bool _mentalActionGate(
     PlayerInstance player,
     List<String> targets,
+    int mpCost,
     void Function() resume,
   ) {
     final actor = player.character;
     final checkEveryRoll = _interactionRulesVersion >= 36;
+    final reserve = _interactionRulesVersion >= 37 && !actor.noMp && mpCost > 0;
+    final previous = _reservedActionMp[actor.instanceId];
     return _mentalGateModule.gate(
       actor,
       resume,
+      onStart: reserve
+          ? () => _reservedActionMp[actor.instanceId] = (previous ?? 0) + mpCost
+          : null,
+      onComplete: reserve
+          ? () {
+              if (previous == null) {
+                _reservedActionMp.remove(actor.instanceId);
+              } else {
+                _reservedActionMp[actor.instanceId] = previous;
+              }
+            }
+          : null,
       canContinue: (resuming) {
         // Older recordings retain completed mental failures. A successful
         // retry against a dead target previously threw and could not be saved.

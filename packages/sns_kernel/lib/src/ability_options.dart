@@ -162,6 +162,14 @@ extension _AbilityOptions on GameKernel {
                 actor,
               ).clamp(0, 1000000);
     }
+    if (_interactionRulesVersion >= 37 && first is PayLife) {
+      final cost = _amount(0, first.value, actor, actor);
+      return cost >= 0 && (actor.defenseLife || actor.hp >= cost);
+    }
+    if (_interactionRulesVersion >= 37 && first is GenerateChosenCard) {
+      return (!first.consumeAction || actor.actionsRemaining > 0) &&
+          _generatedChoiceDefinitions(actor, first).isNotEmpty;
+    }
     if (first is ArmAttackTransfer) return actor.armedStatusTransfer == null;
     if (first is SelectOptionEffect) {
       return first.options.any(
@@ -213,6 +221,14 @@ extension _AbilityOptions on GameKernel {
     );
   }
 
+  bool _abilityOptionAvailable(
+    CharacterInstance actor,
+    List<String> selected,
+    AbilityOption option,
+  ) =>
+      _conditionMatches(option.when, actor, actor) &&
+      _leadingSelectionAvailable(actor, selected, option.effects);
+
   void _openAbilityOption(
     CharacterInstance actor,
     List<String> selected,
@@ -224,15 +240,15 @@ extension _AbilityOptions on GameKernel {
     if (!preparing &&
         _preparedOptions.isNotEmpty &&
         identical(_preparedOptions.first.$1, effect)) {
-      select(_preparedOptions.removeFirst().$2);
-      return;
+      final option = _preparedOptions.removeFirst().$2;
+      if (_interactionRulesVersion < 37 ||
+          _abilityOptionAvailable(actor, selected, option)) {
+        select(option);
+        return;
+      }
     }
     final options = effect.options
-        .where(
-          (o) =>
-              _conditionMatches(o.when, actor, actor) &&
-              _leadingSelectionAvailable(actor, selected, o.effects),
-        )
+        .where((o) => _abilityOptionAvailable(actor, selected, o))
         .toList();
     if (options.isEmpty) {
       complete();

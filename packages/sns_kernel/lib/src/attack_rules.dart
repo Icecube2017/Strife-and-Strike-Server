@@ -97,32 +97,47 @@ extension _AttackRules on GameKernel {
   }
 
   void _checkArmedAttackTarget(CharacterInstance actor, List<String> targets) {
+    final problem = _armedAttackTargetProblem(actor, targets);
+    if (problem != null) throw StateError(problem);
+  }
+
+  bool _automaticAttackTargetAllowed(
+    CharacterInstance actor,
+    CharacterInstance target,
+  ) =>
+      target.alive &&
+      _enemy(actor, target) &&
+      _armedAttackTargetProblem(actor, [target.instanceId]) == null;
+
+  String? _armedAttackTargetProblem(
+    CharacterInstance actor,
+    List<String> targets,
+  ) {
     for (final id in targets) {
       if (!_incomingAttackTargetAllowed(actor, _character(id))) {
-        throw StateError('Attack target is restricted by its trait');
+        return 'Attack target is restricted by its trait';
       }
     }
     if (actor.extraTurnAttackTarget != null &&
         (targets.length != 1 ||
             targets.single != actor.extraTurnAttackTarget)) {
-      throw StateError('Extra turn attack is restricted to its chased target');
+      return 'Extra turn attack is restricted to its chased target';
     }
     if (_effectiveArmedAttacks(
       actor,
     ).any((a) => a.rule.copyDamage && targets.contains(a.targetId))) {
-      throw StateError(
-        'Copied damage target must differ from the attack target',
-      );
+      return 'Copied damage target must differ from the attack target';
     }
     if (actor.nextAttackTargetId != null &&
         _character(actor.nextAttackTargetId!).alive &&
         (targets.length != 1 || targets.single != actor.nextAttackTargetId)) {
-      throw StateError('Attack must use its required next target');
+      return 'Attack must use its required next target';
     }
     if (actor.armedStatusTransfer?.targetId case final targetId?
         when !targets.contains(targetId)) {
-      throw StateError('Attack must use the armed transfer target');
+      return 'Attack must use the armed transfer target';
     }
+    return null;
   }
 
   int _incomingDamageReduction(

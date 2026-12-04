@@ -410,13 +410,12 @@ extension _SkillModules on GameKernel {
       if (skill.definition.numberParameter case final parameter?)
         'numberParameter': {
           'minimum': parameter.minimum,
-          'maximum': parameter.maximumValue == null
-              ? parameter.maximum
-              : _amount(
-                  0,
-                  parameter.maximumValue,
+          'maximum': _interactionRulesVersion >= 37
+              ? _skillNumberMaximumForView(actor, skill.definition, parameter)
+              : _configuredSkillNumberMaximum(
                   actor,
-                  actor,
+                  skill.definition,
+                  parameter,
                 ).clamp(0, parameter.maximum),
           'allowedValues': parameter.allowedValues,
         },

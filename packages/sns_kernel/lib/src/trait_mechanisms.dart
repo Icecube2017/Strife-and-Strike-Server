@@ -213,15 +213,27 @@ extension _TraitMechanisms on GameKernel {
           (c) =>
               c.alive &&
               (!selectedDefinition.attacks ||
-                  (!identical(c, actor) &&
-                      _incomingAttackTargetAllowed(actor, c) &&
-                      (actor.nextAttackTargetId == null ||
-                          actor.nextAttackTargetId == c.instanceId) &&
-                      (actor.extraTurnAttackTarget == null ||
-                          actor.extraTurnAttackTarget == c.instanceId))),
+                  (_interactionRulesVersion >= 37
+                      ? _automaticAttackTargetAllowed(actor, c)
+                      : !identical(c, actor) &&
+                            _incomingAttackTargetAllowed(actor, c) &&
+                            (actor.nextAttackTargetId == null ||
+                                actor.nextAttackTargetId == c.instanceId) &&
+                            (actor.extraTurnAttackTarget == null ||
+                                actor.extraTurnAttackTarget == c.instanceId))),
         )
         .toList();
     void play(String? target) {
+      if (_interactionRulesVersion >= 37 && target != null) {
+        final recipient = _character(target);
+        if (!recipient.alive ||
+            (selectedDefinition.attacks &&
+                !_automaticAttackTargetAllowed(actor, recipient))) {
+          state.discardPile.add(card);
+          done();
+          return;
+        }
+      }
       _automaticAction(actor, () {
         final before = actor.hand.length;
         actor.hand.add(card);

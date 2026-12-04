@@ -678,6 +678,7 @@ enum StatusDecay {
   globalRound,
   anchoredRound,
   onAttackHit,
+  onAttackContact,
   onAttack,
   none,
   ownerTurnStartEnd,

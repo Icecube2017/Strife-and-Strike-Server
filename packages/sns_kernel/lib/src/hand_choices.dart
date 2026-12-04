@@ -218,29 +218,50 @@ extension _HandChoices on GameKernel {
 }
 
 extension _GeneratedChoices on GameKernel {
+  List<CardDefinition> _generatedChoiceDefinitions(
+    CharacterInstance actor,
+    GenerateChosenCard effect,
+  ) => setup.deck
+      .toSet()
+      .where(
+        (id) =>
+            !effect.exclude.contains(id) &&
+            _matchesCard(
+              CardInstance('definition_$id', catalog.cards[id]!),
+              effect.query,
+              actor,
+              actor,
+            ),
+      )
+      .map((id) => catalog.cards[id]!)
+      .where(
+        (d) =>
+            _interactionRulesVersion < 37 ||
+            effect.use != GeneratedCardUse.action ||
+            !d.attacks ||
+            state.players.any(
+              (p) => _automaticAttackTargetAllowed(actor, p.character),
+            ),
+      )
+      .toList();
+
   void _openGeneratedChoice(
     CharacterInstance actor,
     GenerateChosenCard effect,
     void Function(CardDefinition, String?) complete,
+    void Function() unavailable,
   ) {
-    final definitions = setup.deck
-        .toSet()
-        .where(
-          (id) =>
-              !effect.exclude.contains(id) &&
-              _matchesCard(
-                CardInstance('definition_$id', catalog.cards[id]!),
-                effect.query,
-                actor,
-                actor,
-              ),
-        )
-        .map((id) => catalog.cards[id]!)
-        .toList();
+    final definitions = _generatedChoiceDefinitions(actor, effect);
     if (_previewMode) {
       throw const PreviewBoundary('generatedCardChoiceRequired');
     }
-    if (definitions.isEmpty) throw StateError('No eligible initial-deck card');
+    if (definitions.isEmpty) {
+      if (_interactionRulesVersion < 37) {
+        throw StateError('No eligible initial-deck card');
+      }
+      unavailable();
+      return;
+    }
     _mechanismChoice(
       actor,
       [
@@ -263,11 +284,18 @@ extension _GeneratedChoices on GameKernel {
               (c) =>
                   c.alive &&
                   (!definition.attacks ||
-                      (c != actor && _incomingAttackTargetAllowed(actor, c))),
+                      (_interactionRulesVersion >= 37
+                          ? _automaticAttackTargetAllowed(actor, c)
+                          : c != actor &&
+                                _incomingAttackTargetAllowed(actor, c))),
             )
             .toList();
         if (candidates.isEmpty) {
-          throw StateError('No legal generated-card target');
+          if (_interactionRulesVersion < 37) {
+            throw StateError('No legal generated-card target');
+          }
+          unavailable();
+          return;
         }
         _mechanismChoice(actor, [
           for (final c in candidates)

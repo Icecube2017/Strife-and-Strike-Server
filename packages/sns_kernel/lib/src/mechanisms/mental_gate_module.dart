@@ -38,6 +38,8 @@ final class MentalGateModule {
     CharacterInstance actor,
     void Function() resume, {
     required bool Function(bool resuming) canContinue,
+    void Function()? onStart,
+    void Function()? onComplete,
   }) {
     if (_passedMentalActions.remove(actor.instanceId)) return false;
     if (host.isAutomatic(actor)) return false;
@@ -62,6 +64,7 @@ final class MentalGateModule {
     final resumePrepared = host.preserveContinuation(resume);
     void next(int i) {
       if (i == checks.length) {
+        onComplete?.call();
         _passedMentalActions.add(actor.instanceId);
         try {
           resumePrepared();
@@ -73,15 +76,20 @@ final class MentalGateModule {
       final (owner, rule) = checks[i];
       host.roll(actor, rule.sides, 1, (roll) {
         final passed = roll != rule.failure;
-        if (!canContinue(passed && i + 1 == checks.length)) return;
+        if (!canContinue(passed && i + 1 == checks.length)) {
+          onComplete?.call();
+          return;
+        }
         if (passed) {
           next(i + 1);
           return;
         }
+        onComplete?.call();
         host.failMentalAction(actor, owner);
       });
     }
 
+    onStart?.call();
     next(0);
     return true;
   }

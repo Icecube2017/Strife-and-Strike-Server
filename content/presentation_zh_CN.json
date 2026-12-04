@@ -2305,7 +2305,7 @@
         "id": "33ac049b-a76c-4ae9-9c5f-81eacdb7003e",
         "wikiId": "status_shelter",
         "name": "坚毅",
-        "description": "受到攻击伤害-@10%；受到攻击伤害后层数-1"
+        "description": "受到攻击伤害-@10%。每次被攻击命中后层数-1，即使伤害为0。普通闪避成功时优先消耗闪避。"
       },
       {
         "id": "d53fb959-7918-4cd2-80c4-74b19aebdc2b",

@@ -133,6 +133,7 @@ final class SupportStanceModule {
     CharacterInstance actor,
     List<String> targets, {
     required bool recordable,
+    required bool revalidateTarget,
   }) {
     if (!actor.alive ||
         !recordable ||
@@ -141,7 +142,9 @@ final class SupportStanceModule {
       return;
     }
     final target = host.character(targets.first);
-    if (!target.alive) return;
+    if (!target.alive || (revalidateTarget && !host.enemy(actor, target))) {
+      return;
+    }
     for (final rule in _supportRules(actor)) {
       if (_numberVariable(actor, rule.attackVariable) == 0) continue;
       final candidates = host.players
@@ -153,10 +156,11 @@ final class SupportStanceModule {
                 c != target &&
                 !host.enemy(actor, c) &&
                 host.attackAllowed(c, target) &&
-                (c.extraTurnAttackTarget == null ||
-                    c.extraTurnAttackTarget == target.instanceId) &&
-                (c.nextAttackTargetId == null ||
-                    c.nextAttackTargetId == target.instanceId),
+                (revalidateTarget ||
+                    ((c.extraTurnAttackTarget == null ||
+                            c.extraTurnAttackTarget == target.instanceId) &&
+                        (c.nextAttackTargetId == null ||
+                            c.nextAttackTargetId == target.instanceId))),
           )
           .toList();
       if (candidates.isEmpty) return;
@@ -179,6 +183,12 @@ final class SupportStanceModule {
         ],
         (choice) {
           if (choice['skip'] == true) return;
+          if (revalidateTarget &&
+              (!actor.alive ||
+                  !ally.alive ||
+                  !host.attackAllowed(ally, target))) {
+            return;
+          }
           _setNumberVariable(
             actor,
             rule.attackVariable,

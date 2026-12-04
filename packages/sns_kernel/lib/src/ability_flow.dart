@@ -40,7 +40,8 @@ extension _AbilityFlow on GameKernel {
   }
 
   void _pumpFlow() {
-    if (_pumpingFlow ||
+    if (_skillCommitDepth > 0 ||
+        _pumpingFlow ||
         _drainingTriggers ||
         _triggerInProgress ||
         state.choice != null ||
@@ -54,16 +55,44 @@ extension _AbilityFlow on GameKernel {
         final request = _generatedRequests.removeFirst();
         _flow.addFirst(() => _generatedCardAction(request));
       }
-      while (_flow.isNotEmpty &&
+      while ((_flow.isNotEmpty || _resolutionCheckPending) &&
           state.choice == null &&
           state.pending == null &&
           state.preparation == null &&
           !_triggerInProgress &&
           !state.finished) {
-        _flow.removeFirst()();
+        if (_flow.isNotEmpty) {
+          _flow.removeFirst()();
+          _drainTriggers();
+          continue;
+        }
+        if (_generatedRequests.isNotEmpty) {
+          final request = _generatedRequests.removeFirst();
+          _flow.addFirst(() => _generatedCardAction(request));
+          continue;
+        }
         _drainTriggers();
+        if (state.choice != null ||
+            state.pending != null ||
+            state.preparation != null ||
+            _triggerInProgress) {
+          break;
+        }
+        if (_flow.isNotEmpty || _generatedRequests.isNotEmpty) continue;
+        if (_triggerQueue.isNotEmpty ||
+            _settlingAttack ||
+            _damageDepth > 0 ||
+            _automaticRestores.isNotEmpty) {
+          break;
+        }
+        // Reactions can schedule more work and open further windows.
+        _resolutionCheckPending = false;
+        _finishResolution();
       }
-      if (state.finished) _flow.clear();
+      if (state.finished) {
+        _flow.clear();
+        _resolutionCheckPending = false;
+      }
     } finally {
       _pumpingFlow = false;
     }
@@ -289,6 +318,10 @@ extension _AbilityFlow on GameKernel {
             } else {
               if (effect.consumeAction) {
                 if (actor.actionsRemaining <= 0) {
+                  if (_interactionRulesVersion >= 37) {
+                    next();
+                    return;
+                  }
                   throw StateError('No available action');
                 }
                 actor.actionsRemaining--;
@@ -306,7 +339,7 @@ extension _AbilityFlow on GameKernel {
           if (prepared != null) {
             generate(prepared.$1, prepared.$2);
           } else {
-            _openGeneratedChoice(actor, effect, generate);
+            _openGeneratedChoice(actor, effect, generate, next);
           }
         });
         return;
@@ -449,6 +482,16 @@ extension _AbilityFlow on GameKernel {
       if (effect is SelectOptionEffect) {
         context(
           () => _openAbilityOption(actor, selected, effect, (option) {
+            if (_interactionRulesVersion >= 37) {
+              var available = false;
+              context(() {
+                available = _abilityOptionAvailable(actor, selected, option);
+              });
+              if (!available) {
+                proceed(next);
+                return;
+              }
+            }
             _runAbility(
               actor,
               selected,

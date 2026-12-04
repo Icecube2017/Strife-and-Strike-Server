@@ -293,19 +293,15 @@ extension KernelAiDecisions on GameKernel {
         }
         final targets = _skillTargetCandidates(actor, d);
         final parameter = d.numberParameter;
-        var numberMaximum = parameter?.maximum ?? 0;
-        if (parameter?.maximumValue != null) {
-          numberMaximum = numberMaximum.clamp(
-            0,
-            _amount(
-              0,
-              parameter!.maximumValue,
-              actor,
-              actor,
-            ).clamp(0, numberMaximum),
-          );
-        }
-        if (parameter != null && !_negateSkills(actor)) {
+        var numberMaximum = parameter == null
+            ? 0
+            : _configuredSkillNumberMaximum(
+                actor,
+                d,
+                parameter,
+              ).clamp(0, parameter.maximum);
+        final suppressed = _negateSkills(actor);
+        if (parameter != null && !suppressed) {
           if (!actor.defenseLife && parameter.lifeCostPerUnit > 0) {
             numberMaximum = numberMaximum.clamp(
               0,
@@ -325,11 +321,25 @@ extension KernelAiDecisions on GameKernel {
         if (response != null && response.maximumDiceResult > 256) {
           throw const AiCoverageError('diceParameterRangeExceeded');
         }
-        final numbers = parameter == null
+        final Iterable<int?> availableNumbers = parameter == null
             ? <int?>[null]
             : parameter.allowedValues.isNotEmpty
-            ? parameter.allowedValues.cast<int?>()
-            : [for (var n = parameter.minimum; n <= numberMaximum; n++) n];
+            ? parameter.allowedValues.where(
+                (n) => _interactionRulesVersion < 37 || n <= numberMaximum,
+              )
+            : Iterable<int>.generate(
+                (numberMaximum - parameter.minimum + 1).clamp(
+                  0,
+                  numberMaximum + 1,
+                ),
+                (index) => parameter.minimum + index,
+              );
+        final numbers =
+            _interactionRulesVersion >= 37 &&
+                suppressed &&
+                parameter?.countTargets == false
+            ? availableNumbers.take(1)
+            : availableNumbers;
         final records = d.mechanism == SkillMechanism.replayRecord
             ? [
                 for (final r

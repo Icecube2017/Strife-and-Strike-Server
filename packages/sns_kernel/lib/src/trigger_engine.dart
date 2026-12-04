@@ -739,7 +739,8 @@ extension _TriggerEngine on GameKernel {
               !_blocked(entry.owner, (s) => s.blockSkills)));
 
   void _drainTriggers() {
-    if (_drainingTriggers ||
+    if (_skillCommitDepth > 0 ||
+        _drainingTriggers ||
         _triggerInProgress ||
         state.choice != null ||
         state.pending != null ||

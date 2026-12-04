@@ -192,7 +192,9 @@ final class GameKernel {
   final Queue<CharacterInstance> _generatedRequests = Queue();
   CharacterInstance? _automaticActor;
   final List<void Function()> _automaticRestores = [];
-  static const _latestInteractionRulesVersion = 36;
+  final Map<String, int> _reservedActionMp = {};
+  // 37 adopts the audited action boundaries on the production rules line.
+  static const _latestInteractionRulesVersion = 37;
   int _interactionRulesVersion = _latestInteractionRulesVersion;
   // Presentation layout is versioned independently of combat timing policies.
   bool _privateRecordViews = true;
@@ -267,6 +269,8 @@ final class GameKernel {
   final Set<String> _guardAncestors = {};
   bool _drainingTriggers = false;
   bool _triggerInProgress = false;
+  int _skillCommitDepth = 0;
+  bool _resolutionCheckPending = false;
   bool _pumpingFlow = false;
   final Queue<void Function()> _flow = Queue();
   int _triggerBudget = 256;
@@ -1145,6 +1149,45 @@ final class GameKernel {
     }
   }
 
+  void _resumeUncommittedAction(
+    PlayerInstance player,
+    List<String> targets,
+    void Function() validate,
+    void Function() resume,
+  ) {
+    if (_interactionRulesVersion >= 37) {
+      if (state.finished) return;
+      final actor = player.character;
+      final automatic = identical(_automaticActor, actor);
+      String? reason;
+      if (!actor.alive ||
+          (!automatic &&
+              (state.activePlayer != player ||
+                  state.phase != GamePhase.action))) {
+        reason = 'actorUnavailable';
+      } else if (targets.any((id) => !_character(id).alive)) {
+        reason = 'targetUnavailable';
+      } else {
+        try {
+          validate();
+          // Only the pre-payment validation is allowed to reject a stale action.
+          // ignore: avoid_catching_errors
+        } on StateError {
+          reason = 'actionUnavailable';
+        }
+      }
+      if (reason != null) {
+        _event('actionCancelled', {
+          'actorId': actor.instanceId,
+          'reason': reason,
+        });
+        _afterResolution();
+        return;
+      }
+    }
+    resume();
+  }
+
   void _attack(
     PlayerInstance player,
     AttackCommand command, {
@@ -1173,8 +1216,14 @@ final class GameKernel {
     _checkMp(actor, cost, allowNegative: false);
     costQuote?.call(actor.noMp ? 0 : cost);
     if (validateOnly) return;
-    if (_offerTimeReserve(actor, () => _attack(player, command))) return;
-    if (_mentalActionGate(player, targets, () => _attack(player, command))) {
+    void resume() => _resumeUncommittedAction(
+      player,
+      targets,
+      () => _attack(player, command, validateOnly: true),
+      () => _attack(player, command),
+    );
+    if (_offerTimeReserve(actor, resume)) return;
+    if (_mentalActionGate(player, targets, cost, resume)) {
       return;
     }
     final duelConditions = _captureAttackDuelConditions(actor, targets);
@@ -1398,7 +1447,17 @@ final class GameKernel {
         _offerCardAttackTargets(player, command, executionCards)) {
       return;
     }
-    void resume() => _playCards(player, command, extraTargets: extraTargets);
+    void resume() => _resumeUncommittedAction(
+      player,
+      targets,
+      () => _playCards(
+        player,
+        command,
+        validateOnly: true,
+        extraTargets: extraTargets,
+      ),
+      () => _playCards(player, command, extraTargets: extraTargets),
+    );
 
     if (_prepareAbility(
       actor,
@@ -1418,7 +1477,7 @@ final class GameKernel {
       return;
     }
     if (_offerTimeReserve(actor, resume)) return;
-    if (_mentalActionGate(player, targets, resume)) return;
+    if (_mentalActionGate(player, targets, cost, resume)) return;
     final declaredTargetCount = targets.length;
     final duelConditions = attacks
         ? _captureAttackDuelConditions(actor, targets)
@@ -1979,6 +2038,23 @@ final class GameKernel {
   }
 
   void _commitSkill(
+    CharacterInstance actor,
+    SkillInstance skill,
+    List<String> targets,
+  ) {
+    if (_interactionRulesVersion < 37) {
+      _commitSkillBody(actor, skill, targets);
+      return;
+    }
+    _skillCommitDepth++;
+    try {
+      _commitSkillBody(actor, skill, targets);
+    } finally {
+      _skillCommitDepth--;
+    }
+  }
+
+  void _commitSkillBody(
     CharacterInstance actor,
     SkillInstance skill,
     List<String> targets,
@@ -2892,6 +2968,15 @@ final class GameKernel {
               s.definition.decay == StatusDecay.onAttackHit,
         )
         .toList();
+    final contactStatuses = target.statuses
+        .where((s) => s.definition.decay == StatusDecay.onAttackContact)
+        .toList();
+    void decayStatuses(Iterable<StatusInstance> statuses) {
+      for (final status in statuses) {
+        if (target.statuses.contains(status)) _consumeStatus(target, status);
+      }
+    }
+
     _event('attackPacketStarted', {
       'packetId': packet.id,
       'actionId': packet.actionId,
@@ -2916,6 +3001,11 @@ final class GameKernel {
         _consumeStatus(target, status, amount: status.stacks);
       }
     }
+    // Contact-based decay still checks dodge when the attack starts at zero.
+    final dodged =
+        target.alive &&
+        (packet.amount > 0 || contactStatuses.isNotEmpty) &&
+        _tryDodgeAttackPacket(actor, target, packet);
     if (!target.alive || packet.amount <= 0) {
       if (target.alive && _statisticsRulesVersion >= 2 && !_previewMode) {
         _performance
@@ -2934,26 +3024,10 @@ final class GameKernel {
               ),
             );
       }
-      _finishPacket(packet, 'negated');
+      if (target.alive && !dodged) decayStatuses(contactStatuses);
+      _finishPacket(packet, dodged ? 'dodged' : 'negated');
       complete();
       return;
-    }
-    var dodged = false;
-    if (packet.kind == DamageKind.physical ||
-        packet.kind == DamageKind.magical) {
-      final dodge = target.statuses
-          .where((s) => s.definition.dodge)
-          .firstOrNull;
-      if (dodge != null && !packet.ignoreDodge) {
-        _scoreDodge(actor, target, packet, dodge);
-        _consumeStatus(target, dodge);
-        dodged = true;
-        _event('attackDodged', {
-          'targetId': target.instanceId,
-          'packetId': packet.id,
-          'actionId': packet.actionId,
-        });
-      }
     }
     var resolvedEffects = packet.onHit;
     final plans = <_DamagePlan>[];
@@ -2961,13 +3035,8 @@ final class GameKernel {
     void attachments(int index, {required bool hit}) {
       if (index == resolvedEffects.length) {
         hit = hit || plans.any((p) => p.hit);
-        if (hit) {
-          for (final status in hitStatuses) {
-            if (target.statuses.contains(status)) {
-              _consumeStatus(target, status);
-            }
-          }
-        }
+        if (hit) decayStatuses(hitStatuses);
+        if (!dodged) decayStatuses(contactStatuses);
         final outcome = dodged
             ? 'dodged'
             : hit
@@ -3202,6 +3271,28 @@ final class GameKernel {
     }
 
     next(rule.hops, amount);
+  }
+
+  bool _tryDodgeAttackPacket(
+    CharacterInstance actor,
+    CharacterInstance target,
+    AttackPacket packet,
+  ) {
+    if (packet.ignoreDodge ||
+        (packet.kind != DamageKind.physical &&
+            packet.kind != DamageKind.magical)) {
+      return false;
+    }
+    final dodge = target.statuses.where((s) => s.definition.dodge).firstOrNull;
+    if (dodge == null) return false;
+    if (packet.amount > 0) _scoreDodge(actor, target, packet, dodge);
+    _consumeStatus(target, dodge);
+    _event('attackDodged', {
+      'targetId': target.instanceId,
+      'packetId': packet.id,
+      'actionId': packet.actionId,
+    });
+    return true;
   }
 
   void _finishPacket(AttackPacket packet, String outcome) =>
@@ -6363,18 +6454,26 @@ final class GameKernel {
         _temporaryReinforcement.clear();
         _recordingModule.clearCommitted();
         _expireUnusableAttackCopies();
-        if (_checkVictory()) return;
-        if (!state.activePlayer.character.alive &&
-            (_interactionRulesVersion < 12 || _endingAnchorPlayerId == null)) {
-          _flowSteps([
-            if (_interactionRulesVersion >= 12)
-              () => _endAnchorDecay(_beginAnchorEnd()),
-            _advanceSeat,
-            _enterPlayableTurn,
-          ]);
+        if (_interactionRulesVersion >= 37) {
+          _resolutionCheckPending = true;
+        } else {
+          _finishResolution();
         }
       },
     ]);
+  }
+
+  void _finishResolution() {
+    if (_checkVictory()) return;
+    if (!state.activePlayer.character.alive &&
+        (_interactionRulesVersion < 12 || _endingAnchorPlayerId == null)) {
+      _flowSteps([
+        if (_interactionRulesVersion >= 12)
+          () => _endAnchorDecay(_beginAnchorEnd()),
+        _advanceSeat,
+        _enterPlayableTurn,
+      ]);
+    }
   }
 
   bool _checkVictory() {
@@ -7068,7 +7167,13 @@ final class GameKernel {
             if (skill.definition.numberParameter case final parameter?)
               'numberParameter': {
                 'minimum': parameter.minimum,
-                'maximum': actor.defenseLife || parameter.lifeCostPerUnit == 0
+                'maximum': _interactionRulesVersion >= 37
+                    ? _skillNumberMaximumForView(
+                        actor,
+                        skill.definition,
+                        parameter,
+                      )
+                    : actor.defenseLife || parameter.lifeCostPerUnit == 0
                     ? parameter.maximum
                     : ((actor.hp - skill.definition.lifeCost) ~/
                               parameter.lifeCostPerUnit)

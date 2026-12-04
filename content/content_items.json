@@ -1,6 +1,6 @@
 {
   "formatVersion": 2,
-  "version": "2611294",
+  "version": "2612041",
   "wikiRevision": 67,
   "templates": [
     {
@@ -189,8 +189,8 @@
       "family": "ghost",
       "name": "幽灵",
       "description": "",
-      "initialMp": 30,
-      "maxMp": 30,
+      "initialMp": 45,
+      "maxMp": 45,
       "regenMp": -1,
       "regenInterval": 1
     },
@@ -7976,9 +7976,9 @@
       "id": "33ac049b-a76c-4ae9-9c5f-81eacdb7003e",
       "wikiId": "status_shelter",
       "name": "坚毅",
-      "description": "受到攻击伤害-@10%；受到攻击伤害后层数-1",
+      "description": "受到攻击伤害-@10%。每次被攻击命中后层数-1，即使伤害为0。普通闪避成功时优先消耗闪避。",
       "negative": false,
-      "decay": "onAttackHit",
+      "decay": "onAttackContact",
       "incomingAttackBonusPerIntensity": -0.1,
       "hasIntensity": true
     },

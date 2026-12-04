@@ -18,6 +18,9 @@ final class _InterruptibleSkill {
 }
 
 extension _ResponseEngine on GameKernel {
+  int _responseMpFloor(CharacterInstance actor) =>
+      _reservedActionMp[actor.instanceId] ?? _mpFloor(actor);
+
   int _responseCardCost(CharacterInstance actor, CardInstance card) {
     if (!_blocked(actor, (s) => s.blockTraits) &&
         actor.traits.any(
@@ -72,8 +75,8 @@ extension _ResponseEngine on GameKernel {
               _effectiveCard(actor, card).definition.response ==
                   (dodge ? CardResponse.dodge : CardResponse.counterDodge) &&
               (actor.noMp ||
-                  (actor.mp - _mpFloor(actor) > 0 &&
-                      actor.mp - _mpFloor(actor) >=
+                  (actor.mp - _responseMpFloor(actor) > 0 &&
+                      actor.mp - _responseMpFloor(actor) >=
                           _responseCardCost(actor, card))) &&
               (actor.cardLifeCost == 0 ||
                   actor.defenseLife ||
@@ -376,7 +379,8 @@ extension _ResponseEngine on GameKernel {
     if (skill.remainingUses == 0) return 'exhausted';
     if (skill.cooldown > 0) return 'cooldown';
     if (!actor.noMp &&
-        actor.mp - _mpFloor(actor) < _skillMpCost(actor, skill.definition)) {
+        actor.mp - _responseMpFloor(actor) <
+            _skillMpCost(actor, skill.definition)) {
       return 'insufficientMp';
     }
     final minimum = _responseMinTargets(skill.definition);
@@ -545,12 +549,14 @@ extension _ResponseEngine on GameKernel {
       command.targetIds,
       actor: player.character,
     );
+    final actor = player.character;
+    final reserved = _reservedActionMp[actor.instanceId];
     _checkMp(
-      player.character,
-      _skillMpCost(player.character, execution.definition) +
-          (_negateSkills(player.character)
-              ? 0
-              : _targetSurcharge(command.targetIds)),
+      actor,
+      (reserved ?? 0) +
+          _skillMpCost(actor, execution.definition) +
+          (_negateSkills(actor) ? 0 : _targetSurcharge(command.targetIds)),
+      allowNegative: reserved == null,
     );
     final needsDice = execution.definition.effects.any(
       (e) => e is SetDiceResult,

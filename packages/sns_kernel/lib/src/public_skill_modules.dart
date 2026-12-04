@@ -1,6 +1,48 @@
 part of 'engine.dart';
 
 extension _PublicSkillModules on GameKernel {
+  int _configuredSkillNumberMaximum(
+    CharacterInstance actor,
+    SkillDefinition skill,
+    NumberParameter parameter,
+  ) {
+    var maximum = parameter.maximum;
+    if (parameter.maximumValue != null) {
+      final configured = _amount(0, parameter.maximumValue, actor, actor);
+      if (configured < maximum) maximum = configured;
+    }
+    if (_interactionRulesVersion >= 37 &&
+        maximum > 0 &&
+        actor.defenseLife &&
+        skill.id == '689d093f-20ca-4da5-a798-89173c0e4cc0') {
+      // Devotion uses defense as its input limit for defense-life characters.
+      maximum = (actor.value(Stat.defense) * 4 ~/ 9).clamp(0, maximum);
+    }
+    return maximum;
+  }
+
+  int _skillNumberMaximumForView(
+    CharacterInstance actor,
+    SkillDefinition skill,
+    NumberParameter parameter,
+  ) {
+    final maximum = _configuredSkillNumberMaximum(
+      actor,
+      skill,
+      parameter,
+    ).clamp(0, parameter.maximum);
+    if (_negateSkills(actor) ||
+        actor.defenseLife ||
+        parameter.lifeCostPerUnit == 0) {
+      return maximum;
+    }
+    final fixedCost = _skillLifeCost(actor, skill, number: 0);
+    return ((actor.hp - fixedCost) ~/ parameter.lifeCostPerUnit).clamp(
+      0,
+      maximum,
+    );
+  }
+
   void _checkSkillNumber(
     CharacterInstance actor,
     SkillDefinition skill,
@@ -15,9 +57,7 @@ extension _PublicSkillModules on GameKernel {
         (parameter.allowedValues.isNotEmpty &&
             !parameter.allowedValues.contains(number)) ||
         number < parameter.minimum ||
-        number > parameter.maximum ||
-        (parameter.maximumValue != null &&
-            number > _amount(0, parameter.maximumValue, actor, actor))) {
+        number > _configuredSkillNumberMaximum(actor, skill, parameter)) {
       throw StateError('Number is outside the configured range');
     }
     if (!_negateSkills(actor) &&
@@ -80,6 +120,25 @@ extension _PublicSkillModules on GameKernel {
     void Function() complete,
   ) {
     final primary = pending.targets.firstOrNull;
+    final copied = pending.armedAttacks
+        .where((a) => a.rule.copyDamage && a.targetId != null)
+        .toList();
+    final chaseSkills = <(SkillInstance, SkillInstance)>[
+      for (final owned in actor.skills.toList())
+        if (owned.definition.mechanism == SkillMechanism.copyPublicSkill)
+          for (final execution in _copyCandidates(actor, owned))
+            (owned, execution)
+        else
+          (owned, owned),
+    ];
+    if (copied.isEmpty &&
+        !chaseSkills.any(
+          (entry) =>
+              entry.$2.definition.checkpoint?.at == SkillCheckpoint.afterAttack,
+        )) {
+      complete();
+      return;
+    }
     final damageEvents = state.events
         .where(
           (e) =>
@@ -104,17 +163,6 @@ extension _PublicSkillModules on GameKernel {
               e.data['component'] == 'main',
         )
         .firstOrNull;
-    final copied = pending.armedAttacks
-        .where((a) => a.rule.copyDamage && a.targetId != null)
-        .toList();
-    final chaseSkills = <(SkillInstance, SkillInstance)>[
-      for (final owned in actor.skills.toList())
-        if (owned.definition.mechanism == SkillMechanism.copyPublicSkill)
-          for (final execution in _copyCandidates(actor, owned))
-            (owned, execution)
-        else
-          (owned, owned),
-    ];
     void chase(int index) {
       if (!actor.alive ||
           primary == null ||

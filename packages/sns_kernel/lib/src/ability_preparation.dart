@@ -118,7 +118,7 @@ extension _AbilityPreparation on GameKernel {
               if (target != null) 'targetId': target,
             });
             collect(remaining.sublist(1), targets, complete);
-          });
+          }, ready);
           return;
         }
         if (e is ChooseCards) {
