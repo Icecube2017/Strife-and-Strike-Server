@@ -6820,7 +6820,7 @@ final class GameKernel {
   }
 
   /// Detached views. Hidden skills and card identities are only in the owner's view.
-  Map<String, Object?> publicView() => {
+  Map<String, Object?> publicView({bool includeStatistics = true}) => {
     'prey': [
       for (final p in _preyModule.cards)
         {
@@ -6839,7 +6839,8 @@ final class GameKernel {
           'alive': unit.alive,
         },
     ],
-    'statistics': statisticsView(includeScores: state.finished),
+    if (includeStatistics)
+      'statistics': statisticsView(includeScores: state.finished),
     'variables': _variableView(),
     'gameId': state.gameId,
     'contentVersion': state.contentVersion,

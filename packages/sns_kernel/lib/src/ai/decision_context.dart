@@ -64,7 +64,8 @@ final class AiDecision {
     final page = candidates.skip(offset).take(capacity).toList();
     return {
       'observationSchema': 1,
-      'actionSchema': 1,
+      'actionSchema': 2,
+      'candidateFeatureSchema': 3,
       'decisionId': decisionId,
       'gameVersion': gameVersion,
       'actorId': actorId,

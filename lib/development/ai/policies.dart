@@ -77,6 +77,9 @@ final class AiRulePolicy implements AiPolicy {
   }
 
   double _score(AiDecision d, AiCandidate c) {
+    final selectionKind = c.features['selectionKind'];
+    if (c.kind == 'selectCard' && selectionKind == 'discard') return 0;
+    if (c.kind == 'selectCard' && selectionKind == 'activateTrait') return 1;
     if (c.kind == 'selectCard') {
       if (c.features['canCommit'] != true) return -10002;
       if (d.candidates.any((entry) => entry.kind == 'playCards')) return -10003;
@@ -151,7 +154,11 @@ final class AiRulePolicy implements AiPolicy {
       score += source?['teamId'] != own['teamId'] ? 40 : -100;
     }
     if (f['diceResult'] is int) score += number(f, 'diceResult');
-    if (c.kind == 'activateTrait' || c.kind == 'activateStatus') score += 3;
+    if (c.kind == 'activateTrait' ||
+        c.kind == 'activateStatus' ||
+        c.kind == 'beginCardSelection') {
+      score += 3;
+    }
     if (private['cards'] is List &&
         (private['cards']! as List).length > 5 &&
         c.kind == 'playCards') {

@@ -1,0 +1,37 @@
+eval start rules rondo-encouragement-1v1 seat=a seed=14000001
+eval rules rondo-encouragement-1v1 seat=a seed=14000001: reward=-1 steps=85 reason=None
+eval start rules rondo-encouragement-1v1 seat=a seed=14000998
+eval rules rondo-encouragement-1v1 seat=a seed=14000998: reward=-1 steps=152 reason=None
+eval start rules mixed-team-2v2-1 seat=a seed=14000001
+eval rules mixed-team-2v2-1 seat=a seed=14000001: reward=+1 steps=235 reason=None
+eval start rules mixed-team-2v2-1 seat=a seed=14000998
+eval rules mixed-team-2v2-1 seat=a seed=14000998: reward=+1 steps=175 reason=None
+eval start rules mixed-ffa-4-1 seat=a seed=14000001
+eval rules mixed-ffa-4-1 seat=a seed=14000001: reward=+1 steps=212 reason=None
+eval start rules mixed-ffa-4-1 seat=a seed=14000998
+eval rules mixed-ffa-4-1 seat=a seed=14000998: reward=+1 steps=171 reason=None
+eval start random rondo-encouragement-1v1 seat=a seed=14000001
+eval random rondo-encouragement-1v1 seat=a seed=14000001: reward=+1 steps=303 reason=None
+eval start random rondo-encouragement-1v1 seat=a seed=14000998
+eval random rondo-encouragement-1v1 seat=a seed=14000998: reward=+1 steps=209 reason=None
+eval start random mixed-team-2v2-1 seat=a seed=14000001
+eval random mixed-team-2v2-1 seat=a seed=14000001: reward=+1 steps=228 reason=None
+eval start random mixed-team-2v2-1 seat=a seed=14000998
+eval random mixed-team-2v2-1 seat=a seed=14000998: reward=-1 steps=131 reason=None
+eval start random mixed-ffa-4-1 seat=a seed=14000001
+eval random mixed-ffa-4-1 seat=a seed=14000001: reward=+1 steps=187 reason=None
+eval start random mixed-ffa-4-1 seat=a seed=14000998
+eval random mixed-ffa-4-1 seat=a seed=14000998: reward=+1 steps=175 reason=None
+eval start snapshot rondo-encouragement-1v1 seat=a seed=14000001
+eval snapshot rondo-encouragement-1v1 seat=a seed=14000001: reward=-1 steps=324 reason=None
+eval start snapshot rondo-encouragement-1v1 seat=a seed=14000998
+eval snapshot rondo-encouragement-1v1 seat=a seed=14000998: reward=+1 steps=115 reason=None
+eval start snapshot mixed-team-2v2-1 seat=a seed=14000001
+eval snapshot mixed-team-2v2-1 seat=a seed=14000001: reward=-1 steps=139 reason=None
+eval start snapshot mixed-team-2v2-1 seat=a seed=14000998
+eval snapshot mixed-team-2v2-1 seat=a seed=14000998: reward=+1 steps=192 reason=None
+eval start snapshot mixed-ffa-4-1 seat=a seed=14000001
+eval snapshot mixed-ffa-4-1 seat=a seed=14000001: reward=+1 steps=252 reason=None
+eval start snapshot mixed-ffa-4-1 seat=a seed=14000998
+eval snapshot mixed-ffa-4-1 seat=a seed=14000998: reward=+1 steps=166 reason=None
+{'episodes': 18, 'completed': 18, 'truncated': 0, 'technicalFailures': 0, 'wins': 13, 'losses': 5, 'draws': 0, 'winRateCompletedOnly': 0.7222222222222222, 'meanRewardCompletedOnly': 0.4444444444444444, 'completeSeatPairs': 0, 'pairedMeanReward95BootstrapInterval': [0.3333333333333333, 0.5555555555555556], 'completeSeatGroups': 0, 'allCompleted': True, 'completeSeedClusters': 2, 'intervalUnit': 'seed cluster; seats/scenarios/opponents kept together; exploratory small-suite estimate'}

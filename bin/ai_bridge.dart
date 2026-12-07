@@ -1,8 +1,10 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:sns_kernel/sns_kernel.dart';
 import 'package:sns_server/development/ai/ai.dart';
 import 'package:sns_server/development/ai/io.dart';
+import 'package:sns_server/development/ai/rating_feedback.dart';
 
 /// Persistent development protocol; stdout contains JSONL only.
 Future<void> main(List<String> arguments) async {
@@ -18,6 +20,8 @@ Future<void> main(List<String> arguments) async {
     );
     AiArena? arena;
     AiLearnerSession? session;
+    String? selfPlayLearner;
+    var selfPlayRating = false;
     var serializationMicroseconds = 0;
     var dispatchMicroseconds = 0;
     await for (final line
@@ -34,15 +38,74 @@ Future<void> main(List<String> arguments) async {
             (advanceBudget < 1 || advanceBudget > 4096)) {
           throw RangeError('Invalid automatic advance budget');
         }
+        // Budgeted callers already drain `advancing` frames. Bound their work
+        // by time as well as decision count, well below Python's 30s timeout.
+        final advanceDuration = advanceBudget == null
+            ? null
+            : const Duration(milliseconds: 250);
         if (capacity < 1 || capacity > 4096 || offset < 0) {
           throw RangeError('Invalid candidate page');
         }
         final dispatch = Stopwatch()..start();
         Map<String, Object?> response;
         switch (request['method']) {
+          case 'selfPlayReset':
+            final scenario = scenarios.singleWhere(
+              (s) => s.id == request['scenarioId'],
+            );
+            arena = AiArena(
+              scenario,
+              seed: request['seed'] as int? ?? 1,
+              maximumDecisions: request['maximumDecisions'] as int? ?? 10000,
+            );
+            session = null;
+            selfPlayLearner = request['learnerId']! as String;
+            if (!arena.game.state.players.any((p) => p.id == selfPlayLearner)) {
+              throw const FormatException('Unknown self-play learner');
+            }
+            selfPlayRating = request['ratingFeedback'] as bool? ?? false;
+            response = _selfPlayState(
+              arena,
+              selfPlayLearner,
+              rating: selfPlayRating,
+              capacity: capacity,
+            );
+          case 'selfPlayStep':
+            if (arena == null || selfPlayLearner == null) {
+              throw StateError('Call selfPlayReset first');
+            }
+            try {
+              arena.step(
+                request['decisionId']! as String,
+                request['candidateIndex']! as int,
+              );
+            } catch (error, stack) {
+              arena
+                ..truncatedReason = 'technicalFailure'
+                ..failure = error
+                ..failureStack = '$stack';
+            }
+            response = _selfPlayState(
+              arena,
+              selfPlayLearner,
+              rating: selfPlayRating,
+              capacity: capacity,
+            );
+          case 'selfPlayDecision':
+            if (arena == null || selfPlayLearner == null) {
+              throw StateError('Call selfPlayReset first');
+            }
+            response = _selfPlayState(
+              arena,
+              selfPlayLearner,
+              rating: selfPlayRating,
+              offset: offset,
+              capacity: capacity,
+            );
           case 'listScenarios':
             response = {'scenarios': scenarios.map((s) => s.id).toList()};
           case 'reset':
+            selfPlayLearner = null;
             final scenario = scenarios.singleWhere(
               (s) => s.id == request['scenarioId'],
             );
@@ -60,7 +123,10 @@ Future<void> main(List<String> arguments) async {
                     ratingFeedback: request['ratingFeedback'] as bool? ?? false,
                   )
                 : null;
-            session?.advance(maximumDecisions: advanceBudget);
+            session?.advance(
+              maximumDecisions: advanceBudget,
+              maximumDuration: advanceDuration,
+            );
             response =
                 session?.frame(capacity: capacity) ??
                 _state(arena, capacity: capacity);
@@ -71,6 +137,7 @@ Future<void> main(List<String> arguments) async {
                 request['decisionId']! as String,
                 request['candidateIndex']! as int,
                 maximumOpponentDecisions: advanceBudget,
+                maximumOpponentDuration: advanceDuration,
               );
             } else {
               arena.step(
@@ -85,7 +152,10 @@ Future<void> main(List<String> arguments) async {
             if (session == null) {
               throw StateError('Call reset with a learner first');
             }
-            session.advance(maximumDecisions: advanceBudget);
+            session.advance(
+              maximumDecisions: advanceBudget,
+              maximumDuration: advanceDuration,
+            );
             response = session.frame(capacity: capacity);
           case 'decision':
             if (arena == null) throw StateError('Call reset first');
@@ -100,6 +170,7 @@ Future<void> main(List<String> arguments) async {
               if (session != null) 'session': session.checkpoint(),
             };
           case 'restore':
+            selfPlayLearner = null;
             final scenario = scenarios.singleWhere(
               (s) => s.id == request['scenarioId'],
             );
@@ -119,6 +190,9 @@ Future<void> main(List<String> arguments) async {
           case 'failureCase':
             if (arena == null) throw StateError('Call reset first');
             response = arena.failureCase();
+          case 'evaluationMetrics':
+            if (arena == null) throw StateError('Reset an arena first');
+            response = arena.evaluationMetrics(request['learnerId']! as String);
           case 'metrics':
             response = {
               'currentRss': ProcessInfo.currentRss,
@@ -154,6 +228,43 @@ Future<void> main(List<String> arguments) async {
   }
 }
 
+/// Each policy receives only the current actor's normal player-visible view.
+/// Rating and outcome are always attributed to the training seat.
+Map<String, Object?> _selfPlayState(
+  AiArena arena,
+  String learnerId, {
+  required bool rating,
+  int offset = 0,
+  int capacity = 64,
+}) {
+  final d = arena.decision();
+  final terminated = arena.game.state.finished && arena.truncatedReason == null;
+  final decision = d?.toJson(offset: offset, capacity: capacity);
+  decision?.remove('observation');
+  return {
+    'terminated': terminated,
+    'truncated': arena.truncatedReason != null,
+    'reason': arena.truncatedReason,
+    'outcome': terminated
+        ? arena.game.publicView(includeStatistics: false)['outcome']
+        : null,
+    'learnerId': learnerId,
+    'learnerTeamId': arena.game.state.players
+        .singleWhere((p) => p.id == learnerId)
+        .teamId,
+    'learnerObservation': d?.observation ?? arena.game.aiObservation(learnerId),
+    'decision': decision,
+    if (rating && (d == null || d.actorId == learnerId))
+      'trainingFeedback': aiRatingFeedback(arena.game, learnerId),
+    'metrics': {
+      'kernelCommands': arena.commandCount,
+      'decisions': arena.decisionCount,
+      if (terminated || arena.truncatedReason != null)
+        'evaluation': arena.evaluationMetrics(learnerId),
+    },
+  };
+}
+
 Map<String, Object?> _state(
   AiArena arena, {
   int offset = 0,
@@ -164,7 +275,7 @@ Map<String, Object?> _state(
     'terminated': arena.game.state.finished,
     'truncated': arena.truncatedReason != null,
     'reason': arena.truncatedReason,
-    'outcome': arena.game.publicView()['outcome'],
+    'outcome': arena.game.publicView(includeStatistics: false)['outcome'],
     'decision': decision?.toJson(offset: offset, capacity: capacity),
   };
 }

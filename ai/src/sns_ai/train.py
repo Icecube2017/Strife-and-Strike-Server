@@ -9,11 +9,12 @@ import signal
 import time
 
 import torch
-from sb3_contrib import MaskablePPO
+from .compact_training import CompactMaskablePPO as MaskablePPO
 from stable_baselines3.common.callbacks import BaseCallback
 from stable_baselines3.common.logger import configure
 
 from .evaluate import evaluate_model
+from .policy import SharedCandidatePolicy
 from .experiment import (TrainingFailure, bundle_paths, check_contract, environment, make_vector,
                          prepare_run, read_json, save_checkpoint, validate_config, verify_source, write_json)
 
@@ -30,7 +31,10 @@ class EpisodeGuard(BaseCallback):
                 raise TrainingFailure(f"Environment failed; rollout rejected. See {self.run / 'failures'}")
             if 'episode' in info:
                 self.episodes.append({**info['episode'], 'reason': info.get('reason'), 'outcome': info.get('outcome'),
-                    **{k: info.get(k) for k in ('mode', 'scenarioId', 'learnerId')}})
+                    'gameMetrics': info.get('metrics', {}).get('evaluation'),
+                    'outcomeReward': info.get('outcome_reward'),
+                    **{k: info.get(k) for k in ('mode', 'scenarioId', 'learnerId', 'characterId', 'seat', 'split',
+                                              'generalization', 'traits', 'opponentType', 'opponentPolicy', 'opponentSteps')}})
         return True
 
 
@@ -67,6 +71,7 @@ def train(root, run, config, resume=None, evaluate=True, *, warm_start=None):
     started = time.perf_counter()
     latest = None
     guard = EpisodeGuard(run)
+    pool = None
     updates = 0
     best = float('-inf')
     status = 'failed'
@@ -84,7 +89,7 @@ def train(root, run, config, resume=None, evaluate=True, *, warm_start=None):
             # Begin fresh episodes with a fresh deterministic stream, not repeated parent games.
             model.set_random_seed(config['seed'] + model.num_timesteps)
         else:
-            model = MaskablePPO('MultiInputPolicy', vec, seed=config['seed'], device='cpu',
+            model = MaskablePPO(SharedCandidatePolicy, vec, seed=config['seed'], device='cpu',
                 learning_rate=config['learningRate'], n_steps=config['rolloutSteps'], batch_size=config['batchSize'],
                 n_epochs=config['optimizationEpochs'], gamma=config['gamma'], gae_lambda=config['gaeLambda'],
                 ent_coef=config['entropyCoefficient'], policy_kwargs={'net_arch': dict(pi=config['policyHiddenSizes'], vf=config['policyHiddenSizes'])}, verbose=1)
@@ -96,22 +101,30 @@ def train(root, run, config, resume=None, evaluate=True, *, warm_start=None):
                 del source_model
                 model.set_random_seed(config['seed'])
         model.set_logger(configure(str(run / 'metrics'), ['stdout', 'csv']))
+        if config['opponent'] == 'selfPlay':
+            from .self_play import OpponentPool
+            pool = OpponentPool(run, config['selfPlay'])
+            pool.initialize(model, parent=parent if resume else None, checkpoint=metadata)
         initial_steps = model.num_timesteps
         target = initial_steps + config['totalDecisionSteps']
         chunk = config['rolloutSteps'] * config['workers']
-        latest = save_checkpoint(model, root, run, encoder, registry)
+        latest = save_checkpoint(model, root, run, encoder, registry, self_play_pool=pool)
         while model.num_timesteps < target and not stop:
             # One complete rollout and optimizer update; partial rollouts are never published.
             model.learn(total_timesteps=chunk, reset_num_timesteps=False, callback=guard, log_interval=1)
             model.logger.dump(step=model.num_timesteps)
             updates += 1
             verify_source(root, run)
+            # Keep the cadence across resumes, including short interrupted runs.
+            if pool and model.num_timesteps - pool.entries[-1]['numTimesteps'] >= chunk * config['selfPlay']['snapshotEveryUpdates']:
+                pool.snapshot(model)
             need_eval = evaluate and (updates % config['evaluateEveryUpdates'] == 0 or model.num_timesteps >= target)
             if updates % config['checkpointEveryUpdates'] == 0 or need_eval or stop or model.num_timesteps >= target:
-                latest = save_checkpoint(model, root, run, encoder, registry)
+                latest = save_checkpoint(model, root, run, encoder, registry, self_play_pool=pool)
             if need_eval:
                 checkpoint_meta = read_json(latest.parent / 'checkpoint.json')
-                result = evaluate_model(model, root, run, config, checkpoint_meta)
+                result = evaluate_model(model, root, run, config, checkpoint_meta,
+                    workers=config['workers'], worker_threads=config['torchThreads'])
                 write_json(run / 'evaluations' / f'step-{model.num_timesteps:09d}.json', result)
                 summary = result['summary']
                 if summary['allCompleted'] and result['selectionScore'] > best:
@@ -125,6 +138,9 @@ def train(root, run, config, resume=None, evaluate=True, *, warm_start=None):
                 'actualAdditionalSteps': model.num_timesteps - initial_steps, 'updatesThisRun': updates,
                 'episodes': len(guard.episodes), 'episodesByMode': {mode: sum(e['mode'] == mode for e in guard.episodes)
                     for mode in sorted({e['mode'] for e in guard.episodes})},
+                'episodesByOpponent': {kind: sum(e.get('opponentType') == kind for e in guard.episodes)
+                    for kind in ('snapshot', 'rules')},
+                'opponentPoolSize': len(pool.entries) if pool else 0,
                 'wallSeconds': time.perf_counter() - started})
         status = 'stopped' if stop else 'completed'
         return latest
@@ -139,6 +155,26 @@ def train(root, run, config, resume=None, evaluate=True, *, warm_start=None):
         write_json(run / 'summary.json', {'status': status, 'updatesThisRun': updates,
             'wallSeconds': time.perf_counter() - started, 'latestCompleteCheckpoint': str(latest) if latest else None,
             'episodes': guard.episodes, 'modelTrained': updates > 0})
+        def group(key):
+            return {str(value): {'episodes': len(items),
+                    'truncated': sum(e.get('reason') in ('decisionLimit', 'learnerDecisionLimit') for e in items),
+                    'wins': sum(e.get('outcomeReward') == 1 for e in items),
+                    'losses': sum(e.get('outcomeReward') == -1 for e in items),
+                    'meanReturn': sum(e['r'] for e in items) / len(items)}
+                    for value in sorted({e.get(key) for e in guard.episodes}, key=str)
+                    if (items := [e for e in guard.episodes if e.get(key) == value])}
+        write_json(run / 'training-report.json', {'reportVersion': 1, 'status': status,
+            'byCharacter': group('characterId'), 'byMode': group('mode'), 'bySeat': group('seat'),
+            'episodesByTrait': {trait: sum(trait in e.get('traits', []) for e in guard.episodes)
+                for e in guard.episodes for trait in e.get('traits', [])},
+            'byOpponent': group('opponentType'), 'episodes': guard.episodes,
+            'strengthCertified': False, 'reason': 'Training/development data are not independent acceptance'})
+        from .release import record_training
+        if latest:
+            reports = sorted((run / 'evaluations').glob('*.json'))
+            record_training(root, run, latest, trained=updates > 0,
+                            validation_only=config.get('validationOnly', False),
+                            report=reports[-1] if reports else run / 'training-report.json')
 
 
 def main():

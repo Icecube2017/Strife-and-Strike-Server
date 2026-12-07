@@ -1,10 +1,10 @@
 {
-  "coverageVersion": 1,
-  "rulesVersion": "sns-ai-full-match-2",
+  "coverageVersion": 2,
+  "rulesVersion": "sns-ai-full-match-3",
   "balanceRevision": "2026-10-30.1",
-  "scope": "fullMatchFourCharacterFlowValidation",
+  "scope": "composableRulesAndCharacterHoldoutInfrastructure",
   "fullContentCertified": false,
-  "trainedModelAvailable": false,
+  "trainedModelAvailable": true,
   "excludedCharacters": [
     {
       "id": "c76173c7-70d9-44be-929d-1483d22635e9",
@@ -77,15 +77,35 @@
     "workflowOnlyLegacyImport",
     "orderedStagedCardSelection",
     "boundedClientRatingReward",
-    "productionFullMatchInitialization"
+    "productionFullMatchInitialization",
+    "historicalPolicySelfPlay",
+    "episodeStableModelOpponents",
+    "checkpointedOpponentPool",
+    "frozenModelEvaluation",
+    "traitIdentityAndModeFeatures",
+    "sharedCandidateScoring",
+    "adapterOwnedPaging",
+    "structuredRuleFeatures",
+    "pairwiseTeamRelations",
+    "visibleDecisionHistory",
+    "ownDelayedEffectState",
+    "characterIsolatedHoldouts",
+    "balancedCharacterTraitModeCurriculum",
+    "characterSeatModeOpponentReports",
+    "pairedReleaseAcceptance",
+    "checkpointModelHash",
+    "orderedRuleTrees",
+    "typedRuleLiterals",
+    "transitiveRuleReferenceGraphs",
+    "entityBoundRuleSemantics"
   ],
   "limits": {
     "maximumCandidateProposals": 100000,
     "maximumResponseDiceResult": 256,
-    "numericObservationSchema": 3,
-    "encoderVersion": 3,
-    "defaultActionCapacity": 64,
-    "defaultRealCandidatesPerPage": 62,
+    "numericObservationSchema": 5,
+    "encoderVersion": 5,
+    "defaultActionCapacity": 256,
+    "defaultRealCandidatesPerPage": 64,
     "numericPlayers": 8,
     "numericStatusesPerPlayer": 32,
     "numericMarksPerPlayer": 16,
@@ -100,16 +120,82 @@
     "numericCarriedCards": 256,
     "numericRevealedHandPerPlayer": 256,
     "numericRecordCards": 256,
-    "candidateFeatureWidth": 320
+    "candidateFeatureWidth": 3084,
+    "candidatePagingOwner": "adapter",
+    "candidateOverflowHandling": "explicitEncodingOverflowWithReproductionCase"
   },
   "notImplemented": [
     "bpPolicy",
-    "liveRoomBots",
-    "multiModelPlayers",
-    "selfPlay",
-    "multiEnemyTeamRelations"
+    "liveRoomBots"
   ],
-  "modelStatus": "oldModelsDeletedFreshTrainingRequired",
-  "trainingAlgorithm": "CPU-MaskablePPO-MultiInputPolicy",
-  "trainingCases": "ai/configs/full-match-winloss.json"
+  "modelStatus": "trainedAwaitingIndependentAcceptance",
+  "trainingAlgorithm": "CPU-MaskablePPO-SharedCandidatePolicy",
+  "trainingCases": "generate with python -m sns_ai.curriculum",
+  "selfPlay": {
+    "algorithm": "single-seat shared candidate PPO with frozen historical opponents",
+    "otherSeats": "one snapshot shared by all other seats per episode, including allies",
+    "strengthCertified": false
+  },
+  "currentCompatibility": {
+    "numericObservationSchema": 5,
+    "encoderVersion": 5,
+    "actionSchema": 3,
+    "candidateFeatureSchema": 3,
+    "policyArchitecture": "shared-candidate-scorer-v2",
+    "ruleFeatureVersion": 3,
+    "structuredRuleTreeVersion": 1
+  },
+  "curriculum": {
+    "stages": [
+      {
+        "name": "mechanisms",
+        "trainingCharacters": 12
+      },
+      {
+        "name": "official",
+        "trainingCharacters": 84
+      }
+    ],
+    "heldOutCharacters": 6,
+    "excludedCharacters": 1,
+    "mechanismCoverageCertified": false,
+    "generatedAssets": "ai/generated/curricula",
+    "sampling": "bounded character/inverse-trait-frequency mixture; exact seat/mode ratios per character"
+  },
+  "historicalModels": [
+    {
+      "name": "self-play-1m",
+      "numericObservationSchema": 3,
+      "actionSchema": 2,
+      "compatibleWithCurrentSchema": false,
+      "strengthCertified": false,
+      "evidence": "ai/SELF_PLAY.md#1m-结果2026-11-27",
+      "ffaVsFrozenModelWinRates": [
+        0.268,
+        0.276
+      ],
+      "note": "Historical improvement belongs to v3/v2; it does not certify the v4 architecture."
+    }
+  ],
+  "releaseGates": "ai/configs/release-gates.json",
+  "strengthCertified": false,
+  "currentModel": {
+    "model": "D:\\FlutterProjects\\Strife-and-Strike-Server\\ai\\runs\\composable-official-1024-v1.1\\checkpoints\\step-000100352\\model.zip",
+    "modelSha256": "fa221b95f7896fd41b0137057b99de59d372b769d15ad4851bcb39ddb6c1b391",
+    "trainedModelAvailable": true,
+    "validationOnly": false,
+    "strengthCertified": false,
+    "modelStatus": "trainedAwaitingIndependentAcceptance",
+    "compatibility": {
+      "numericObservationSchema": 5,
+      "encoderVersion": 6,
+      "actionSchema": 3,
+      "candidateFeatureSchema": 4,
+      "policyArchitecture": "shared-candidate-scorer-v2",
+      "candidateCapacity": 1024,
+      "encoderManifestSha256": "e1a44ab271c86ffa6380bbec6da432690923811fd3f8a3c2cf86830bf3ae92c0"
+    },
+    "report": "D:\\FlutterProjects\\Strife-and-Strike-Server\\ai\\runs\\composable-official-1024-v1.1\\evaluations\\step-000100352.json",
+    "reportSha256": "cbe2ae5cebc525bd4f55f0a04e7555b55a99bedf21c305dbbf250851f28dc8d8"
+  }
 }
