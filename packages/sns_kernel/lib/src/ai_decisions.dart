@@ -2,6 +2,73 @@ part of 'engine.dart';
 
 /// Read-only candidate validation reuses the command handlers' validation stage.
 extension KernelAiDecisions on GameKernel {
+  // Candidate summaries describe nominal amounts at decision time, not a
+  // simulation of future rolls, triggers, local bindings or private variables.
+  bool _aiFeatureConditionKnown(ConditionDefinition? condition) =>
+      switch (condition) {
+        null || PredicateCondition() || ValueCondition() => true,
+        AllCondition() => condition.conditions.every(_aiFeatureConditionKnown),
+        AnyCondition() => condition.conditions.every(_aiFeatureConditionKnown),
+        NotCondition() => _aiFeatureConditionKnown(condition.condition),
+        _ => false,
+      };
+
+  bool _aiFeatureValueKnown(EffectValue value, {required bool hasTarget}) {
+    const fields = {
+      ValueField.hp,
+      ValueField.missingHp,
+      ValueField.maxHp,
+      ValueField.maxMp,
+      ValueField.attack,
+      ValueField.defense,
+      ValueField.mp,
+      ValueField.shield,
+      ValueField.globalRound,
+      ValueField.inputNumber,
+    };
+    const characterProperties = {
+      'id',
+      'raceId',
+      'raceFamily',
+      'hp',
+      'maxHp',
+      'minHp',
+      'missingHp',
+      'attack',
+      'defense',
+      'mp',
+      'maxMp',
+      'maxHand',
+      'shield',
+      'activeTurn',
+      'alive',
+    };
+    for (final node in _valueTree(value)) {
+      if (node.perIntensity || !_aiFeatureConditionKnown(node.when)) {
+        return false;
+      }
+      final ref = node.reference;
+      if (ref != null) {
+        if (ref == 'input.number' ||
+            ref == 'game.round' ||
+            ref == 'game.extraTurn') {
+          continue;
+        }
+        final parts = ref.split('.');
+        if (parts.length != 2 ||
+            !(parts.first == 'self' || parts.first == 'target' && hasTarget) ||
+            !characterProperties.contains(parts.last)) {
+          return false;
+        }
+      } else if (node.field != null &&
+          (!fields.contains(node.field) ||
+              node.subject == ValueSubject.selected && !hasTarget)) {
+        return false;
+      }
+    }
+    return true;
+  }
+
   // An optimistic fee bound: adding cards may grant a tag discount or a negative
   // cost modifier. Prune only when even that best case is unaffordable.
   bool _aiCardPrefixCanPay(CharacterInstance actor, List<CardInstance> prefix) {
@@ -225,6 +292,7 @@ extension KernelAiDecisions on GameKernel {
     int maximumProposals = 100000,
     List<String> cardPrefix = const [],
     bool allowCardEdits = true,
+    bool allowCardBacktracking = true,
     ActivateTraitCommand? traitSelection,
   }) {
     if (state.finished) return null;
@@ -265,28 +333,68 @@ extension KernelAiDecisions on GameKernel {
       List<String> targets = const [],
       bool attack = false,
       int bonus = 0,
+      int? number,
     }) {
       final effectList = _walkEffects(effects).toList();
+      var unresolved = 0;
+      int amount(EffectDefinition effect, int fallback, EffectValue? value) {
+        if (value == null) return fallback;
+        // Transient targets belong to the effect's eventual execution frame.
+        if (const {
+          EffectTarget.statusSource,
+          EffectTarget.eventSource,
+          EffectTarget.eventTarget,
+        }.contains(effect.target)) {
+          unresolved++;
+          return fallback;
+        }
+        final resolvedTargets = _effectTargets(actor, targets, effect.target);
+        if (!_aiFeatureValueKnown(
+          value,
+          hasTarget: resolvedTargets.isNotEmpty,
+        )) {
+          unresolved++;
+          return fallback;
+        }
+        try {
+          // Preserve the existing per-effect scale for multi-target effects:
+          // use the mean nominal amount, rather than multiplying by target count.
+          final subjects = resolvedTargets.isEmpty ? [actor] : resolvedTargets;
+          return _withSkillNumber(number, () {
+            final total = subjects.fold<int>(
+              0,
+              (sum, target) => sum + _amount(fallback, value, actor, target),
+            );
+            return (total / subjects.length).floor();
+          });
+        } on StateError {
+          // An unavailable or invalid operand must not remove legal actions.
+          unresolved++;
+          return fallback;
+        }
+      }
+
       return {
         'targets': targets,
         'attack': attack,
         'attackPower': actor.value(Stat.attack) + bonus,
         'damage': effectList.whereType<DamageEffect>().fold<int>(
           0,
-          (s, e) => s + e.amount,
+          (s, e) => s + amount(e, e.amount, e.value),
         ),
         'healing': effectList.whereType<HealEffect>().fold<int>(
           0,
-          (s, e) => s + e.amount,
+          (s, e) => s + amount(e, e.amount, e.value),
         ),
         'shield': effectList.whereType<ShieldEffect>().fold<int>(
           0,
-          (s, e) => s + e.amount,
+          (s, e) => s + amount(e, e.amount, e.value),
         ),
         'draw': effectList.whereType<DrawEffect>().fold<int>(
           0,
-          (s, e) => s + e.count,
+          (s, e) => s + amount(e, e.count, e.value),
         ),
+        if (unresolved > 0) 'unresolvedEffectValues': unresolved,
         'statuses': effectList.whereType<ApplyStatus>().length,
         'targetStatusBenefit': effectList
             .whereType<ApplyStatus>()
@@ -361,7 +469,7 @@ extension KernelAiDecisions on GameKernel {
       } else {
         add(command(prefix), features: context);
       }
-      if (allowCardEdits) {
+      if (allowCardEdits && allowCardBacktracking) {
         if (prefix.isNotEmpty) {
           candidates.add(
             AiCandidate(null, adapterAction: 'unselectCard', features: context),
@@ -504,7 +612,11 @@ extension KernelAiDecisions on GameKernel {
                         cardInstanceId: card,
                       ),
                       features: {
-                        ...effectsFeatures(d.effects, targets: selected),
+                        ...effectsFeatures(
+                          d.effects,
+                          targets: selected,
+                          number: number,
+                        ),
                         'definitionId': d.id,
                         'mpCost': _skillMpCost(actor, d, number: number),
                         if (die != null) 'diceResult': die,
@@ -674,7 +786,8 @@ extension KernelAiDecisions on GameKernel {
             for (final iid in cardPrefix)
               hand.singleWhere((c) => c.instanceId == iid),
           ];
-          if (batch.isNotEmpty && allowCardEdits) candidates.clear();
+          final rootCandidates = List<AiCandidate>.of(candidates);
+          if (batch.isNotEmpty) candidates.clear();
           if (batch.isNotEmpty) {
             private['cardSelection'] = {
               'selectionKind': 'playCards',
@@ -723,7 +836,7 @@ extension KernelAiDecisions on GameKernel {
             );
           }
           if (batch.isNotEmpty) {
-            if (allowCardEdits) {
+            if (allowCardEdits && allowCardBacktracking) {
               candidates.add(
                 AiCandidate(
                   null,
@@ -764,7 +877,9 @@ extension KernelAiDecisions on GameKernel {
                 },
               );
             }
-            if (allowCardEdits) {
+            // Keep a payable selection in its window even after the edit
+            // budget expires. Only a dead end may fall back to root actions.
+            if (candidates.isNotEmpty) {
               return AiDecision(
                 decisionId: '${state.gameId}:${state.version}:cards',
                 gameVersion: state.version,
@@ -774,6 +889,7 @@ extension KernelAiDecisions on GameKernel {
                 candidates: candidates,
               );
             }
+            candidates.addAll(rootCandidates);
           }
         }
         for (final s in actor.statuses.where(

@@ -8,8 +8,10 @@ import io
 import json
 import multiprocessing as mp
 from multiprocessing.connection import wait
+import os
 from pathlib import Path
 import signal
+import sys
 import time
 import traceback
 
@@ -68,30 +70,113 @@ def summarize(rows, expected_seats=None):
         "intervalUnit": "seed cluster; seats/scenarios/opponents kept together; exploratory small-suite estimate"}
 
 
+def _read_episode_journal(path):
+    """Read committed JSONL records without modifying a possibly torn final line."""
+    rows, offset = [], 0
+    with path.open('rb') as stream:
+        for number, line in enumerate(stream, 1):
+            # The newline commits a record, including its complete UTF-8 payload.
+            if not line.endswith(b'\n'):
+                break
+            try:
+                row = json.loads(line)
+                if not isinstance(row, dict):
+                    raise ValueError('episode must be an object')
+                EvaluationProgress.key(row)
+            except (ValueError, UnicodeError, KeyError, TypeError) as error:
+                raise ValueError(f'Invalid evaluation episode journal line {number}') from error
+            rows.append(row)
+            offset += len(line)
+    return rows, offset
+
+
+def _episode_journal_path(path, saved):
+    journal = path.with_suffix('.episodes.jsonl')
+    if saved.get('episodesFile') != journal.name:
+        raise ValueError('Evaluation episode journal filename differs from saved progress')
+    if not journal.is_file():
+        raise ValueError('Evaluation episode journal is missing')
+    return journal
+
+
+def read_evaluation_progress(path):
+    """Read legacy or incremental progress, including records newer than its index.
+
+    This is read-only: an interrupted final line is repaired only by --resume.
+    Status/elapsed time reflect the last successful index update.
+    """
+    path = Path(path)
+    saved = read_json(path)
+    if saved.get('evaluationProgressVersion') == 2:
+        rows, _ = _read_episode_journal(_episode_journal_path(path, saved))
+        if len(rows) < saved['completedEpisodes']:
+            raise ValueError('Evaluation episode journal is missing committed episodes')
+        return {**saved, 'episodes': rows, 'completedEpisodes': len(rows)}
+    if saved.get('evaluationProgressVersion') != 1:
+        raise ValueError('Unsupported evaluation progress version')
+    return saved
+
+
 class EvaluationProgress:
-    """Atomically persist completed episodes; retry only the interrupted episode."""
+    """Append completed episodes before atomically updating a small progress index.
+
+    Only the parent evaluator writes this pair of files. The JSONL journal is
+    authoritative if the process exits between the append and the index update.
+    """
     def __init__(self, path, identity, settings, *, resume=False):
         self.path = Path(path)
-        self.contract = {'evaluationProgressVersion': 1, 'identity': identity, 'settings': settings}
+        self.episodes_path = self.path.with_suffix('.episodes.jsonl')
+        self.contract = {'evaluationProgressVersion': 2, 'identity': identity, 'settings': settings}
         expected = {self.key(row) for _, row in evaluation_tasks(settings)}
         self.expected_episodes = len(expected)
         self.rows = []
         self.active = None
         self.previous_seconds = 0.0
         self.started = time.perf_counter()
+        self._written = (0, 0)  # Record count and byte offset, committed together.
+        self._dirty_tail = False
         if self.path.exists():
             if not resume:
                 raise ValueError('Evaluation progress already exists; use --resume or a new output path')
             saved = read_json(self.path)
-            if any(saved.get(k) != v for k, v in self.contract.items()):
+            version = saved.get('evaluationProgressVersion')
+            if version not in (1, 2):
+                raise ValueError('Unsupported evaluation progress version')
+            if any(saved.get(k) != self.contract[k] for k in ('identity', 'settings')):
                 raise ValueError('Evaluation model or suite differs from saved progress')
-            self.rows = saved['episodes']
+            if version == 2:
+                self.rows, offset = _read_episode_journal(_episode_journal_path(self.path, saved))
+                if len(self.rows) < saved['completedEpisodes']:
+                    raise ValueError('Evaluation episode journal is missing committed episodes')
+                self._written = (len(self.rows), offset)
+            else:
+                # Retain the original v1 file until every legacy row is durable.
+                # A failed migration can leave a matching prefix in the journal.
+                self.rows = saved['episodes']
+                if self.episodes_path.exists():
+                    migrated, offset = _read_episode_journal(self.episodes_path)
+                    if migrated != self.rows[:len(migrated)]:
+                        raise ValueError('Evaluation episode journal differs from legacy progress')
+                    self._written = (len(migrated), offset)
             self.previous_seconds = saved.get('elapsedSeconds',0.0)
-            keys = [self.key(row) for row in self.rows]
+            try:
+                keys = [self.key(row) for row in self.rows]
+            except (KeyError, TypeError) as error:
+                raise ValueError('Invalid evaluation progress episodes') from error
             if len(set(keys)) != len(keys) or not set(keys) <= expected:
                 raise ValueError('Evaluation progress contains duplicate or unknown episodes')
         elif resume:
             raise ValueError('No evaluation progress exists at this output path')
+        elif self.episodes_path.exists():
+            raise ValueError('Evaluation episode journal already exists; use a new output path')
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        if not self.episodes_path.exists():
+            with self.episodes_path.open('xb'):
+                pass
+        elif self.episodes_path.stat().st_size != self._written[1]:
+            # Contract, complete records and migration prefix are all validated
+            # before removing an uncommitted tail. Never discard a committed row.
+            self._dirty_tail = True
         self.persist('running')
 
     @staticmethod
@@ -103,9 +188,33 @@ class EvaluationProgress:
         return self.previous_seconds + time.perf_counter() - self.started
 
     def persist(self, status, error=None):
+        if self._dirty_tail:
+            # Also handles an append interrupted in this same process: retrying
+            # after a partial write or fsync error must not duplicate a record.
+            with self.episodes_path.open('r+b') as stream:
+                if os.fstat(stream.fileno()).st_size < self._written[1]:
+                    raise ValueError('Evaluation episode journal was truncated')
+                stream.truncate(self._written[1])
+                stream.flush()
+                os.fsync(stream.fileno())
+            self._dirty_tail = False
+        if len(self.rows) < self._written[0]:
+            raise ValueError('Cannot remove committed evaluation episodes')
+        if len(self.rows) > self._written[0]:
+            with self.episodes_path.open('ab') as stream:
+                if stream.tell() != self._written[1]:
+                    raise ValueError('Evaluation episode journal changed; use only one writer')
+                for row in self.rows[self._written[0]:]:
+                    payload = (json.dumps(row, ensure_ascii=False, separators=(',', ':')) + '\n').encode('utf-8')
+                    self._dirty_tail = True
+                    stream.write(payload)
+                    stream.flush()
+                    os.fsync(stream.fileno())
+                    self._written = (self._written[0] + 1, self._written[1] + len(payload))
+                    self._dirty_tail = False
         write_json(self.path, {**self.contract, 'status': status, 'completedEpisodes': len(self.rows),
             'expectedEpisodes': self.expected_episodes,
-            'activeEpisode': self.active, 'episodes': self.rows, 'error': error,
+            'activeEpisode': self.active, 'episodesFile': self.episodes_path.name, 'error': error,
             'elapsedSeconds': self.elapsed_seconds})
 
 
@@ -373,7 +482,11 @@ def evaluate_model(model, root, run, config, metadata, suite=None, *, progress_p
                 journal.persist('running')
     except BaseException as error:
         if journal:
-            journal.persist('interrupted', f'{type(error).__name__}: {error}')
+            try:
+                journal.persist('interrupted', f'{type(error).__name__}: {error}')
+            except Exception as persist_error:
+                # A second storage error must not hide the original failure.
+                print(f'Could not save interrupted evaluation status: {persist_error}', file=sys.stderr, flush=True)
         raise
     finally:
         events.close()

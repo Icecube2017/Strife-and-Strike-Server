@@ -44,8 +44,14 @@ final class AiArena {
       }
       _cardEditVersion = saved['cardEditVersion'] as int? ?? game.state.version;
       _cardEdits = saved['cardEdits'] as int? ?? 0;
+      _cardNavigationStates.addAll(
+        (saved['cardNavigationStates'] as List? ?? []).cast<String>(),
+      );
+      _cardNavigationRepeated =
+          saved['cardNavigationRepeated'] as bool? ?? false;
       _preparationCancellations =
           saved['preparationCancellations'] as int? ?? 0;
+      _stagingEdits = saved['stagingEdits'] as int? ?? 0;
       _nextProgressCheckRound =
           saved['nextProgressCheckRound'] as int? ??
           game.state.round + _maximumInactiveRounds;
@@ -74,10 +80,48 @@ final class AiArena {
   ActivateTraitCommand? _traitSelection;
   int _cardEditVersion = -1;
   int _cardEdits = 0;
+  final Set<String> _cardNavigationStates = {};
+  bool _cardNavigationRepeated = false;
+
+  String _cardNavigationState(AiDecision decision) => jsonEncode([
+    decision.actorId,
+    decision.phase,
+    if (_traitSelection == null)
+      null
+    else
+      KernelRecoveryCodec.command(_traitSelection!),
+    _cardPrefix,
+  ]);
   // Selection/cancellation changes kernel versions without spending resources.
   // Bound navigation for every policy, not just Python snapshot opponents.
-  static const _maximumPreparationCancellations = 4;
+  // Permit reconsideration once; retrying the unchanged preparation must
+  // advance instead of paying a fixed four-cancellation tax every turn.
+  static const _maximumPreparationCancellations = 1;
   int _preparationCancellations = 0;
+  // Reserve edits reopen PendingChoice without committing the draft. Their
+  // budget must survive both new choice IDs and new kernel versions.
+  static const _stagingEditActions = {
+    'stageHandCard',
+    'keepHandCard',
+    'returnStagedCard',
+    'keepStagedCard',
+  };
+  int _stagingEdits = 0;
+
+  int _stagingEditLimit(String playerId) {
+    final actor = game.state.players
+        .singleWhere((p) => p.id == playerId)
+        .character;
+    return 32 +
+        2 *
+            (actor.hand.length +
+                game.state.cardCustody.staging
+                    .where((c) => c.held.owner == actor)
+                    .length);
+  }
+
+  String? _choiceAction(AiCandidate candidate) =>
+      (candidate.features['option'] as Map?)?['action'] as String?;
   // Only intervene after the WHOLE match stops progressing. Ordinary support
   // play stays available while any seat commits actions or loses durability.
   static const _maximumInactiveRounds = 8;
@@ -108,6 +152,8 @@ final class AiArena {
     if (_cardEditVersion != game.state.version) {
       _cardEditVersion = game.state.version;
       _cardEdits = 0;
+      _cardNavigationStates.clear();
+      _cardNavigationRepeated = false;
       _preparationCancellations = 0;
       _cardPrefix.clear();
       _traitSelection = null;
@@ -127,11 +173,13 @@ final class AiArena {
         cardPrefix: _cardPrefix,
         traitSelection: _traitSelection,
         allowCardEdits: allowCardEdits,
+        allowCardBacktracking: !_cardNavigationRepeated,
       );
     } else if (forced) {
       value = game.aiDecision(
         cardPrefix: _cardPrefix,
         allowCardEdits: allowCardEdits,
+        allowCardBacktracking: !_cardNavigationRepeated,
       );
     } else {
       if (_idleVersion != game.state.version) {
@@ -149,7 +197,11 @@ final class AiArena {
         ];
       }
       while (_idleIndex < _idlePlayers.length) {
-        value = game.aiDecision(playerId: _idlePlayers[_idleIndex]);
+        value = game.aiDecision(
+          playerId: _idlePlayers[_idleIndex],
+          allowCardEdits: allowCardEdits,
+          allowCardBacktracking: !_cardNavigationRepeated,
+        );
         if (value!.candidates.any(
           (c) => c.command != null || c.adapterAction != null,
         )) {
@@ -161,11 +213,36 @@ final class AiArena {
       value ??= game.aiDecision(
         cardPrefix: _cardPrefix,
         allowCardEdits: allowCardEdits,
+        allowCardBacktracking: !_cardNavigationRepeated,
       );
     }
     timer.stop();
     decisionMicroseconds.add(timer.elapsedMicroseconds);
     if (value == null) return null;
+    if (_stagingEdits > 0 &&
+        _stagingEdits >= _stagingEditLimit(value.actorId) &&
+        value.candidates.any(
+          (c) => _stagingEditActions.contains(_choiceAction(c)),
+        )) {
+      final exits = value.candidates
+          .where(
+            (c) =>
+                c.command is ChooseCommand &&
+                const {'skip', 'confirmStaging'}.contains(_choiceAction(c)),
+          )
+          .toList();
+      if (exits.isEmpty) {
+        throw const AiCoverageError('stagingHasNoProgressCandidate');
+      }
+      value = AiDecision(
+        decisionId: value.decisionId,
+        gameVersion: value.gameVersion,
+        actorId: value.actorId,
+        phase: value.phase,
+        observation: value.observation,
+        candidates: exits,
+      );
+    }
     if (!forced &&
         value.phase == 'action' &&
         _cardPrefix.isEmpty &&
@@ -229,6 +306,7 @@ final class AiArena {
     }
     final candidate = current.candidates[candidateIndex];
     if (candidate.adapterAction != null) {
+      _cardNavigationStates.add(_cardNavigationState(current));
       _cardEdits++;
       switch (candidate.adapterAction) {
         case 'beginCardSelection':
@@ -247,6 +325,12 @@ final class AiArena {
           _traitSelection = null;
         default:
           throw StateError('Unknown adapter action');
+      }
+      // A deterministic policy sees the same prefix after undo/cancel and
+      // repeats its previous choice. Once that happens, allow only forward
+      // selection/commit until actual kernel progress resets the window.
+      if (!_cardNavigationStates.add(_cardNavigationState(current))) {
+        _cardNavigationRepeated = true;
       }
     } else if (candidate.command == null) {
       if (current.phase != 'opportunity') {
@@ -270,9 +354,18 @@ final class AiArena {
       final progressAttack =
           candidate.command is AttackCommand &&
           _progressActors.contains(current.actorId);
+      final stagingEdit =
+          candidate.command is ChooseCommand &&
+          _stagingEditActions.contains(_choiceAction(candidate));
+      final stagingExit =
+          candidate.command is ChooseCommand &&
+          const {'skip', 'confirmStaging'}.contains(_choiceAction(candidate)) &&
+          _stagingEdits >= _stagingEditLimit(current.actorId);
       _failedCommand = KernelRecoveryCodec.command(candidate.command!);
       game.submit(candidate.command!, expectedVersion: current.gameVersion);
       if (progressAttack) progressInterventions++;
+      if (stagingExit) progressInterventions++;
+      _stagingEdits = stagingEdit ? _stagingEdits + 1 : 0;
       // Payment of a normal action is progress even if its attack is later
       // blocked. Preparations, cancellations and MP-only healing are not.
       // Inspect only this command's new events, never the entire match log.
@@ -478,7 +571,10 @@ final class AiArena {
                 'traitSelection': KernelRecoveryCodec.command(_traitSelection!),
               'cardEditVersion': _cardEditVersion,
               'cardEdits': _cardEdits,
+              'cardNavigationStates': _cardNavigationStates.toList()..sort(),
+              'cardNavigationRepeated': _cardNavigationRepeated,
               'preparationCancellations': _preparationCancellations,
+              'stagingEdits': _stagingEdits,
               'nextProgressCheckRound': _nextProgressCheckRound,
               'progressActors': _progressActors.toList()..sort(),
               'progressInterventions': progressInterventions,

@@ -180,22 +180,22 @@
   "releaseGates": "ai/configs/release-gates.json",
   "strengthCertified": false,
   "currentModel": {
-    "model": "D:\\FlutterProjects\\Strife-and-Strike-Server\\ai\\runs\\composable-mechanisms-1024-v1.1\\checkpoints\\step-000015360\\model.zip",
-    "modelSha256": "500f7f026ab5883d1e001e0abf426b716b8e609efb97ff7052df4235a163d538",
+    "model": "D:\\FlutterProjects\\Strife-and-Strike-Server\\ai\\runs\\composable-official-1024-v1.1\\checkpoints\\step-000100352\\model.zip",
+    "modelSha256": "fa221b95f7896fd41b0137057b99de59d372b769d15ad4851bcb39ddb6c1b391",
     "trainedModelAvailable": true,
     "validationOnly": false,
     "strengthCertified": false,
     "modelStatus": "trainedAwaitingIndependentAcceptance",
     "compatibility": {
       "numericObservationSchema": 5,
-      "encoderVersion": 5,
+      "encoderVersion": 6,
       "actionSchema": 3,
-      "candidateFeatureSchema": 3,
+      "candidateFeatureSchema": 4,
       "policyArchitecture": "shared-candidate-scorer-v2",
       "candidateCapacity": 1024,
-      "encoderManifestSha256": "d9deb095132a0eb800872ab980f5f4655c9c96159a20153b39a6a1e02d637760"
+      "encoderManifestSha256": "e1a44ab271c86ffa6380bbec6da432690923811fd3f8a3c2cf86830bf3ae92c0"
     },
-    "report": "D:\\FlutterProjects\\Strife-and-Strike-Server\\ai\\runs\\composable-mechanisms-1024-v1.1\\evaluations\\step-000015360.json",
-    "reportSha256": "98e3c25fa0c1dc340a3c5bf2fb0d84e139e3f8fcada0dc4be391d159ac620d51"
+    "report": "D:\\FlutterProjects\\Strife-and-Strike-Server\\ai\\runs\\composable-official-1024-v1.1\\evaluations\\step-000100352.json",
+    "reportSha256": "cbe2ae5cebc525bd4f55f0a04e7555b55a99bedf21c305dbbf250851f28dc8d8"
   }
 }

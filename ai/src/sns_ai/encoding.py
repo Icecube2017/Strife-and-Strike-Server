@@ -14,6 +14,7 @@ from .rule_trees import RuleObservationSpace
 
 ACTION_KINDS = ("yield", "attack", "playCards", "useSkill", "activateTrait", "activateStatus", "confirmAbility", "cancelAbility", "choose", "beginResponse", "respondCard", "pass", "recordAction", "discard", "endTurn")
 PHASES = ("created", "opening", "start", "draw", "action", "discard", "end", "finished", "choice", "preparation", "response", "opportunity")
+STAGING_EDITS = ('stageHandCard', 'keepHandCard', 'returnStagedCard', 'keepStagedCard')
 
 
 class EncodingOverflow(ValueError):
@@ -304,6 +305,26 @@ class ObservationEncoder:
                 raise ValueError("Mismatched candidate page")
             if offset or len(page) != total:
                 raise ValueError('Adapter must collect every candidate page before encoding')
+            # Read the full private draft, even when the arena has masked edits
+            # after exhausting its budget. Runtime option IDs are not semantics.
+            choice_options = (private.get('choice') or {}).get('options', [])
+            staging_options = [o for o in choice_options if o.get('action') in STAGING_EDITS]
+            staged_hand = [o.get('instanceId') for o in staging_options if o['action'] == 'keepHandCard']
+            returned_staging = [o.get('stagingId') for o in staging_options if o['action'] == 'keepStagedCard']
+            staging_ids = list(dict.fromkeys(o['stagingId'] for o in staging_options if 'stagingId' in o))
+            if staging_options:
+                trait = self.metadata['traits'].get(staging_options[0].get('traitId'), {})
+                tag = (trait.get('handReserve') or {}).get('stagingTag')
+                visible_staging = list(private.get('staging', []))
+                visible_staging.extend(card for player in players for card in player.get('staging', []))
+                owned = list(dict.fromkeys(card['id'] for card in visible_staging
+                    if card.get('ownerId') == private.get('characterId') and tag in card.get('tags', [])))
+                if owned:
+                    staging_ids = owned
+                    # At capacity, restoring a returned card is not legal, so
+                    # its keepStagedCard option disappears. It is still in the draft.
+                    retained = {o.get('stagingId') for o in staging_options if o['action'] == 'returnStagedCard'}
+                    returned_staging = [sid for sid in owned if sid not in retained]
             for slot, candidate in enumerate(page):
                 row = out["candidates"][slot]
                 tail = row[25 + c.hand:64 + c.hand]
@@ -396,7 +417,7 @@ class ObservationEncoder:
                     self.number(features.get("healing"), 4000), self.number(features.get("shield"), 4000),
                     self.number(features.get("draw"), 16), self.number(features.get("targetStatusBenefit"), 64),
                     bool(features.get("cancel")), option.get("hidden", "definitionId" not in option and "targetId" in option),
-                    bool(option.get("skip") or option.get("done") or option.get("action") in ("skip", "pass", "done")),
+                    bool(option.get("skip") or option.get("done") or option.get("action") in ("skip", "pass", "done", "confirmStaging")),
                     rel(option.get("targetId")), self.number(option.get("stacks"), 32), self.number(option.get("intensity"), 32)]
                 tail[23] = reg.token("options", option.get("optionId"))
                 tail[24] = self.number(option.get("value", option.get("count")), 64)
@@ -406,6 +427,23 @@ class ObservationEncoder:
                 tail[28] = self.card_position(carried_slots[command["cardInstanceId"]]) if command.get("cardInstanceId") in carried_slots else 0
                 if command.get("cardInstanceId") in carried_slots:
                     tail[29] = reg.token("cards", carried[carried_slots[command["cardInstanceId"]]].get("definitionId"))
+                action = option.get('action')
+                if kind == 'choose' and (action in STAGING_EDITS or action == 'confirmStaging'
+                                         or (action == 'skip' and staging_options)):
+                    # Reuse the selection tail only for reserve choices, keeping
+                    # tensor widths and every other action's encoding unchanged.
+                    tail[30:33] = [action in ('stageHandCard', 'returnStagedCard'),
+                                   action in ('keepHandCard', 'keepStagedCard'), action == 'skip']
+                    iid, sid = option.get('instanceId'), option.get('stagingId')
+                    if iid in hand_slots:
+                        tail[33] = self.card_position(hand_slots[iid])
+                    elif sid in staging_ids:
+                        tail[33] = self.card_position(staging_ids.index(sid))
+                    tail[34:39] = [action == 'confirmStaging', self.number(len(staged_hand), 256),
+                                   self.number(len(returned_staging), 256), sid is not None, 1]
+                    for iid in staged_hand:
+                        if iid in hand_slots:
+                            row[25 + hand_slots[iid]] = 1
                 out["action_mask"][slot] = 1
             if not np.any(out["action_mask"]):
                 raise ValueError("Nonterminal observation has no legal actions")
@@ -418,8 +456,8 @@ class ObservationEncoder:
         return out
 
     def manifest(self):
-        return {"numericObservationSchema": self.schema, "encoderVersion": 5, 'actionKinds': list(ACTION_KINDS),
-                "actionSchema": 3, "candidateFeatureSchema": 3, "policyArchitecture": "shared-candidate-scorer-v2",
+        return {"numericObservationSchema": self.schema, "encoderVersion": 6, 'actionKinds': list(ACTION_KINDS),
+                "actionSchema": 3, "candidateFeatureSchema": 4, "policyArchitecture": "shared-candidate-scorer-v2",
                 "ruleFeatures": self.rules.manifest(), "candidateCapacity": self.config.candidate_capacity,
                 "config": asdict(self.config), "shapes": {k: list(v) for k, v in self.shapes.items()},
                 "scales": self.scales, "definitionRegistryRevision": self.registry.document["revision"],

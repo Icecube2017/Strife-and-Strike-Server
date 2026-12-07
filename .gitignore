@@ -43,6 +43,8 @@ __pycache__/
 !/scripts/pull_wiki.py
 /tool/
 /test/
+!/packages/sns_kernel/test/
+!/packages/sns_kernel/test/**
 /example/
 
 # Generated markdown files
@@ -64,10 +66,19 @@ __pycache__/
 /ai/generated/
 /ai/.venv/
 /ai/models/
-/ai/tests/
+/ai/tests/*
+!/ai/tests/staging_progress_test.dart
+!/ai/tests/test_staging_progress.py
+!/ai/tests/suspended_action_cost_test.dart
+!/ai/tests/effect_features_test.dart
 /ai/trajectories/
 /ai/__pycache__/
 /ai/src/*.egg-info/
 /ai/.pytest_cache/
-/ai/docs/
+!/ai/docs/
+/ai/docs/*
+!/ai/docs/staging-progress.md
 /.pytest_cache/
+
+# Mode-specialised experiment outputs (configs, runs, suites, reports)
+/mode-split/

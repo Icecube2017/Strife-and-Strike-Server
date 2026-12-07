@@ -121,7 +121,7 @@ ADVANCE_SOURCE_UPGRADE = {
 
 # This is a deliberate decision/rule change, not a numerically equivalent
 # transport optimization. Only explicitly reviewed source pairs may opt in.
-DECISION_POLICY_ID = 'legal-progress-v6'
+DECISION_POLICY_ID = 'legal-progress-v7'
 # Historical migration receipts still identify the original v4 upgrade.
 DECISION_POLICY_UPGRADE_ID = 'legal-progress-v4'
 DECISION_POLICY_UPGRADE = {
@@ -702,9 +702,9 @@ def check_contract(env, metadata):
 
 def require_model_schema(encoder):
     if (encoder.get('numericObservationSchema') != 5 or encoder.get('actionSchema') != 3
-            or encoder.get('candidateFeatureSchema') != 3
+            or encoder.get('candidateFeatureSchema') not in (3, 4)
             or encoder.get('policyArchitecture') != 'shared-candidate-scorer-v2'):
-        raise ValueError('Incompatible model schema: requires numeric observation v5, action v3, candidate features v3 and shared-candidate-scorer-v2; '
+        raise ValueError('Incompatible model schema: requires numeric observation v5, action v3, candidate features v3/v4 and shared-candidate-scorer-v2; '
                          'legacy slot/paging models require fresh training')
     rules = encoder.get('ruleFeatures') or {}
     if (rules.get('version') != 3 or (rules.get('semantics') or {}).get('version') != 1
