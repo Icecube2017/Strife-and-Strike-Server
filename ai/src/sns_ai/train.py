@@ -1,4 +1,4 @@
-"""Small CPU MaskablePPO pilot. Checkpoints are published after optimizer updates."""
+"""Masked PPO and turn-based MAPPO. Publish only complete optimizer updates."""
 from __future__ import annotations
 
 import argparse
@@ -15,6 +15,7 @@ from stable_baselines3.common.logger import configure
 
 from .evaluate import evaluate_model
 from .policy import SharedCandidatePolicy
+from .tasks import specialize_config
 from .experiment import (TrainingFailure, bundle_paths, check_contract, environment, make_vector,
                          prepare_run, read_json, save_checkpoint, validate_config, verify_source, write_json)
 
@@ -34,12 +35,14 @@ class EpisodeGuard(BaseCallback):
                     'gameMetrics': info.get('metrics', {}).get('evaluation'),
                     'outcomeReward': info.get('outcome_reward'),
                     **{k: info.get(k) for k in ('mode', 'scenarioId', 'learnerId', 'characterId', 'seat', 'split',
-                                              'generalization', 'traits', 'opponentType', 'opponentPolicy', 'opponentSteps')}})
+                                              'generalization', 'traits', 'opponentType', 'opponentPolicy', 'opponentSteps')},
+                    **{k: info[k] for k in ('seatPolicies', 'roleSteps', 'roleFastPath', 'learningStepsBySeat') if k in info}})
         return True
 
 
 def train(root, run, config, resume=None, evaluate=True, *, warm_start=None):
     config = validate_config(copy.deepcopy(config))
+    mappo = config.get('algorithm') == 'mappo'
     if resume and warm_start:
         raise ValueError('Choose resume or warm-start, not both')
     parent = metadata = None
@@ -50,7 +53,8 @@ def train(root, run, config, resume=None, evaluate=True, *, warm_start=None):
         allowed = {'totalDecisionSteps', 'checkpointEveryUpdates', 'evaluateEveryUpdates'}
         if resume and {k:v for k,v in old.items() if k not in allowed} != {k:v for k,v in config.items() if k not in allowed}:
             raise ValueError('Resume requires the same training contract; only step budget and save/evaluation intervals may change')
-        if warm_start and old['policyHiddenSizes'] != config['policyHiddenSizes']:
+        if warm_start and (old['policyHiddenSizes'] != config['policyHiddenSizes']
+                           or old.get('algorithm', 'ppo') != config.get('algorithm', 'ppo')):
             raise ValueError('Warm-start requires the same network architecture')
     lineage = {'model': str(model_path), 'sourceTimesteps': metadata['numTimesteps'],
         'semantics': 'policy+critic weights only; fresh optimizer, rollout and task step count'} if warm_start else None
@@ -72,6 +76,7 @@ def train(root, run, config, resume=None, evaluate=True, *, warm_start=None):
     latest = None
     guard = EpisodeGuard(run)
     pool = None
+    logger = None
     updates = 0
     best = float('-inf')
     status = 'failed'
@@ -79,6 +84,9 @@ def train(root, run, config, resume=None, evaluate=True, *, warm_start=None):
         probe = environment(root, run, config)
         try:
             encoder, registry = probe.encoder.manifest(), probe.encoder.registry.document
+            policy_kwargs = {'net_arch': dict(pi=config['policyHiddenSizes'], vf=config['policyHiddenSizes'])}
+            if mappo:
+                policy_kwargs['critic_card_count'] = len(registry['groups']['cards'])
             if metadata:
                 check_contract(probe, metadata)
         finally:
@@ -92,7 +100,7 @@ def train(root, run, config, resume=None, evaluate=True, *, warm_start=None):
             model = MaskablePPO(SharedCandidatePolicy, vec, seed=config['seed'], device='cpu',
                 learning_rate=config['learningRate'], n_steps=config['rolloutSteps'], batch_size=config['batchSize'],
                 n_epochs=config['optimizationEpochs'], gamma=config['gamma'], gae_lambda=config['gaeLambda'],
-                ent_coef=config['entropyCoefficient'], policy_kwargs={'net_arch': dict(pi=config['policyHiddenSizes'], vf=config['policyHiddenSizes'])}, verbose=1)
+                ent_coef=config['entropyCoefficient'], policy_kwargs=policy_kwargs, verbose=1)
             if warm_start:
                 source_model = MaskablePPO.load(model_path, device='cpu')
                 if source_model.observation_space != vec.observation_space or source_model.action_space != vec.action_space:
@@ -100,10 +108,11 @@ def train(root, run, config, resume=None, evaluate=True, *, warm_start=None):
                 model.policy.load_state_dict(source_model.policy.state_dict(), strict=True)
                 del source_model
                 model.set_random_seed(config['seed'])
-        model.set_logger(configure(str(run / 'metrics'), ['stdout', 'csv']))
+        logger = configure(str(run / 'metrics'), ['stdout', 'csv'])
+        model.set_logger(logger)
         if config['opponent'] == 'selfPlay':
             from .self_play import OpponentPool
-            pool = OpponentPool(run, config['selfPlay'])
+            pool = OpponentPool(run, config['selfPlay'], shared_team=mappo)
             pool.initialize(model, parent=parent if resume else None, checkpoint=metadata)
         initial_steps = model.num_timesteps
         target = initial_steps + config['totalDecisionSteps']
@@ -116,8 +125,8 @@ def train(root, run, config, resume=None, evaluate=True, *, warm_start=None):
             updates += 1
             verify_source(root, run)
             # Keep the cadence across resumes, including short interrupted runs.
-            if pool and model.num_timesteps - pool.entries[-1]['numTimesteps'] >= chunk * config['selfPlay']['snapshotEveryUpdates']:
-                pool.snapshot(model)
+            if pool:
+                pool.snapshot(model, steps_per_update=chunk)
             need_eval = evaluate and (updates % config['evaluateEveryUpdates'] == 0 or model.num_timesteps >= target)
             if updates % config['checkpointEveryUpdates'] == 0 or need_eval or stop or model.num_timesteps >= target:
                 latest = save_checkpoint(model, root, run, encoder, registry, self_play_pool=pool)
@@ -139,8 +148,9 @@ def train(root, run, config, resume=None, evaluate=True, *, warm_start=None):
                 'episodes': len(guard.episodes), 'episodesByMode': {mode: sum(e['mode'] == mode for e in guard.episodes)
                     for mode in sorted({e['mode'] for e in guard.episodes})},
                 'episodesByOpponent': {kind: sum(e.get('opponentType') == kind for e in guard.episodes)
-                    for kind in ('snapshot', 'rules')},
+                    for kind in ('snapshot', 'rules', 'random', 'mixed')},
                 'opponentPoolSize': len(pool.entries) if pool else 0,
+                'teammatePoolSize': len(pool.pools.get('teammate', [])) if pool else 0,
                 'wallSeconds': time.perf_counter() - started})
         status = 'stopped' if stop else 'completed'
         return latest
@@ -149,6 +159,8 @@ def train(root, run, config, resume=None, evaluate=True, *, warm_start=None):
             'latestCompleteCheckpoint': str(latest) if latest else None})
         raise
     finally:
+        if logger is not None:
+            logger.close()
         if vec:
             vec.close()
         signal.signal(signal.SIGINT, previous_handler)
@@ -183,6 +195,10 @@ def main():
     parser.add_argument('--out', type=Path)
     parser.add_argument('--steps', type=int, help='Additional learner decisions; rounded up to a complete rollout')
     parser.add_argument('--seed', type=int)
+    parser.add_argument('--algorithm', choices=('ppo', 'mappo'),
+                        help='Single learner PPO or shared-team MAPPO with a centralized critic')
+    parser.add_argument('--mode', choices=('team', 'ffa', 'duel'),
+                        help='Train only this game mode with state hybrid rewards and a separate model/pool')
     loading = parser.add_mutually_exclusive_group()
     loading.add_argument('--resume', type=Path, help='Same task: restore optimizer and cumulative steps')
     loading.add_argument('--warm-start', type=Path, help='New task: inherit weights; reset optimizer and step count')
@@ -190,11 +206,18 @@ def main():
     args = parser.parse_args()
     root = Path.cwd().resolve()
     config = read_json(args.config)
+    if args.mode:
+        config = specialize_config(config, args.mode)
+        if args.mode == 'team':
+            config.setdefault('algorithm', 'mappo')
+    if args.algorithm:
+        config['algorithm'] = args.algorithm
     if args.steps is not None:
         config['totalDecisionSteps'] = args.steps
     if args.seed is not None:
         config['seed'] = args.seed
-    run = (args.out or Path('ai/runs') / datetime.now().strftime('pilot-%Y%m%d-%H%M%S')).resolve()
+    prefix = f'{args.mode}-hybrid' if args.mode else 'pilot'
+    run = (args.out or Path('ai/runs') / datetime.now().strftime(f'{prefix}-%Y%m%d-%H%M%S')).resolve()
     latest = train(root, run, config, args.resume, not args.skip_evaluation, warm_start=args.warm_start)
     print(f'Latest complete model: {latest}', flush=True)
 

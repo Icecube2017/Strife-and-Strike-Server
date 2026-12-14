@@ -39,9 +39,18 @@ def paired_difference(candidate, baseline, *, minimum_clusters=20):
             'bootstrap95CI': list(map(float, np.quantile(means, [.025, .975])))}
 
 
+def _role_diagnostic(report):
+    settings = report.get('settings', {})
+    return (settings.get('sampleSeats') or 'teammates' in settings
+            or any('teammate' in row or 'seatPolicies' in row for row in report.get('episodes', [])))
+
+
 def acceptance(candidate, baseline, thresholds, acceptance_suite=None):
     reasons, comparisons = [], {}
     rows, old = candidate.get('episodes', []), baseline.get('episodes', [])
+    if _role_diagnostic(candidate) or _role_diagnostic(baseline):
+        return {'acceptanceVersion': 2, 'passed': False, 'reasons': ['independent role matrix is diagnostic only'],
+                'comparisons': {}, 'thresholds': thresholds, 'liveRoomEligible': False}
     minimum = thresholds['minimumSeedClusters']
     if candidate.get('evaluationVersion') != 3 or baseline.get('evaluationVersion') != 3:
         reasons.append('evaluation v3 reports required')
@@ -145,8 +154,12 @@ def record_training(root, run, model, *, trained, report=None, validation_only=F
 
 
 def verify_report(root, report):
+    if _role_diagnostic(report):
+        raise ValueError('Independent role matrix cannot replace the frozen acceptance suite')
     model, run, metadata = bundle_paths(report['modelIdentity']['model'])
-    manifest = verify_source(root, run, allow_workflow_changes=True)
+    manifest = verify_source(root, run, allow_workflow_changes=True, for_evaluation=True)
+    if report.get('importedRuntimeChanges', []) != manifest['importedRuntimeChanges']:
+        raise ValueError('Evaluation runtime differs from the report; reevaluate both models')
     if report['modelIdentity']['modelSha256'] != digest(model) or report['encoder'] != metadata['encoder']:
         raise ValueError('Report, model bytes and compatibility metadata disagree')
     config = manifest['config']

@@ -136,6 +136,14 @@ class CompactRolloutBuffer(MaskableDictRolloutBuffer):
 class CompactMaskablePPO(MaskablePPO):
     """SB3 MaskablePPO with ragged collection; its optimizer/train loop is unchanged."""
 
+    def _excluded_save_params(self):
+        # Runs always resume with fresh episodes. Do not ship a worker's
+        # privileged MAPPO observation in the model or evaluation payload.
+        excluded = super()._excluded_save_params()
+        if getattr(self.policy, 'critic_card_count', 0):
+            excluded.extend(('_last_obs', '_last_original_obs', '_last_episode_starts'))
+        return excluded
+
     @staticmethod
     def _wrap_env(env, verbose=0, monitor_wrapper=True):
         if not isinstance(env, VecEnv):

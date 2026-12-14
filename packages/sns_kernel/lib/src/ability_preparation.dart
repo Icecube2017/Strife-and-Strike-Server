@@ -1,5 +1,11 @@
 part of 'engine.dart';
 
+typedef _PreparedHandChoice = ({
+  CharacterInstance actor,
+  List<String> targets,
+  List<CardInstance> cards,
+});
+
 final class _PreparedSelection {
   _PreparedSelection(this.effect, this.target, this.status);
   final ChooseEffect effect;
@@ -123,7 +129,11 @@ extension _AbilityPreparation on GameKernel {
         }
         if (e is ChooseCards) {
           _openHandChoice(actor, targets, e, (cards) {
-            _preparedHandCards[e] = cards;
+            _preparedHandCards[e] = (
+              actor: actor,
+              targets: targets,
+              cards: cards,
+            );
             if (e.bind != null) {
               preparationLocals[e.bind!] = _objectBinding(
                 e.bind!,

@@ -1300,6 +1300,29 @@ extension _DamageFlow on GameKernel {
     void Function() apply,
     void Function() complete,
   ) {
+    final checkpoint = skill.definition.checkpoint!.at;
+    final commandTargets =
+        checkpoint == SkillCheckpoint.otherDamageThreshold && opponent != null
+        ? [opponent.instanceId]
+        : const <String>[];
+    // Omitting an unaffordable choice changes the IDs used by later commands.
+    // Historical replays retain the original offer and cost projection.
+    final quoteTargetFee =
+        _interactionRulesVersion >= 39 && commandTargets.isNotEmpty;
+    final mpCost = _skillMpCost(
+      actor,
+      skill.definition,
+      number: quoteTargetFee ? 0 : null,
+      targets: quoteTargetFee ? commandTargets : const [],
+    );
+    if (quoteTargetFee && !_negateSkills(actor)) {
+      try {
+        _checkMp(actor, mpCost);
+      } on StateError {
+        complete();
+        return;
+      }
+    }
     final player = state.players.firstWhere((p) => p.character == actor);
     final branches =
         skill.definition.effects.isNotEmpty &&
@@ -1323,10 +1346,10 @@ extension _DamageFlow on GameKernel {
         'definitionId': skill.definition.id,
         'abilityOptionId': branch.id,
         'label': branch.label,
-        'checkpoint': skill.definition.checkpoint!.at.name,
+        'checkpoint': checkpoint.name,
         'cost': {
           'life': skill.definition.lifeCost,
-          'mp': actor.noMp ? 0 : _skillMpCost(actor, skill.definition),
+          'mp': actor.noMp ? 0 : mpCost,
         },
         'cooldownOnUse': skill.definition.cooldown,
         ...details,
@@ -1339,9 +1362,7 @@ extension _DamageFlow on GameKernel {
       playerId: player.id,
       kind: ChoiceKind.abilityOption,
       options: options,
-      details:
-          skill.definition.checkpoint!.at ==
-              SkillCheckpoint.otherDamageThreshold
+      details: checkpoint == SkillCheckpoint.otherDamageThreshold
           ? {
               'source': {'kind': 'skill', 'definitionId': skill.definition.id},
             }
@@ -1361,16 +1382,10 @@ extension _DamageFlow on GameKernel {
         player.id,
         owned.instanceId,
         copiedSkillId: identical(owned, skill) ? null : skill.definition.id,
-        targetIds:
-            skill.definition.checkpoint!.at ==
-                    SkillCheckpoint.otherDamageThreshold &&
-                opponent != null
-            ? [opponent.instanceId]
-            : const [],
+        targetIds: commandTargets,
       );
       final suppressed =
-          skill.definition.checkpoint!.at ==
-              SkillCheckpoint.otherDamageThreshold &&
+          checkpoint == SkillCheckpoint.otherDamageThreshold &&
           _negateSkills(actor);
       _commitModuleSkill(actor, owned, skill, command);
       final tail =
@@ -1385,8 +1400,7 @@ extension _DamageFlow on GameKernel {
           skill,
           targets,
           suppressed: suppressed,
-          deferDeath:
-              skill.definition.checkpoint!.at == SkillCheckpoint.beforeDeath,
+          deferDeath: checkpoint == SkillCheckpoint.beforeDeath,
           resolve: (done) {
             if (suppressed) {
               done();
@@ -1412,7 +1426,7 @@ extension _DamageFlow on GameKernel {
       'choiceId': choice.id,
       'playerId': player.id,
       'kind': choice.kind.name,
-      'checkpoint': skill.definition.checkpoint!.at.name,
+      'checkpoint': checkpoint.name,
       'skillId': skill.definition.id,
       ...details,
     });

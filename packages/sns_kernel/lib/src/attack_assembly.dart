@@ -53,12 +53,12 @@ extension _AttackAssembly on GameKernel {
         attached,
         (extra) {
           _checkArmedAttackTarget(actor, [...targets, ...extra]);
-          _checkMp(actor, fee(extra), allowNegative: false);
+          _checkMp(actor, fee(extra), minimum: 0);
         },
         (extra) {
           if (extra.isNotEmpty) {
             final cost = fee(extra);
-            if (cost > 0) _payMp(actor, cost);
+            if (cost > 0) _payMp(actor, cost, minimum: 0);
             final originalTargets = targets.toList();
             targets.addAll(extra);
             if (_observedAction case final action?) {

@@ -240,12 +240,24 @@ extension _CardTraitMechanisms on GameKernel {
       state.players.firstWhere((p) => p.character == a).teamId !=
       state.players.firstWhere((p) => p.character == b).teamId;
 
-  void _negativeMpCrossed(
+  void _trackMpChange(
     CharacterInstance source,
     CharacterInstance target,
-    int previous,
-  ) {
-    if (previous >= 0 && target.mp < 0) {
+    int previous, {
+    bool legacy = false,
+  }) {
+    if (!_updatedMpRules && !legacy) return;
+    final enteredNegative = previous >= 0 && target.mp < 0;
+    final exhausted = _updatedMpRules
+        ? (previous > 0 && target.mp <= 0) ||
+              enteredNegative ||
+              (previous < 0 && target.mp == 0)
+        : previous > 0 && target.mp == 0;
+    if (exhausted &&
+        target.race.regenMode == MpRegenMode.refillAfterExhaustion) {
+      target.refillAfterExhaustionPending = true;
+    }
+    if (enteredNegative) {
       _event('negativeMpEntered', {
         'sourceId': source.instanceId,
         'targetId': target.instanceId,

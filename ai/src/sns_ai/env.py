@@ -14,7 +14,8 @@ from .bridge import DartBridge
 from .compact import INDEX
 from .definitions import DefinitionRegistry
 from .encoding import EncoderConfig, ObservationEncoder, EncodingOverflow
-from .rewards import reward_config, score_potential, transition_reward, outcome_reward
+from .rewards import (defense_life_initial_defenses, reward_config, score_potential,
+                      transition_reward, outcome_reward)
 
 
 class StrifeEnv(gym.Env):
@@ -33,6 +34,7 @@ class StrifeEnv(gym.Env):
         self.content_path = Path(content or self.root / "content/content_items.json").resolve()
         self.scenario_path = Path(scenarios or self.root / "ai/scenarios/full-match").resolve()
         content_data = json.loads(self.content_path.read_text(encoding="utf-8"))
+        self.initial_defenses = defense_life_initial_defenses(content_data)
         if isinstance(registry, DefinitionRegistry):
             definitions = registry
         elif registry is not None:
@@ -70,20 +72,22 @@ class StrifeEnv(gym.Env):
         self.frame = self._request_frame("reset", scenarioId=self.scenario_id, seed=game_seed,
             learnerId=self.learner_id, opponent=self.opponent, policySeed=game_seed ^ 0x153A,
             maximumDecisions=self.maximum_kernel_decisions, capacity=self.payload_capacity,
-            ratingFeedback=self.reward_config["mode"] == "hybrid")
+            ratingFeedback=self.reward_config.get('potential') == 'rating')
         self.offset = 0
         self.learner_steps = 0
         self.history = []
         self.decision_trace = []
         self.local_truncation = None
-        self.rating_potential = score_potential(self.frame, self.reward_config)
+        self.rating_potential = score_potential(self.frame, self.reward_config, self.learner_id,
+                                                self.initial_defenses)
         self.reward_parts = {}
         self.done = bool(self.frame["terminated"] or self.frame["truncated"])
         if self.frame.get("reason") == "technicalFailure":
             self._save_failure("technicalFailure")
         self._page()
         self._encode()
-        return self._copy_observation(), self._info(reset_reward=self._reward())
+        # Reset is not a transition: do not charge (gamma - 1) * Phi(s0).
+        return self._copy_observation(), self._info(reset_reward=0.0)
 
     def _request_frame(self, method, **payload):
         # One learner step may settle an entire match after this player dies.
@@ -190,7 +194,8 @@ class StrifeEnv(gym.Env):
 
     def _reward(self):
         value, self.rating_potential, self.reward_parts = transition_reward(
-            self.frame, self.learner_id, self.reward_config, self.rating_potential)
+            self.frame, self.learner_id, self.reward_config, self.rating_potential,
+            self.initial_defenses)
         return value
 
     def _info(self, **extra):

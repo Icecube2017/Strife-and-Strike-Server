@@ -21,7 +21,9 @@ Future<void> main(List<String> arguments) async {
     AiArena? arena;
     AiLearnerSession? session;
     String? selfPlayLearner;
+    final fixedSeats = <String, AiPolicy>{};
     var selfPlayRating = false;
+    var centralTraining = false;
     var serializationMicroseconds = 0;
     var dispatchMicroseconds = 0;
     await for (final line
@@ -60,25 +62,63 @@ Future<void> main(List<String> arguments) async {
             );
             session = null;
             selfPlayLearner = request['learnerId']! as String;
-            if (!arena.game.state.players.any((p) => p.id == selfPlayLearner)) {
-              throw const FormatException('Unknown self-play learner');
+            fixedSeats.clear();
+            final players = arena.game.state.players;
+            final learner = players.singleWhere((p) => p.id == selfPlayLearner);
+            final roles = request['rolePolicies'] as Map<String, dynamic>?;
+            final seats = request['seatPolicies'] as Map<String, dynamic>?;
+            if (seats != null &&
+                (roles != null || seats.length != players.length - 1)) {
+              throw const FormatException('Invalid seat policy assignment');
+            }
+            if (roles != null || seats != null) {
+              for (final player in players.where((p) => p != learner)) {
+                final role = player.teamId == learner.teamId
+                    ? 'teammate'
+                    : 'opponent';
+                final policySeed = request['policySeed']! as int;
+                final seed = seats == null
+                    ? policySeed +
+                          player.id.codeUnits.fold<int>(0, (a, b) => a + b)
+                    : player.id.codeUnits.fold<int>(
+                        policySeed,
+                        (a, b) => (a * 16777619 ^ b) & 0x7fffffff,
+                      );
+                final kind = seats == null ? roles![role] : seats[player.id];
+                if (kind == 'shared' && role == 'teammate') continue;
+                if (kind == 'snapshot') continue;
+                fixedSeats[player.id] = switch (kind) {
+                  'rules' => AiRulePolicy(seed),
+                  'random' => AiRandomPolicy(seed),
+                  _ => throw const FormatException('Unknown fixed seat policy'),
+                };
+              }
             }
             selfPlayRating = request['ratingFeedback'] as bool? ?? false;
+            centralTraining = request['centralTraining'] as bool? ?? false;
             response = _selfPlayState(
               arena,
               selfPlayLearner,
               rating: selfPlayRating,
+              centralTraining: centralTraining,
               capacity: capacity,
             );
+          case 'selfPlayFixedStep':
           case 'selfPlayStep':
             if (arena == null || selfPlayLearner == null) {
               throw StateError('Call selfPlayReset first');
             }
             try {
-              arena.step(
-                request['decisionId']! as String,
-                request['candidateIndex']! as int,
-              );
+              final id = request['decisionId']! as String;
+              if (request['method'] == 'selfPlayFixedStep') {
+                final d = arena.decision()!;
+                if (d.decisionId != id || !fixedSeats.containsKey(d.actorId)) {
+                  throw StateError('Invalid fixed seat decision');
+                }
+                arena.step(id, fixedSeats[d.actorId]!.select(d).index);
+              } else {
+                arena.step(id, request['candidateIndex']! as int);
+              }
             } catch (error, stack) {
               arena
                 ..truncatedReason = 'technicalFailure'
@@ -89,6 +129,7 @@ Future<void> main(List<String> arguments) async {
               arena,
               selfPlayLearner,
               rating: selfPlayRating,
+              centralTraining: centralTraining,
               capacity: capacity,
             );
           case 'selfPlayDecision':
@@ -234,10 +275,15 @@ Map<String, Object?> _selfPlayState(
   AiArena arena,
   String learnerId, {
   required bool rating,
+  bool centralTraining = false,
   int offset = 0,
   int capacity = 64,
 }) {
   final d = arena.decision();
+  final players = arena.game.state.players;
+  final team = players.singleWhere((p) => p.id == learnerId).teamId;
+  final teamTurn = d == null ||
+      players.singleWhere((p) => p.id == d.actorId).teamId == team;
   final terminated = arena.game.state.finished && arena.truncatedReason == null;
   final decision = d?.toJson(offset: offset, capacity: capacity);
   decision?.remove('observation');
@@ -249,12 +295,19 @@ Map<String, Object?> _selfPlayState(
         ? arena.game.publicView(includeStatistics: false)['outcome']
         : null,
     'learnerId': learnerId,
-    'learnerTeamId': arena.game.state.players
-        .singleWhere((p) => p.id == learnerId)
-        .teamId,
+    'learnerTeamId': team,
     'learnerObservation': d?.observation ?? arena.game.aiObservation(learnerId),
     'decision': decision,
-    if (rating && (d == null || d.actorId == learnerId))
+    // Privileged data stays outside the actor observation, including on
+    // paginated decisions. Frozen opponents never receive this field.
+    if (centralTraining && teamTurn)
+      'criticHands': {
+        for (final player in players)
+          player.id: [
+            for (final card in player.character.hand) card.definition.id,
+          ],
+      },
+    if (rating && teamTurn)
       'trainingFeedback': aiRatingFeedback(arena.game, learnerId),
     'metrics': {
       'kernelCommands': arena.commandCount,

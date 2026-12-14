@@ -132,6 +132,27 @@ extension _HandChoices on GameKernel {
     open();
   }
 
+  bool _canMoveHandCards(
+    List<CharacterInstance> owners,
+    ChooseCards effect,
+    List<CardInstance> cards,
+  ) => cards.every(
+    (card) =>
+        card.canMoveTo(effect.destination) &&
+        owners.any((owner) => owner.hand.contains(card)),
+  );
+
+  bool _preparedHandCardsAvailable(CharacterInstance actor) {
+    for (final entry in _preparedHandCards.entries) {
+      final choice = entry.value;
+      if (choice.actor != actor) continue;
+      final effect = entry.key;
+      final owners = _effectTargets(actor, choice.targets, effect.target);
+      if (!_canMoveHandCards(owners, effect, choice.cards)) return false;
+    }
+    return true;
+  }
+
   void _commitHandCards(
     CharacterInstance actor,
     List<String> selected,
@@ -157,11 +178,7 @@ extension _HandChoices on GameKernel {
     final before = {
       for (final recipient in recipients) recipient: recipient.hand.length,
     };
-    if (cards.any(
-      (card) =>
-          !card.canMoveTo(effect.destination) ||
-          !owners.any((owner) => owner.hand.contains(card)),
-    )) {
+    if (!_canMoveHandCards(owners, effect, cards)) {
       throw StateError('Selected card cannot be moved');
     }
     final transferred = <CardInstance>[];

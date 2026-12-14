@@ -49,8 +49,11 @@ final class AiArena {
       );
       _cardNavigationRepeated =
           saved['cardNavigationRepeated'] as bool? ?? false;
-      _preparationCancellations =
-          saved['preparationCancellations'] as int? ?? 0;
+      if (saved['abilityDecision'] is Map) {
+        _abilityDecision = Map<String, Object?>.from(
+          saved['abilityDecision'] as Map,
+        );
+      }
       _stagingEdits = saved['stagingEdits'] as int? ?? 0;
       _nextProgressCheckRound =
           saved['nextProgressCheckRound'] as int? ??
@@ -92,12 +95,9 @@ final class AiArena {
       KernelRecoveryCodec.command(_traitSelection!),
     _cardPrefix,
   ]);
-  // Selection/cancellation changes kernel versions without spending resources.
-  // Bound navigation for every policy, not just Python snapshot opponents.
-  // Permit reconsideration once; retrying the unchanged preparation must
-  // advance instead of paying a fixed four-cancellation tax every turn.
-  static const _maximumPreparationCancellations = 1;
-  int _preparationCancellations = 0;
+  // Parameter choices share the initiating intent, even across kernel versions
+  // and checkpoints. They are conditional parts of one ability decision.
+  Map<String, Object?>? _abilityDecision;
   // Reserve edits reopen PendingChoice without committing the draft. Their
   // budget must survive both new choice IDs and new kernel versions.
   static const _stagingEditActions = {
@@ -142,6 +142,9 @@ final class AiArena {
 
   AiDecision? decision() {
     if (game.state.finished || truncatedReason != null) return null;
+    // Also completes old checkpoints saved at the human confirmation screen.
+    _commitReadyAbility();
+    if (game.state.finished) return null;
     if (decisionCount >= maximumDecisions) {
       truncatedReason = 'decisionLimit';
       return null;
@@ -154,7 +157,6 @@ final class AiArena {
       _cardEdits = 0;
       _cardNavigationStates.clear();
       _cardNavigationRepeated = false;
-      _preparationCancellations = 0;
       _cardPrefix.clear();
       _traitSelection = null;
     }
@@ -271,21 +273,24 @@ final class AiArena {
         }
       }
     }
-    if (_preparationCancellations >= _maximumPreparationCancellations &&
-        value.candidates.any((c) => c.command is CancelAbilityCommand)) {
-      final candidates = value.candidates
-          .where((c) => c.command is! CancelAbilityCommand)
-          .toList();
-      if (candidates.isEmpty) {
-        throw const AiCoverageError('preparationHasNoProgressCandidate');
-      }
+    if (_abilityDecision?['actorId'] == value.actorId) {
       value = AiDecision(
         decisionId: value.decisionId,
         gameVersion: value.gameVersion,
         actorId: value.actorId,
         phase: value.phase,
-        observation: value.observation,
-        candidates: candidates,
+        observation: {
+          ...value.observation,
+          'private': {
+            ...value.observation['private']! as Map,
+            'abilityDecision': {
+              ..._abilityDecision!,
+              'stage': 'parameters',
+              'commitWhenReady': true,
+            },
+          },
+        },
+        candidates: value.candidates,
       );
     }
     return _current = AiDecision.reidentified(
@@ -305,6 +310,16 @@ final class AiArena {
       throw RangeError.index(candidateIndex, current.candidates);
     }
     final candidate = current.candidates[candidateIndex];
+    if (_abilityDecision == null &&
+        (candidate.command is UseSkillCommand ||
+            candidate.command is ActivateTraitCommand ||
+            candidate.adapterAction == 'beginCardSelection')) {
+      _abilityDecision = {
+        'id': current.decisionId,
+        'actorId': current.actorId,
+        'intent': candidate.toJson(),
+      };
+    }
     if (candidate.adapterAction != null) {
       _cardNavigationStates.add(_cardNavigationState(current));
       _cardEdits++;
@@ -338,82 +353,126 @@ final class AiArena {
       }
       _idleIndex++;
     } else {
-      final wasPreparing = game.state.preparation != null;
-      final eventStart = game.state.events.length;
-      final durability = {
-        for (final player in game.state.players)
-          player.id: (
-            player.character.hp,
-            player.character.shield,
-            player.character.alive,
-            player.character.defenseLife
-                ? player.character.value(Stat.defense)
-                : null,
-          ),
-      };
-      final progressAttack =
-          candidate.command is AttackCommand &&
-          _progressActors.contains(current.actorId);
-      final stagingEdit =
-          candidate.command is ChooseCommand &&
-          _stagingEditActions.contains(_choiceAction(candidate));
-      final stagingExit =
-          candidate.command is ChooseCommand &&
-          const {'skip', 'confirmStaging'}.contains(_choiceAction(candidate)) &&
-          _stagingEdits >= _stagingEditLimit(current.actorId);
-      _failedCommand = KernelRecoveryCodec.command(candidate.command!);
-      game.submit(candidate.command!, expectedVersion: current.gameVersion);
-      if (progressAttack) progressInterventions++;
-      if (stagingExit) progressInterventions++;
-      _stagingEdits = stagingEdit ? _stagingEdits + 1 : 0;
-      // Payment of a normal action is progress even if its attack is later
-      // blocked. Preparations, cancellations and MP-only healing are not.
-      // Inspect only this command's new events, never the entire match log.
-      for (var i = eventStart; i < game.state.events.length; i++) {
-        final event = game.state.events[i];
-        if (event.type == 'actionCommitted') {
-          _nextProgressCheckRound = game.state.round + _maximumInactiveRounds;
-          for (final player in game.state.players) {
-            if (player.character.instanceId == event.data['actorId']) {
-              _progressActors.remove(player.id);
-            }
-          }
-        }
-      }
-      // Skills, delayed effects and defense-life damage also advance combat,
-      // even when they do not spend a normal action. Healing alone cannot keep
-      // resetting this deadline. Use only publicly visible durability changes.
-      for (final player in game.state.players) {
-        final before = durability[player.id]!;
-        final actor = player.character;
-        if (actor.hp < before.$1 ||
-            actor.shield < before.$2 ||
-            actor.alive != before.$3 ||
-            (before.$4 != null && actor.value(Stat.defense) < before.$4!)) {
-          _nextProgressCheckRound = game.state.round + _maximumInactiveRounds;
-        }
-        if (!actor.alive) _progressActors.remove(player.id);
-      }
-      if (candidate.command is CancelAbilityCommand) {
-        _preparationCancellations++;
-      }
-      if (candidate.command is! ConfirmAbilityCommand &&
-          (wasPreparing || game.state.preparation != null)) {
-        // Opening, selecting and cancelling a preparation are navigation, not
-        // progress. Preserve BOTH budgets across their new kernel versions.
-        // A confirmation or another committed action resets them in decision().
-        _cardEditVersion = game.state.version;
-      }
-      _committed.add(Map<String, dynamic>.from(_failedCommand!));
-      _failedCommand = null;
-      _cardPrefix.clear();
-      _traitSelection = null;
-      commandCount++;
-      commandKinds.update(candidate.kind, (v) => v + 1, ifAbsent: () => 1);
+      _submitCandidate(candidate, current.actorId, current.gameVersion);
     }
+    _commitReadyAbility();
     decisionCount++;
     _epoch++;
     _current = null;
+  }
+
+  void _commitReadyAbility() {
+    final selection = _traitSelection;
+    if (selection != null) {
+      final actor = game.state.players
+          .singleWhere((p) => p.id == selection.playerId)
+          .character;
+      final base = actor.traits
+          .singleWhere((t) => t.instanceId == selection.traitInstanceId)
+          .definition
+          .active!;
+      final action = base.options.isEmpty
+          ? base
+          : base.options[selection.mode]!;
+      if (_cardPrefix.length == action.discardCount) {
+        _submitCandidate(
+          AiCandidate(
+            ActivateTraitCommand(
+              selection.playerId,
+              selection.traitInstanceId,
+              cardInstanceIds: _cardPrefix,
+              mode: selection.mode,
+            ),
+          ),
+          selection.playerId,
+          game.state.version,
+        );
+        _current = null;
+      }
+    }
+    while (!game.state.finished) {
+      final command = game.aiAbilityCommit();
+      if (command == null) break;
+      _submitCandidate(
+        AiCandidate(command),
+        command.playerId,
+        game.state.version,
+      );
+      _current = null;
+    }
+    if (_traitSelection == null && !game.aiSelectingAbility) {
+      _abilityDecision = null;
+    }
+  }
+
+  void _submitCandidate(AiCandidate candidate, String actorId, int version) {
+    final wasPreparing = game.state.preparation != null;
+    final eventStart = game.state.events.length;
+    final durability = {
+      for (final player in game.state.players)
+        player.id: (
+          player.character.hp,
+          player.character.shield,
+          player.character.alive,
+          player.character.defenseLife
+              ? player.character.value(Stat.defense)
+              : null,
+        ),
+    };
+    final progressAttack =
+        candidate.command is AttackCommand && _progressActors.contains(actorId);
+    final stagingEdit =
+        candidate.command is ChooseCommand &&
+        _stagingEditActions.contains(_choiceAction(candidate));
+    final stagingExit =
+        candidate.command is ChooseCommand &&
+        const {'skip', 'confirmStaging'}.contains(_choiceAction(candidate)) &&
+        _stagingEdits >= _stagingEditLimit(actorId);
+    _failedCommand = KernelRecoveryCodec.command(candidate.command!);
+    game.submit(candidate.command!, expectedVersion: version);
+    if (progressAttack) progressInterventions++;
+    if (stagingExit) progressInterventions++;
+    _stagingEdits = stagingEdit ? _stagingEdits + 1 : 0;
+    // Payment of a normal action is progress even if its attack is later
+    // blocked. Preparations, cancellations and MP-only healing are not.
+    // Inspect only this command's new events, never the entire match log.
+    for (var i = eventStart; i < game.state.events.length; i++) {
+      final event = game.state.events[i];
+      if (event.type == 'actionCommitted') {
+        _nextProgressCheckRound = game.state.round + _maximumInactiveRounds;
+        for (final player in game.state.players) {
+          if (player.character.instanceId == event.data['actorId']) {
+            _progressActors.remove(player.id);
+          }
+        }
+      }
+    }
+    // Skills, delayed effects and defense-life damage also advance combat,
+    // even when they do not spend a normal action. Healing alone cannot keep
+    // resetting this deadline. Use only publicly visible durability changes.
+    for (final player in game.state.players) {
+      final before = durability[player.id]!;
+      final actor = player.character;
+      if (actor.hp < before.$1 ||
+          actor.shield < before.$2 ||
+          actor.alive != before.$3 ||
+          (before.$4 != null && actor.value(Stat.defense) < before.$4!)) {
+        _nextProgressCheckRound = game.state.round + _maximumInactiveRounds;
+      }
+      if (!actor.alive) _progressActors.remove(player.id);
+    }
+    if (candidate.command is! ConfirmAbilityCommand &&
+        (wasPreparing || game.state.preparation != null)) {
+      // Parameter collection is navigation, not progress. Preserve the card
+      // edit budget until the ability actually commits.
+      _cardEditVersion = game.state.version;
+    }
+    _committed.add(Map<String, dynamic>.from(_failedCommand!));
+    _failedCommand = null;
+    _cardPrefix.clear();
+    _traitSelection = null;
+    commandCount++;
+    commandKinds.update(candidate.kind, (v) => v + 1, ifAbsent: () => 1);
   }
 
   Map<String, Object?> run(
@@ -573,7 +632,7 @@ final class AiArena {
               'cardEdits': _cardEdits,
               'cardNavigationStates': _cardNavigationStates.toList()..sort(),
               'cardNavigationRepeated': _cardNavigationRepeated,
-              'preparationCancellations': _preparationCancellations,
+              if (_abilityDecision != null) 'abilityDecision': _abilityDecision,
               'stagingEdits': _stagingEdits,
               'nextProgressCheckRound': _nextProgressCheckRound,
               'progressActors': _progressActors.toList()..sort(),

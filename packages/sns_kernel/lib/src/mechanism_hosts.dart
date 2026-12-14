@@ -178,7 +178,12 @@ final class _TraitKernelHost
   @override
   String nextId(String prefix) => kernel.state.id(prefix);
   @override
-  int mpFloor(CharacterInstance actor) => kernel._mpFloor(actor);
+  void restoreMp(CharacterInstance actor, int mp) {
+    final before = actor.mp;
+    actor.mp = mp.clamp(kernel._mpFloor(actor), actor.value(Stat.maxMp));
+    kernel._trackMpChange(actor, actor, before);
+  }
+
   @override
   StatusInstance copyStatus(StatusInstance status, {bool restoring = false}) =>
       kernel._copyStatus(status, restoring: restoring);
@@ -323,6 +328,7 @@ final class _TraitKernelHost
   void resetNegativeMp(CharacterInstance source, CharacterInstance target) {
     final before = target.mp;
     target.mp = 0;
+    kernel._trackMpChange(source, target, before);
     kernel._event('negativeMpReleased', {
       'sourceId': source.instanceId,
       'targetId': target.instanceId,

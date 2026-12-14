@@ -193,9 +193,11 @@ final class GameKernel {
   CharacterInstance? _automaticActor;
   final List<void Function()> _automaticRestores = [];
   final Map<String, int> _reservedActionMp = {};
-  // 37 adopts the audited action boundaries on the production rules line.
-  static const _latestInteractionRulesVersion = 37;
+  // 38 ends unresolved games after the 50th global round.
+  // 39 includes target surcharges when offering checkpoint responses.
+  static const _latestInteractionRulesVersion = 39;
   int _interactionRulesVersion = _latestInteractionRulesVersion;
+  bool _updatedMpRules = true;
   // Presentation layout is versioned independently of combat timing policies.
   bool _privateRecordViews = true;
   String? _endingAnchorPlayerId;
@@ -243,7 +245,7 @@ final class GameKernel {
   int _queryValidationDepth = 0;
   int _recordQueryValidationDepth = 0;
   final Map<ChooseTargets, List<String>> _preparedBindings = {};
-  final Map<ChooseCards, List<CardInstance>> _preparedHandCards = {};
+  final Map<ChooseCards, _PreparedHandChoice> _preparedHandCards = {};
   final Map<ChooseObjects, List<Map<String, Object?>>> _preparedObjectChoices =
       {};
   final Map<GenerateChosenCard, (CardDefinition, String?)>
@@ -1213,7 +1215,7 @@ final class GameKernel {
         ? 0
         : _actionCost(actor, rules.normalAttackCost) +
               _targetSurcharge(targets);
-    _checkMp(actor, cost, allowNegative: false);
+    _checkMp(actor, cost, minimum: 0);
     costQuote?.call(actor.noMp ? 0 : cost);
     if (validateOnly) return;
     void resume() => _resumeUncommittedAction(
@@ -1234,8 +1236,7 @@ final class GameKernel {
         cost - _targetSurcharge(targets),
       );
     }
-    if (!identical(_automaticActor, actor)) _commitActionAllowance(actor);
-    _payMp(actor, cost);
+    _commitPaidAction(actor, cost);
     _rewardTargetFees(targets);
     _beginObservedAction(
       actor,
@@ -1434,7 +1435,7 @@ final class GameKernel {
     final beforeField = cost + surcharge;
     cost = state.capFieldCardCost(actor, beforeField);
     if (identical(_automaticActor, actor)) cost = 0;
-    _checkMp(actor, cost, allowNegative: false);
+    _checkMp(actor, cost, minimum: 0);
     costQuote?.call(actor.noMp ? 0 : cost);
     if (validateOnly) {
       if (!_leadingSelectionAvailable(actor, targets, effects)) {
@@ -1491,8 +1492,7 @@ final class GameKernel {
         fieldDiscount: beforeField - cost,
       );
     }
-    if (!identical(_automaticActor, actor)) _commitActionAllowance(actor);
-    _payMp(actor, cost);
+    _commitPaidAction(actor, cost);
     _rewardTargetFees(targets);
     if (actor.cardLifeCost > 0 &&
         handCards.isNotEmpty &&
@@ -1987,6 +1987,7 @@ final class GameKernel {
     CharacterInstance actor,
     SkillDefinition skill, {
     int? number,
+    List<String> targets = const [],
   }) => _negateSkills(actor)
       ? 0
       : skill.mpCost +
@@ -1999,7 +2000,8 @@ final class GameKernel {
             (!_blocked(actor, (s) => s.blockTraits) &&
                     actor.traits.any((t) => t.definition.waiveSkillSurcharge)
                 ? 0
-                : skill.mpSurcharge);
+                : skill.mpSurcharge) +
+            (targets.isEmpty ? 0 : _targetSurcharge(targets));
 
   SkillInstance _usableSkill(CharacterInstance actor, String id) {
     final skill = actor.skills.where((s) => s.instanceId == id).firstOrNull;
@@ -2040,15 +2042,16 @@ final class GameKernel {
   void _commitSkill(
     CharacterInstance actor,
     SkillInstance skill,
-    List<String> targets,
-  ) {
+    List<String> targets, {
+    int? mpMinimum,
+  }) {
     if (_interactionRulesVersion < 37) {
-      _commitSkillBody(actor, skill, targets);
+      _commitSkillBody(actor, skill, targets, mpMinimum: mpMinimum);
       return;
     }
     _skillCommitDepth++;
     try {
-      _commitSkillBody(actor, skill, targets);
+      _commitSkillBody(actor, skill, targets, mpMinimum: mpMinimum);
     } finally {
       _skillCommitDepth--;
     }
@@ -2057,14 +2060,23 @@ final class GameKernel {
   void _commitSkillBody(
     CharacterInstance actor,
     SkillInstance skill,
-    List<String> targets,
-  ) {
+    List<String> targets, {
+    int? mpMinimum,
+  }) {
     final branchCooldown = skill.definition.cooldownBranches
         .where((b) => _conditionMatches(b.when, actor, actor))
         .firstOrNull
         ?.cooldown;
     var lifeCost = 0;
     if (!_negateSkills(actor)) {
+      // Validate and debit the fee before other costs can lower the MP cap.
+      if (_updatedMpRules) {
+        _payMp(
+          actor,
+          _skillMpCost(actor, skill.definition, targets: targets),
+          minimum: mpMinimum,
+        );
+      }
       final previousLimits = _resourceLimits(actor);
       for (final cost in skill.definition.statCosts.entries) {
         actor.permanentModifiers.update(
@@ -2084,10 +2096,9 @@ final class GameKernel {
           _payMarkCosts(actor, [MarkCost(numericMark, _abilityNumber)]);
         }
       }
-      _payMp(
-        actor,
-        _skillMpCost(actor, skill.definition) + _targetSurcharge(targets),
-      );
+      if (!_updatedMpRules) {
+        _payMp(actor, _skillMpCost(actor, skill.definition, targets: targets));
+      }
       _scoreAbilityFee(actor, skill: skill.definition);
       lifeCost = _skillLifeCost(actor, skill.definition);
       if (lifeCost > 0) {
@@ -4508,6 +4519,8 @@ final class GameKernel {
               target.mp = target.noMp
                   ? 0
                   : actorMp.clamp(_mpFloor(target), target.value(Stat.maxMp));
+              _trackMpChange(actor, actor, actorMp);
+              _trackMpChange(actor, target, targetMp);
               _scoreResourceChange(actor, actor, actor.mp - actorMp);
               _scoreResourceChange(actor, target, target.mp - targetMp);
             }
@@ -4666,13 +4679,8 @@ final class GameKernel {
               _mpFloor(target),
               target.value(Stat.maxMp),
             );
-            _negativeMpCrossed(actor, target, previous);
+            _trackMpChange(actor, target, previous, legacy: true);
             _scoreResourceChange(actor, target, target.mp - previous);
-            if (previous > 0 &&
-                target.mp == 0 &&
-                target.race.regenMode == MpRegenMode.refillAfterExhaustion) {
-              target.refillAfterExhaustionPending = true;
-            }
             _event('mpChanged', {
               'sourceId': actor.instanceId,
               'targetId': target.instanceId,
@@ -5801,7 +5809,9 @@ final class GameKernel {
     if (target.hp > target.value(Stat.maxHp)) {
       target.hp = target.value(Stat.maxHp);
     }
-    target.mp = target.mp.clamp(_mpFloor(target), target.value(Stat.maxMp));
+    final previousMp = target.mp;
+    target.mp = previousMp.clamp(_mpFloor(target), target.value(Stat.maxMp));
+    _trackMpChange(target, target, previousMp);
     _checkLifeThresholds(target);
     if (!_settlingAttack &&
         _damageDepth == 0 &&
@@ -6292,7 +6302,7 @@ final class GameKernel {
           }
         },
         () {
-          if (_checkVictory()) return;
+          if (_checkVictory(roundEnded: true)) return;
           state.roundSeatPosition = 0;
           state.round++;
           if (state.reverseNextRound) {
@@ -6446,6 +6456,7 @@ final class GameKernel {
       _drainTriggers,
       () {
         _preparedSelections.clear();
+        _preparedHandCards.clear();
         _preparedOptions.clear();
         _preparedCardChoices.clear();
         for (final entry in _temporaryReinforcement.entries) {
@@ -6476,13 +6487,15 @@ final class GameKernel {
     }
   }
 
-  bool _checkVictory() {
+  bool _checkVictory({bool roundEnded = false}) {
     if (state.choice != null || _triggerInProgress) return false;
     if (state.finished) return true;
     final alive = state.players.where((p) => p.character.alive).toList();
     final teams = alive.map((p) => p.teamId).toSet();
-    if (teams.length > 1) return false;
-    state.outcome = alive.isEmpty
+    final roundLimitReached =
+        roundEnded && _interactionRulesVersion >= 38 && state.round >= 50;
+    if (teams.length > 1 && !roundLimitReached) return false;
+    state.outcome = teams.length != 1
         ? const GameOutcome(draw: true)
         : GameOutcome(
             winnerTeamId: teams.single,
@@ -6635,17 +6648,20 @@ final class GameKernel {
     CharacterInstance actor,
     bool Function(StatusDefinition) test,
   ) => actor.statuses.any((s) => test(s.definition));
-  void _checkMp(
-    CharacterInstance actor,
-    int cost, {
-    bool allowNegative = true,
-  }) {
+
+  void _checkMp(CharacterInstance actor, int cost, {int? minimum}) {
     if (cost < 0) {
       throw StateError(
         'Invalid MP cost: actor=${actor.instanceId}, cost=$cost',
       );
     }
-    final floor = allowNegative ? _mpFloor(actor) : 0;
+    if (_updatedMpRules &&
+        cost == 0 &&
+        minimum == 0 &&
+        identical(_automaticActor, actor)) {
+      return;
+    }
+    final floor = minimum ?? _mpFloor(actor);
     if (!actor.noMp && actor.mp - floor < cost) {
       throw StateError(
         'Insufficient MP: actor=${actor.instanceId}, '
@@ -6654,15 +6670,11 @@ final class GameKernel {
     }
   }
 
-  void _payMp(CharacterInstance actor, int cost) {
+  void _payMp(CharacterInstance actor, int cost, {int? minimum}) {
+    if (_updatedMpRules) _checkMp(actor, cost, minimum: minimum);
     final previous = actor.mp;
     actor.mp -= actor.noMp ? 0 : cost;
-    _negativeMpCrossed(actor, actor, previous);
-    if (previous > 0 &&
-        actor.mp == 0 &&
-        actor.race.regenMode == MpRegenMode.refillAfterExhaustion) {
-      actor.refillAfterExhaustionPending = true;
-    }
+    _trackMpChange(actor, actor, previous, legacy: true);
     _event('mpSpent', {
       'actorId': actor.instanceId,
       'amount': actor.noMp ? 0 : cost,

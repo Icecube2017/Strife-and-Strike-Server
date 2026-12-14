@@ -186,6 +186,7 @@ extension KernelPreviewProjection on GameKernel {
       'duel': state.duel,
       'blockStatusUntilRound': state.blockStatusUntilRound,
       'interactionRulesVersion': _interactionRulesVersion,
+      if (_updatedMpRules) 'mpRulesVersion': 1,
       'endingAnchorPlayerId': _endingAnchorPlayerId,
       'statusApplicationBlocks': Map<String, int>.of(
         state.statusApplicationBlocks,
@@ -472,6 +473,7 @@ extension KernelPreviewProjection on GameKernel {
     );
     game._interactionRulesVersion =
         snapshot['interactionRulesVersion'] as int? ?? 4;
+    game._updatedMpRules = snapshot['mpRulesVersion'] == 1;
     game._endingAnchorPlayerId = snapshot['endingAnchorPlayerId'] as String?;
     game.state.activeIndex = game.state.players.indexWhere(
       (p) => p.id == snapshot['activePlayerId'],

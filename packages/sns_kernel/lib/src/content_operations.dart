@@ -255,6 +255,7 @@ extension _ContentOperations on GameKernel {
         _mpFloor(action.actor),
         action.actor.value(Stat.maxMp),
       );
+      _trackMpChange(action.actor, action.actor, before);
     }
     _event('actionMpRefunded', {
       'actorId': action.actor.instanceId,

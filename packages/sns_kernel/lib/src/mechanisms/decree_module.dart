@@ -96,6 +96,15 @@ final class DecreeModule {
               throw StateError('Decree usage limit reached');
             }
             host.payMp(actor, host.traitCost(actor, action));
+            final window = action.limitWindow == CounterReset.personalRound
+                ? actor.turnsStarted
+                : host.round;
+            if (trait.activeRound != window) {
+              trait
+                ..activeRound = window
+                ..activeUses = 0;
+            }
+            trait.activeUses++;
             host.applyStatus(
               actor,
               target,

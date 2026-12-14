@@ -55,6 +55,7 @@ extension _ResponseEngine on GameKernel {
       return [];
     }
     final actor = player.character;
+    final availableMp = actor.mp - _responseMpFloor(actor);
     final attack = _interruptibleSkills[pending.id]?.responseAttack;
     final dodge =
         pending.kind == PendingKind.attack &&
@@ -75,9 +76,8 @@ extension _ResponseEngine on GameKernel {
               _effectiveCard(actor, card).definition.response ==
                   (dodge ? CardResponse.dodge : CardResponse.counterDodge) &&
               (actor.noMp ||
-                  (actor.mp - _responseMpFloor(actor) > 0 &&
-                      actor.mp - _responseMpFloor(actor) >=
-                          _responseCardCost(actor, card))) &&
+                  ((_updatedMpRules || availableMp > 0) &&
+                      availableMp >= _responseCardCost(actor, card))) &&
               (actor.cardLifeCost == 0 ||
                   actor.defenseLife ||
                   actor.hp >= actor.cardLifeCost),
@@ -120,7 +120,7 @@ extension _ResponseEngine on GameKernel {
       paidCost,
       cards: true,
     );
-    _payMp(actor, paidCost);
+    _payMp(actor, paidCost, minimum: _responseMpFloor(actor));
     final reinforcement = actor.statuses
         .where((s) => s.definition.reinforceFirstCard)
         .firstOrNull;
@@ -556,7 +556,7 @@ extension _ResponseEngine on GameKernel {
       (reserved ?? 0) +
           _skillMpCost(actor, execution.definition) +
           (_negateSkills(actor) ? 0 : _targetSurcharge(command.targetIds)),
-      allowNegative: reserved == null,
+      minimum: reserved == null ? null : 0,
     );
     final needsDice = execution.definition.effects.any(
       (e) => e is SetDiceResult,
@@ -1064,6 +1064,14 @@ extension _ResponseEngine on GameKernel {
           }
           return;
         }
+        // Responses can move or lock cards chosen before declaration. Check
+        // the whole selection before any effect of the parent action runs.
+        final unavailable =
+            actor.alive &&
+            !pending.cancelled &&
+            _preparedHandCards.isNotEmpty &&
+            !_preparedHandCardsAvailable(actor);
+        if (unavailable) pending.cancelled = true;
         if (actor.alive && !pending.cancelled) {
           if (pending.rerolled) {
             pending
@@ -1112,7 +1120,10 @@ extension _ResponseEngine on GameKernel {
           pending.cancelled || !actor.alive
               ? 'actionCancelled'
               : 'actionResolved',
-          {'actionId': pending.id},
+          {
+            'actionId': pending.id,
+            if (unavailable) 'reason': 'preparedCardUnavailable',
+          },
         );
         _returnAttackCards(pending.id);
         _afterResolution();

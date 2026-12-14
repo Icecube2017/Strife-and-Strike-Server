@@ -1,8 +1,7 @@
 """Build mode-specialised training configs from a shared full-match curriculum.
 
-The engine, observation encoding and candidate scorer are unchanged.  Only the
-episode mix changes: a specialist run keeps the cases of one mode and therefore
-never samples the other modes.  All scenarios stay in the frozen assets, so the
+Each specialist uses state-based hybrid rewards and keeps cases of one mode.
+All scenarios stay in the frozen assets, so the
 same checkpoint can still be evaluated in every mode afterwards.
 
 Run from the repository root, for example:
@@ -12,8 +11,8 @@ Run from the repository root, for example:
         --base-run ai/runs/composable-official-1024-v1.1 \
         --out mode-split/configs --steps 30000
 
-The generated configs are new experiments: train them with ``--warm-start``
-from the shared checkpoint, never with ``--resume``.
+The generated configs are new experiments: train from scratch, or use
+``--warm-start`` with a compatible checkpoint, never ``--resume`` a mixed run.
 """
 from __future__ import annotations
 
@@ -22,6 +21,11 @@ import copy
 import hashlib
 import json
 from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / 'src'))
+from sns_ai.tasks import expand_learner_ids, specialize_config
+from sns_ai.rewards import hybrid_reward, reward_config
 
 
 MODES = ('duel', 'team', 'ffa')
@@ -56,23 +60,9 @@ def filtered(base, mode, steps, name):
         raise ValueError('Base config must be configVersion 1')
     if not base.get('scenarioSet') or not base.get('cases'):
         raise ValueError('Base config requires scenarioSet and training cases')
-    if mode not in MODES:
-        raise ValueError(f'Unknown mode: {mode}')
-    cases = [copy.deepcopy(case) for case in base['cases'] if case.get('mode') == mode]
-    if not cases:
-        raise ValueError(f'Base config has no {mode} cases')
-    if any(case.get('mode') != mode for case in cases):
-        raise ValueError('Mixed modes leaked into the filtered cases')
-    config = copy.deepcopy(base)
-    config['cases'] = cases
+    config = specialize_config(base, mode)
     config['totalDecisionSteps'] = steps
     config['taskName'] = f"{base.get('taskName', 'mode-split')}-{name}"
-    evaluation = config.setdefault('evaluation', {})
-    if evaluation.get('cases'):
-        chosen = [copy.deepcopy(case) for case in evaluation['cases'] if case.get('mode') == mode]
-        if not chosen:
-            raise ValueError(f'Base evaluation has no {mode} cases')
-        evaluation['cases'] = chosen
     return config
 
 
@@ -81,6 +71,11 @@ def balanced_control(base, steps, name):
     if not base.get('cases'):
         raise ValueError('Base config requires training cases')
     config = copy.deepcopy(base)
+    # Compare episode composition under the same new reward contract.
+    reward = config.get('reward', {})
+    config['reward'] = (reward_config({'discount': config.get('gamma', 0.999), **reward})
+                        if reward.get('mode') == 'hybrid' and reward.get('potential', 'state') == 'state'
+                        else hybrid_reward(config.get('gamma', 0.999)))
     config['totalDecisionSteps'] = steps
     config['taskName'] = f"{base.get('taskName', 'mode-split')}-{name}"
     return config
@@ -88,7 +83,10 @@ def balanced_control(base, steps, name):
 
 def prepare(base_path, base_run, out, steps, modes):
     base = read_json(base_path)
-    model, metadata = checkpoint_for(base_run)
+    for section in (base, base['evaluation']):
+        if section.get('cases'):
+            section['cases'] = expand_learner_ids(section['cases'])
+    model, metadata = checkpoint_for(base_run) if base_run else (None, None)
     counts = {mode: sum(case.get('mode') == mode for case in base['cases']) for mode in MODES}
     variants = {}
     for mode in modes:
@@ -109,20 +107,20 @@ def prepare(base_path, base_run, out, steps, modes):
                                  'episodesPerCycle': sum(c.get('weight', 1) for c in control['cases']),
                                  'suggestedRun': f'ai/runs/mode-split/mixed-control-{steps}'}
     manifest = {
-        'modeSplitVersion': 1,
+        'modeSplitVersion': 2,
         'baseConfig': str(base_path),
         'baseConfigSha256': sha256(base_path),
         'scenarioSet': base['scenarioSet'],
-        'baseRun': str(base_run),
-        'baseCheckpoint': str(model),
-        'baseCheckpointSha256': sha256(model),
-        'baseNumTimesteps': metadata['numTimesteps'],
+        'baseRun': str(base_run) if base_run else None,
+        'baseCheckpoint': str(model) if model else None,
+        'baseCheckpointSha256': sha256(model) if model else None,
+        'baseNumTimesteps': metadata['numTimesteps'] if metadata else 0,
         'stepsPerVariant': steps,
         'caseCountsInBase': counts,
         'variants': variants,
         'scenarioCount': len(list((Path(base['scenarioSet'])).glob('*.json'))),
-        'note': ('Each variant starts from the shared checkpoint with --warm-start, '
-                 'so the comparison isolates the episode mix, not the initialization.'),
+        'note': ('Independent state-hybrid experiments and model pools. Train from scratch '
+                 'unless a source-compatible checkpoint is supplied for --warm-start.'),
     }
     write_json(Path(out) / 'manifest.json', manifest)
     return manifest
@@ -181,8 +179,8 @@ def main():
     builder = sub.add_parser('prepare', help='Write per-mode and mixed-control training configs')
     builder.add_argument('--base-config', type=Path, required=True,
                          help='Shared full-match curriculum config, e.g. composable-official.json')
-    builder.add_argument('--base-run', type=Path, required=True,
-                         help='Completed run of the base config; its latest checkpoint is the warm start')
+    builder.add_argument('--base-run', type=Path,
+                         help='Optional compatible run whose latest checkpoint supplies warm-start weights')
     builder.add_argument('--out', type=Path, required=True)
     builder.add_argument('--steps', type=int, default=30000,
                          help='Additional learner decisions per variant (rounded up to a rollout)')

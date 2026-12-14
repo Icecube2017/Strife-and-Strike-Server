@@ -236,6 +236,16 @@ extension _SkillModules on GameKernel {
     UseSkillCommand command,
   ) {
     _checkExecutionCosts(actor, execution);
+    final mpMinimum = command.pendingActionId == null
+        ? null
+        : _responseMpFloor(actor);
+    if (_updatedMpRules && !_negateSkills(actor)) {
+      _checkMp(
+        actor,
+        _skillMpCost(actor, execution.definition, targets: command.targetIds),
+        minimum: mpMinimum,
+      );
+    }
     if (execution.definition.mechanism == SkillMechanism.replayRecord) {
       final record = _ownedRecord(actor, command.recordId);
       _recordingModule.commit(actor.instanceId, record);
@@ -252,7 +262,7 @@ extension _SkillModules on GameKernel {
       );
       owned.revealed = true;
       state.publicSkillHistory[owned.definition.id] = owned.definition;
-      _commitSkill(actor, execution, command.targetIds);
+      _commitSkill(actor, execution, command.targetIds, mpMinimum: mpMinimum);
       owned.cooldown = execution.cooldown;
       owned.cooldownAnchor = execution.cooldownAnchor;
       owned.uses++;
@@ -265,7 +275,7 @@ extension _SkillModules on GameKernel {
         'cooldown': owned.cooldown,
       });
     } else {
-      _commitSkill(actor, owned, command.targetIds);
+      _commitSkill(actor, owned, command.targetIds, mpMinimum: mpMinimum);
     }
   }
 

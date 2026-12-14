@@ -347,7 +347,7 @@ extension _AbilityFlow on GameKernel {
       if (effect is ChooseCards) {
         if (_previewMode) throw const PreviewBoundary('hiddenHandChoice');
         context(() {
-          final prepared = _preparedHandCards.remove(effect);
+          final prepared = _preparedHandCards[effect];
           void commit(List<CardInstance> cards) {
             context(() {
               if (effect.bind != null) {
@@ -362,8 +362,9 @@ extension _AbilityFlow on GameKernel {
             next();
           }
 
-          if (prepared != null) {
-            commit(prepared);
+          if (prepared != null && prepared.actor == actor) {
+            _preparedHandCards.remove(effect);
+            commit(prepared.cards);
           } else {
             _openHandChoice(actor, selected, effect, commit);
           }

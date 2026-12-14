@@ -22,24 +22,459 @@
   ],
   "characters": [
     {
+      "wikiId": "character_aatin",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_an_shanding",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
       "wikiId": "character_andrenin",
-      "name": "安德宁",
-      "coverage": "restrictedScenarios"
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_antithesis",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_apophis",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_asteron",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_bai_xie",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_beryl",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
     },
     {
       "wikiId": "character_chinro",
-      "name": "茵竹",
-      "coverage": "restrictedScenarios"
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_cimme",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_clouddamp",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_darkstar",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_daybreak",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_defen_5",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_dimpsy",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_dr_min",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_ember",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_ember_blade",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_engine_4",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_enkan",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_ennoia",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_eris_make",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
     },
     {
       "wikiId": "character_fan_qiu",
-      "name": "樊求",
-      "coverage": "restrictedScenarios"
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_fang_han",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_flowwind",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_froth",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_fu_ying",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_gao_miao",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_gentou",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_jiang_daqiao",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_k97",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_karak",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_kiyu",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_lan_wence",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_lan_wenxi",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_lancelot",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_lei_gang",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_lin_aixue",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_long_yuche",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_lor",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_lu_feng",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_mina",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_mondrian",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_moonseek",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_mr_nice",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
     },
     {
       "wikiId": "character_neko",
-      "name": "妮卡欧",
-      "coverage": "restrictedScenarios"
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_nepst",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_normal_12",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_nyxumbra",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_ophelia",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_othello",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_phantos",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_pi_123",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_pigeon",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_protoco_1",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_quetzalcoatl",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_ran_xu",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_refre_3",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_seiwaku",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_shen_fengyu",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_shen_shuhua",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_shigure",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_si_ku",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_starcondon",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_starduster",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_steelshell",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_stonehoof",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_sumoggu",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_sweven",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_tang_jingyan",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_tang_yade",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_ting_xinyu",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_tower_guardian",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_trifolawn",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_tu_yu",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_turbach",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_tussiu",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_valedictus",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_viento",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_vivace",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_windflutter",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_yan_ruoqing",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_ye",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_yu_mengde",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_yukimura",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_yun",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_zephyr",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_zhu_yanhuang",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_zhu_yecheng",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "character_zhu_yeming",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
+    },
+    {
+      "wikiId": "practice",
+      "coverage": "evaluatedOffline",
+      "strengthCertified": false
     }
   ],
   "cards": "productionDefaultDeck201Cards",
@@ -180,8 +615,8 @@
   "releaseGates": "ai/configs/release-gates.json",
   "strengthCertified": false,
   "currentModel": {
-    "model": "D:\\FlutterProjects\\Strife-and-Strike-Server\\ai\\runs\\composable-official-1024-v1.1\\checkpoints\\step-000100352\\model.zip",
-    "modelSha256": "fa221b95f7896fd41b0137057b99de59d372b769d15ad4851bcb39ddb6c1b391",
+    "model": "D:\\FlutterProjects\\Strife-and-Strike-Server\\ai\\runs\\mappo-official-v1\\checkpoints\\step-001000448\\model.zip",
+    "modelSha256": "abb94f51e7de3df46e9926b03d43f25255fcde59618f1c4ded624621ce51cf7f",
     "trainedModelAvailable": true,
     "validationOnly": false,
     "strengthCertified": false,
@@ -193,9 +628,10 @@
       "candidateFeatureSchema": 4,
       "policyArchitecture": "shared-candidate-scorer-v2",
       "candidateCapacity": 1024,
-      "encoderManifestSha256": "e1a44ab271c86ffa6380bbec6da432690923811fd3f8a3c2cf86830bf3ae92c0"
+      "encoderManifestSha256": "38fedb5518ffbd67421f54201dd4cc8043fd2d4601af7149cdec388d8fcfb3a5"
     },
-    "report": "D:\\FlutterProjects\\Strife-and-Strike-Server\\ai\\runs\\composable-official-1024-v1.1\\evaluations\\step-000100352.json",
-    "reportSha256": "cbe2ae5cebc525bd4f55f0a04e7555b55a99bedf21c305dbbf250851f28dc8d8"
-  }
+    "report": "D:\\FlutterProjects\\Strife-and-Strike-Server\\ai\\runs\\mappo-official-v1\\evaluations\\step-001000448.json",
+    "reportSha256": "6dda79731ba93b650067033dc21328cf7165a035cb010680af3db0b2a4456d34"
+  },
+  "releaseAcceptance": "ai\\reports\\acceptance-team.json"
 }

@@ -46,7 +46,7 @@ def check_seeds(seeds, metadata, acceptance_seeds):
 
 
 def select_cases(catalog, training_cases, training_characters, profiles, count=20):
-    """Equal complexity quartiles, rare semantic coverage and balanced seats."""
+    """Balanced complexity quartiles, rare semantic coverage and balanced seats."""
     cases = resolve_cases(catalog, training_cases, unique=True)
     eligible = {}
     trained = set(training_characters)
@@ -57,18 +57,25 @@ def select_cases(catalog, training_cases, training_characters, profiles, count=2
     eligible = {cid: rows for cid, rows in eligible.items()
                 if all({r['seat'] for r in rows if r['mode'] == mode} == set(range(seats))
                        for mode, seats in SEATS.items())}
-    if count < 4 or count % 4 or len(eligible) < count:
-        raise ValueError('Insufficient eligible characters; count must be a multiple of four (default 20)')
+    if type(count) is not int or count < 1:
+        raise ValueError('Character count must be a positive integer')
+    if len(eligible) < count:
+        raise ValueError(f'Insufficient eligible characters: requested {count}, found {len(eligible)}')
     ordered = sorted(eligible, key=lambda cid: (profiles[cid]['score'], cid))
     strata = [ordered[len(ordered) * i // 4:len(ordered) * (i + 1) // 4] for i in range(4)]
     frequency = Counter(c for cid in ordered for c in profiles[cid]['concepts'])
     covered, selected = set(), []
-    for i in range(count):
-        pool = [cid for cid in strata[i % 4] if cid not in selected]
-        chosen = min(pool, key=lambda cid: (
-            -sum(1 / frequency[c] for c in sorted(set(profiles[cid]['concepts']) - covered)), cid))
-        selected.append(chosen)
-        covered.update(profiles[chosen]['concepts'])
+    while len(selected) < count:
+        for stratum in strata:
+            pool = [cid for cid in stratum if cid not in selected]
+            if not pool:
+                continue
+            chosen = min(pool, key=lambda cid: (
+                -sum(1 / frequency[c] for c in sorted(set(profiles[cid]['concepts']) - covered)), cid))
+            selected.append(chosen)
+            covered.update(profiles[chosen]['concepts'])
+            if len(selected) == count:
+                break
     result = []
     for mode in MODES:
         # Break the association between complexity quartile and seat number.
@@ -79,7 +86,7 @@ def select_cases(catalog, training_cases, training_characters, profiles, count=2
                     'selectedProfiles': {cid: profiles[cid] for cid in selected},
                     'coveredConcepts': sorted(covered),
                     'uncoveredConcepts': sorted(set(frequency) - covered),
-                    'selection': 'equal complexity quartiles; inverse-frequency semantic coverage; balanced seats'}
+                    'selection': 'balanced complexity quartiles; inverse-frequency semantic coverage; balanced seats'}
 
 
 def stage_settings(suite, stage):
@@ -91,8 +98,10 @@ def stage_settings(suite, stage):
 
 
 def broad_schedule(catalog, training_cases, training_characters, profiles):
-    """Cover every trained character five times per mode over twenty seed clusters."""
+    """Cover every trained character five times per mode over up to twenty seed clusters."""
     trained = set(training_characters)
+    if not trained:
+        raise ValueError('Screening requires at least one training character')
     eligible = [c for c in resolve_cases(catalog, training_cases, unique=True)
                 if c['split'] == 'train' and c['characterId'] in trained
                 and set(catalog[c['scenarioId']]['characters'].values()) <= trained]
@@ -108,8 +117,6 @@ def broad_schedule(catalog, training_cases, training_characters, profiles):
                 if len(group) < 2:
                     raise ValueError(f'Need two training-only variants for every seat: {cid}/{mode}/{seat}')
                 group.sort(key=lambda c: c['scenarioId'])
-    if not trained or len(trained) % 4:
-        raise ValueError('Balanced 20-seed coverage requires a nonempty multiple of four characters')
     schedule = []
     for mode, seats in SEATS.items():
         ordered = sorted(trained, key=lambda cid: fingerprint([mode, cid]))
@@ -118,10 +125,13 @@ def broad_schedule(catalog, training_cases, training_characters, profiles):
                 seat = (index + visit) % seats
                 group = choices[cid, mode, seat]
                 case = group[(visit // seats) % len(group)]
+                # Five offsets cover every seed once per four characters;
+                # remaining characters add at most one visit per seed/mode.
                 schedule.append({'scenarioId': case['scenarioId'], 'learnerId': case['learnerId'],
                                  'seed': STAGE_SEEDS['screen'][(index + 4 * visit) % 20]})
-    # Preserve the inexpensive 20-character startup probe, not a strength estimate.
-    smoke_cases, _ = select_cases(catalog, training_cases, training_characters, profiles)
+    # Keep the startup probe bounded to twenty characters.
+    smoke_cases, _ = select_cases(catalog, training_cases, training_characters, profiles,
+                                 count=min(20, len(trained)))
     smoke = [{'scenarioId': c['scenarioId'], 'learnerId': c['learnerId'],
               'seed': STAGE_SEEDS['smoke'][0]} for c in smoke_cases]
     extension = [{**row, 'seed': STAGE_SEEDS['extension'][STAGE_SEEDS['screen'].index(row['seed'])]}
@@ -131,10 +141,13 @@ def broad_schedule(catalog, training_cases, training_characters, profiles):
     cases = sorted((c for c in eligible if (c['scenarioId'], c['learnerId']) in used),
                    key=lambda c: (c['scenarioId'], c['learnerId']))
     concepts = sorted({concept for cid in trained for concept in profiles[cid]['concepts']})
+    seed_counts = Counter(row['seed'] for row in schedule)
     selection = {'characters': sorted(trained), 'smokeCharacters': sorted({c['characterId'] for c in smoke_cases}),
                  'selectedProfiles': {cid: profiles[cid] for cid in sorted(trained)},
                  'coveredConcepts': concepts, 'uncoveredConcepts': [],
-                 'visitsPerCharacterMode': 5, 'charactersPerSeedMode': len(trained) // 4,
+                 'visitsPerCharacterMode': 5, 'charactersPerSeedMode': len(trained) * 5 / len(seed_counts),
+                 'charactersPerSeedModeRange': [min(seed_counts.values()) // len(MODES),
+                                               max(seed_counts.values()) // len(MODES)],
                  'selection': 'all training characters; balanced sparse seed assignment; rotating seats and variants'}
     return cases, selection, schedules
 
@@ -156,7 +169,7 @@ def load_suite(directory, root):
 def prepare(root, run, out):
     if out.exists():
         raise ValueError('Suite directory already exists; reuse it or choose a new path')
-    manifest = verify_source(root, run, allow_workflow_changes=True)
+    manifest = verify_source(root, run, allow_workflow_changes=True, for_evaluation=True)
     content = read_json(run / 'assets/content.json')
     catalog = scenario_catalog(run / 'assets/scenarios', content)
     semantics = RuleSemantics(content)
@@ -176,8 +189,13 @@ def prepare(root, run, out):
                 'maximumLearnerSteps': config['evaluation']['maximumLearnerSteps'],
                 'maximumKernelDecisions': config['maximumKernelDecisions'], 'decisionPolicy': DECISION_POLICY_ID,
                 'screeningRuntimeSha256': fingerprint(runtime)}
+    # Fewer than four characters cannot fill all twenty seeds in five visits.
+    stage_seeds = {}
+    for stage, seeds in STAGE_SEEDS.items():
+        used_seeds = {row['seed'] for row in schedules[stage]}
+        stage_seeds[stage] = [seed for seed in seeds if seed in used_seeds]
     suite = {'screeningSuiteVersion': 2, 'settings': settings, 'stageSchedules': schedules,
-             'stageSeeds': STAGE_SEEDS, 'selection': selection, 'policy': POLICY,
+             'stageSeeds': stage_seeds, 'selection': selection, 'policy': POLICY,
              'sourceRun': str(run), 'contentSha256': fingerprint(content), 'runtime': runtime,
              'scenarioSha256': {sid: fingerprint(read_json(run / 'assets/scenarios' / (sid + '.json')))
                                 for sid in sorted({c['scenarioId'] for c in cases})}}
@@ -191,7 +209,7 @@ def prepare(root, run, out):
 
 def validate_bundle(root, model, suite):
     model, run, metadata = bundle_paths(model)
-    manifest = verify_source(root, run, allow_workflow_changes=True)
+    manifest = verify_source(root, run, allow_workflow_changes=True, for_evaluation=True)
     content = read_json(run / 'assets/content.json')
     if fingerprint(content) != suite['contentSha256']:
         raise ValueError('Model content differs from screening suite')

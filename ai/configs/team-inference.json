@@ -1,0 +1,11 @@
+{
+  "suiteVersion": 1,
+  "seeds": [22000001, 22000002],
+  "opponents": ["rules", "random"],
+  "teammates": ["rules", "random"],
+  "deterministic": false,
+  "maximumLearnerSteps": 100000,
+  "cases": [
+    {"scenarioId": "official-train-character_an_shanding-team-1-0", "learnerId": "b"}
+  ]
+}

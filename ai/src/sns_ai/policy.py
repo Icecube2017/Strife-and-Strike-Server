@@ -1,13 +1,16 @@
-"""Maskable PPO with one score(state, candidate) network for every action."""
+"""Shared masked actor with a local PPO critic or an independent MAPPO critic."""
 from __future__ import annotations
 
 import numpy as np
 import torch
 from torch import nn
-from stable_baselines3.common.torch_layers import BaseFeaturesExtractor
+from stable_baselines3.common.torch_layers import BaseFeaturesExtractor, create_mlp
 from sb3_contrib.common.maskable.policies import MaskableActorCriticPolicy
 
 from .compact import INDEX, SEMANTICS, collate_observations, compact_observation
+
+
+CRITIC_HANDS = '_critic_hands'
 
 
 class TreeEncoder(nn.Module):
@@ -135,9 +138,94 @@ class StateFeatures(BaseFeaturesExtractor):
 class SharedCandidatePolicy(MaskableActorCriticPolicy):
     architecture = 'shared-candidate-scorer-v2'
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, critic_card_count=0, **kwargs):
+        self.critic_card_count = critic_card_count
         kwargs['features_extractor_class'] = StateFeatures
         super().__init__(*args, **kwargs)
+        self._inference_cache = None
+        self.inference_counts = dict(fastPath=0, cacheHits=0, cacheMisses=0)
+
+    def _get_constructor_parameters(self):
+        # Standalone opponent snapshots must rebuild the same value network.
+        return {**super()._get_constructor_parameters(), 'critic_card_count': self.critic_card_count}
+
+    def train(self, mode=True):
+        if mode:
+            self._inference_cache = None
+        return super().train(mode)
+
+    @torch.no_grad()
+    def _static_tables(self):
+        # Only infer_action uses these detached tables. Never retain decisions,
+        # player observations or autograd graphs across calls.
+        trees = self.features_extractor.trees
+        layer = self.candidate_trees[0]
+        signature = tuple((id(t), t._version, t.device, t.dtype)
+                          for t in (*trees.parameters(), trees.nodes, layer.weight))
+        cached = self._inference_cache
+        if cached is not None and cached[0] == signature:
+            self.inference_counts['cacheHits'] += 1
+            return cached[1:]
+        self.inference_counts['cacheMisses'] += 1
+        ids = torch.arange(trees.scale, device=trees.nodes.device)
+        table = torch.cat([trees(chunk) for chunk in ids.split(64)])
+        # Bound persistent projection storage to 8 MiB even with a large catalog.
+        slots = (8 << 20) // (table.numel() * table.element_size())
+        weights = layer.weight.reshape(layer.out_features, -1, 32).permute(1, 2, 0)
+        projected = torch.einsum('rd,sdo->sro', table, weights[:slots]).contiguous()
+        self._inference_cache = (signature, table, projected)
+        return table, projected
+
+    def predict(self, observation, state=None, episode_start=None, deterministic=False, action_masks=None):
+        if isinstance(observation, dict) and np.ndim(observation['action_mask']) == 1:
+            action = self.infer_action(observation, action_masks, deterministic=deterministic)
+            return np.asarray(action, dtype=np.int64), state
+        return super().predict(observation, state, episode_start, deterministic, action_masks=action_masks)
+
+    @torch.no_grad()
+    def infer_action(self, observation, mask, *, deterministic, rng=None):
+        """One seat, full action indices. NumPy streams belong to non-learner seats."""
+        if self.training:
+            self.set_training_mode(False)
+        legal = (np.ones(self.action_space.n, dtype=bool) if mask is None else
+                 np.asarray(mask, dtype=bool).reshape(self.action_space.n).copy())
+        local = np.asarray(observation['action_mask'], dtype=bool)
+        if INDEX in observation:
+            indices = np.asarray(observation[INDEX])
+            if (indices.shape != local.shape or not np.issubdtype(indices.dtype, np.integer) or np.any(indices < 0)
+                    or np.any(indices >= legal.size) or np.unique(indices).size != indices.size):
+                raise ValueError('Invalid compact action indices')
+            full = np.zeros_like(legal)
+            full[indices] = local
+            local = full
+        if local.shape != legal.shape:
+            raise ValueError('Invalid inference mask shape')
+        legal &= local
+        choices = np.flatnonzero(legal)
+        if not len(choices):
+            raise ValueError('No legal action for inference')
+        if len(choices) == 1:
+            self.inference_counts['fastPath'] += 1
+            # Preserve the next stochastic decision, including Torch's full-width draw.
+            if not deterministic:
+                if rng is None:
+                    torch.multinomial(torch.as_tensor(legal[None], device=self.device, dtype=torch.float32), 1)
+                else:
+                    rng.random()
+            return int(choices[0])
+        # A single compact row needs no copying, trimming or batch padding.
+        if INDEX in observation:
+            obs = {k: torch.as_tensor(v, device=self.device).unsqueeze(0) for k, v in observation.items()}
+        else:
+            obs, _ = self.obs_to_tensor(observation)
+        scores, _ = self._candidate_scores_and_features(obs, legal, self._static_tables())
+        dist = self.action_dist.proba_distribution(action_logits=scores)
+        dist.apply_masking(legal[None])
+        if rng is None or deterministic:
+            return int(dist.get_actions(deterministic=deterministic).item())
+        probabilities = dist.distribution.probs[0].cpu().numpy().astype(np.float64)
+        probabilities[~legal] = 0
+        return int(rng.choice(legal.size, p=probabilities / probabilities.sum()))
 
     def obs_to_tensor(self, observation):
         if isinstance(observation, list) or (isinstance(observation, dict) and INDEX in observation):
@@ -151,9 +239,19 @@ class SharedCandidatePolicy(MaskableActorCriticPolicy):
         return super().obs_to_tensor(observation)
 
     def predict_values(self, obs):
+        return self._values(obs)
+
+    def _values(self, obs, features=None):
+        if self.critic_card_count:
+            if CRITIC_HANDS not in obs:
+                raise ValueError('MAPPO value estimation requires training-only hand counts')
+            state = torch.cat((obs['global'], obs['players'].flatten(1),
+                               obs[CRITIC_HANDS].flatten(1)), dim=1)
+            return self.value_net(state.float())
         # Extra transport keys and variable candidate shapes are intentionally
         # outside the dense Gym space; the state encoder reads only state keys.
-        features = self.features_extractor(obs)
+        if features is None:
+            features = self.features_extractor(obs)
         return self.value_net(self.mlp_extractor.forward_critic(features))
 
     def _local_mask(self, obs, action_masks=None):
@@ -186,16 +284,24 @@ class SharedCandidatePolicy(MaskableActorCriticPolicy):
         width += 32
         self.action_net = nn.Sequential(
             nn.Linear(self.mlp_extractor.latent_dim_pi + width, 128), nn.Tanh(), nn.Linear(128, 1))
+        if self.critic_card_count:
+            players, fields = self.observation_space['players'].shape
+            width = self.observation_space['global'].shape[0] + players * (fields + self.critic_card_count)
+            layers = self.net_arch['vf'] if isinstance(self.net_arch, dict) else self.net_arch
+            self.mlp_extractor.value_net = nn.Identity()
+            self.value_net = nn.Sequential(*create_mlp(width, 1, layers, self.activation_fn))
         self.optimizer = self.optimizer_class(self.parameters(), lr=lr_schedule(1), **self.optimizer_kwargs)
 
     def candidate_scores(self, obs, action_masks=None):
         scores, _ = self._candidate_scores_and_features(obs, action_masks)
         return scores
 
-    def _candidate_scores_and_features(self, obs, action_masks=None):
+    def _candidate_scores_and_features(self, obs, action_masks=None, tables=None):
+        if CRITIC_HANDS in obs:
+            obs = {key: value for key, value in obs.items() if key != CRITIC_HANDS}
         mask = self._local_mask(obs, action_masks)
         batch, index = mask.nonzero(as_tuple=True)
-        table = self.features_extractor.rule_table(obs, candidate_mask=mask)
+        table, projected = (self.features_extractor.rule_table(obs, candidate_mask=mask), None) if tables is None else tables
         features = self.features_extractor(obs, rule_table=table)
         state = self.mlp_extractor.forward_actor(features)
         # Gather before feature construction: capacity remains unchanged, but
@@ -213,7 +319,7 @@ class SharedCandidatePolicy(MaskableActorCriticPolicy):
             dynamic = torch.cat((dynamic, semantic.clamp(-1, 1)), dim=-1)
         candidates = torch.cat((dynamic, obs['candidate_resources'][batch, index].float().flatten(1)), dim=-1)
         rules = self.candidate_rule_features(
-            obs['candidate_rule_refs'][batch, index].unsqueeze(0), table).squeeze(0)
+            obs['candidate_rule_refs'][batch, index].unsqueeze(0), table, projected).squeeze(0)
         candidates = torch.cat((candidates, rules), dim=-1)
         scores = self.action_net(torch.cat((state[batch], candidates), dim=-1)).squeeze(-1)
         # Scatter is differentiable and preserves engine action indices, even
@@ -223,7 +329,7 @@ class SharedCandidatePolicy(MaskableActorCriticPolicy):
         scores = scores.new_zeros((mask.shape[0], self.action_space.n)).index_put((batch, actions), scores)
         return scores, features
 
-    def candidate_rule_features(self, tokens, table):
+    def candidate_rule_features(self, tokens, table, projected=None):
         # Equivalent to Linear(flatten(ordered rule embeddings)), with the
         # projection moved before lookup. A batch of 128 x 1024 candidates with
         # 258 rule slots would otherwise materialize >4 GiB of embeddings.
@@ -231,7 +337,8 @@ class SharedCandidatePolicy(MaskableActorCriticPolicy):
         batch, count, slots = ids.shape
         layer = self.candidate_trees[0]
         weights = layer.weight.reshape(layer.out_features, -1, 32).permute(1, 2, 0)[:slots]
-        projected = torch.einsum('rd,sdo->sro', table, weights)
+        if projected is None or projected.shape[0] < slots:
+            projected = torch.einsum('rd,sdo->sro', table, weights)
         active = ids.nonzero(as_tuple=False)
         values = projected[active[:, 2], ids[active[:, 0], active[:, 1], active[:, 2]]]
         result = table.new_zeros(batch * count, layer.out_features)
@@ -252,12 +359,10 @@ class SharedCandidatePolicy(MaskableActorCriticPolicy):
     def forward(self, obs, deterministic=False, action_masks=None):
         distribution, features = self._get_distribution_and_features(obs, action_masks)
         actions = distribution.get_actions(deterministic=deterministic)
-        # Reuse this call's state and rule encodings for both heads. Keep the
-        # shared graph intact so actor and critic gradients reach the encoder.
-        values = self.value_net(self.mlp_extractor.forward_critic(features))
+        values = self._values(obs, features)
         return actions, values, distribution.log_prob(actions)
 
     def evaluate_actions(self, obs, actions, action_masks=None):
         distribution, features = self._get_distribution_and_features(obs, action_masks)
-        values = self.value_net(self.mlp_extractor.forward_critic(features))
+        values = self._values(obs, features)
         return values, distribution.log_prob(actions), distribution.entropy()

@@ -5,7 +5,7 @@ import 'package:sns_kernel/src/state.dart';
 abstract interface class TurnSaveHost implements MechanismChoiceHost {
   bool isActivePlayer(CharacterInstance actor);
   String nextId(String prefix);
-  int mpFloor(CharacterInstance actor);
+  void restoreMp(CharacterInstance actor, int mp);
   StatusInstance copyStatus(StatusInstance status, {bool restoring});
   void draw(CharacterInstance actor, int count);
   void discardCard(CharacterInstance actor, CardInstance card);
@@ -91,7 +91,7 @@ final class TurnSaveModule {
     }
     actor.hp = save.hp.clamp(1, actor.value(Stat.maxHp));
     if (rule.restoreMp) {
-      actor.mp = save.mp.clamp(host.mpFloor(actor), actor.value(Stat.maxMp));
+      host.restoreMp(actor, save.mp);
     }
     if (rule.restoreCooldowns) {
       for (final skill in actor.skills) {

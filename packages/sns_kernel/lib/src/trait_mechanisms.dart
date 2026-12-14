@@ -91,9 +91,7 @@ extension _TraitMechanisms on GameKernel {
     final preparedOptions = _preparedOptions.toList();
     final preparedCards = _preparedCardChoices.toList();
     final records = Map<String, RecordedAction>.of(_recordingModule.committed);
-    final handChoices = Map<ChooseCards, List<CardInstance>>.of(
-      _preparedHandCards,
-    );
+    final handChoices = Map.of(_preparedHandCards);
     final generatedChoices =
         Map<GenerateChosenCard, (CardDefinition, String?)>.of(
           _preparedGeneratedCards,

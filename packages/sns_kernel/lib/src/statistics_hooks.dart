@@ -777,9 +777,7 @@ extension _StatisticsHooks on GameKernel {
     final race = actor.race;
     int wanted;
     if (race.regenMode == MpRegenMode.refillAfterExhaustion) {
-      wanted = actor.refillAfterExhaustionPending
-          ? actor.value(Stat.maxMp) - actor.mp
-          : 0;
+      wanted = _mpRefillPending(actor) ? actor.value(Stat.maxMp) - actor.mp : 0;
     } else {
       if (race.regenInterval <= 0 ||
           actor.regenProgress + 1 < race.regenInterval) {

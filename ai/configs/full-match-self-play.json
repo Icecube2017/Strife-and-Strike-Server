@@ -190,6 +190,8 @@
     "scoreScale": 10
   },
   "selfPlay": {
+    "teammatePool": {"maxSnapshots": 4, "snapshotEveryUpdates": 5},
+    "opponentPool": {"maxSnapshots": 8, "snapshotEveryUpdates": 10},
     "snapshotEveryUpdates": 10,
     "maxSnapshots": 8,
     "rulesProbability": 0.2,

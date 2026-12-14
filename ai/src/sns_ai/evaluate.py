@@ -30,11 +30,11 @@ def summarize(rows, expected_seats=None):
     completed = [r for r in rows if r["terminated"] and not r["truncated"]]
     groups = {}
     for row in rows:
-        groups.setdefault((row["opponent"], row["scenarioId"], row["seed"]), []).append(row)
+        groups.setdefault((row["opponent"], row.get("teammate"), row["scenarioId"], row["seed"]), []).append(row)
     paired = [sum(r["reward"] for r in group) / len(group) for group in groups.values()
               if len(group) == 2 and {r['learnerId'] for r in group} == {'a', 'b'}
               and all(r["terminated"] and not r["truncated"] for r in group)]
-    seat_groups = [group for (_, scenario, _), group in groups.items()
+    seat_groups = [group for (_, _, scenario, _), group in groups.items()
         if expected_seats and len(group) == len(expected_seats[scenario])
         and {r['learnerId'] for r in group} == set(expected_seats[scenario])
         and all(r['terminated'] and not r['truncated'] for r in group)]
@@ -126,7 +126,16 @@ class EvaluationProgress:
     def __init__(self, path, identity, settings, *, resume=False):
         self.path = Path(path)
         self.episodes_path = self.path.with_suffix('.episodes.jsonl')
-        self.contract = {'evaluationProgressVersion': 2, 'identity': identity, 'settings': settings}
+        # Large sparse acceptance plans are already frozen in the manifest.
+        # Bind the whole resolved plan without rewriting it on every episode.
+        if settings.get('purpose') == 'independentAcceptance':
+            from .screening import fingerprint
+            contract_settings = {'acceptanceSuiteId': settings['acceptanceSuiteId'],
+                                 'acceptanceStage': settings['acceptanceStage'],
+                                 'settingsSha256': fingerprint(settings)}
+        else:
+            contract_settings = settings
+        self.contract = {'evaluationProgressVersion': 2, 'identity': identity, 'settings': contract_settings}
         expected = {self.key(row) for _, row in evaluation_tasks(settings)}
         self.expected_episodes = len(expected)
         self.rows = []
@@ -181,7 +190,7 @@ class EvaluationProgress:
 
     @staticmethod
     def key(row):
-        return row['opponent'], row['scenarioId'], row['learnerId'], row['seed']
+        return row['opponent'], row['scenarioId'], row['learnerId'], row['seed'], row.get('teammate')
 
     @property
     def elapsed_seconds(self):
@@ -236,36 +245,58 @@ class _EvaluationRunner:
     def episode(self, task):
         case_index, context = task
         opponent = context['opponent']
-        if self.env is None or self.opponent != opponent:
+        teammate = context.get('teammate')
+        sampling = self.settings.get('sampleSeats', False)
+        driver = 'roles' if teammate or sampling else opponent
+        if self.env is None or self.opponent != driver:
             self.close()
             config = self.config
             options = {'opponent': opponent,
                        'compact_observations': hasattr(self.model.observation_space, 'candidate_summaries')}
-            if opponent == 'snapshot':
+            if driver in ('roles', 'snapshot'):
                 config = {**config, 'selfPlay': {**config.get('selfPlay', {}),
                                                 'deterministic': self.settings['deterministic']}}
+            if driver == 'roles':
+                if 'shared' in self.settings.get('teammates', []):
+                    options['shared_policy'] = self.model.policy
+                options['role_checkpoints'] = {'opponent': self.opponent_path,
+                    'teammate': self.settings.get('teammateModel', {}).get('path')}
+            elif opponent == 'snapshot':
                 options['opponent_checkpoint'] = self.opponent_path
             self.env = environment(self.root, self.run, config, **options)
             if self.on_environment is not None:
                 self.on_environment(self.env)
             check_contract(self.env, self.metadata)
-            self.opponent = opponent
+            self.opponent = driver
         env = self.env
         env.learner_id = context['learnerId']
         # Keep the original suite index, regardless of dispatch/completion order.
         torch.manual_seed(context['seed'] + case_index * 100003)
-        obs, info = env.reset(seed=context['seed'], options={'scenario_id': context['scenarioId']})
+        reset = {'scenario_id': context['scenarioId']}
+        if sampling:
+            reset.update(seatPools=self.settings['seatPools'], teamIds=context['teamIds'])
+        elif teammate:
+            reset['rolePolicies'] = {'teammate': teammate, 'opponent': opponent}
+        obs, info = env.reset(seed=context['seed'], options=reset)
+        policy = getattr(self.model, 'policy', None)
+        counters = getattr(policy, 'inference_counts', {})
+        learner_fast = 0
         reward, terminated, truncated = info['reset_reward'], info['terminated'], info['truncated']
         total_return, steps = reward, 0
         while not (terminated or truncated):
+            before = counters.get('fastPath', 0)
             action, _ = self.model.predict(obs, deterministic=self.settings['deterministic'],
                                            action_masks=env.action_masks())
+            # env.step may call this same actor for teammates.
+            learner_fast += counters.get('fastPath', 0) - before
             obs, reward, terminated, truncated, info = env.step(int(action))
             total_return += reward
             steps += 1
         return {**context, 'reward': outcome_reward(env.frame, env.learner_id),
                 'terminated': terminated, 'truncated': truncated, 'reason': info['reason'],
                 'learnerSteps': steps, 'trainingReturn': total_return,
+                **({'learnerFastPath': learner_fast} if counters else {}),
+                **{k: info[k] for k in ('roleSteps', 'roleFastPath', 'seatPolicies') if k in info},
                 'ratingPotential': env.rating_potential, 'outcome': info['outcome'],
                 'gameMetrics': info['metrics'].get('evaluation'), 'decisionTrace': env.decision_trace,
                 'targetCounts': {target: sum(target in d['targets'] for d in env.decision_trace)
@@ -403,40 +434,108 @@ def _parallel_events(model, runner_args, tasks, workers, threads):
         _close_evaluation_workers(processes, owned)
 
 
+def _resolve_role_models(root, run, metadata, settings, opponent_checkpoint, teammate_checkpoint):
+    """Validate every frozen policy before scheduling games and journal its identity."""
+    sampling = settings.get('sampleSeats', False)
+    if type(sampling) is not bool:
+        raise ValueError('sampleSeats must be boolean')
+    settings.pop('seatPools', None)
+    if sampling:
+        settings['seatPools'] = {}
+    opponent_path = None
+    for role, checkpoint in (('opponent', opponent_checkpoint), ('teammate', teammate_checkpoint)):
+        settings.pop(role + 'Model', None)
+        checkpoints = [] if checkpoint is None else checkpoint
+        if not isinstance(checkpoints, (list, tuple)):
+            checkpoints = [checkpoint]
+        if len(checkpoints) > 1 and not sampling:
+            raise ValueError('Multiple checkpoints per role require --sample-seats')
+        policies = settings.get(role + 's', [])
+        if not isinstance(policies, list):
+            raise ValueError(f'Expected a list of {role} policies')
+        if 'snapshot' in policies and not checkpoints:
+            raise ValueError(f'Snapshot {role} requires --{role}-model')
+        models = []
+        for item in checkpoints:
+            path, other_run, other_meta = bundle_paths(item)
+            verify_source(root, other_run, allow_workflow_changes=True, for_evaluation=True)
+            if any(other_meta[k] != metadata[k] for k in ('encoder', 'registry')):
+                raise ValueError(f'{role} model encoder or registry differs')
+            if read_json(other_run / 'assets/content.json') != read_json(run / 'assets/content.json'):
+                raise ValueError(f'{role} model content differs')
+            models.append({'path': str(path), 'sha256': other_meta['modelSha256']})
+        if models:
+            if len({m['sha256'] for m in models}) != len(models):
+                raise ValueError(f'Duplicate {role} checkpoint')
+            if 'snapshot' not in policies:
+                policies.append('snapshot')
+            settings[role + 's'] = policies
+        if sampling:
+            pool = settings['seatPools'][role] = []
+            for kind in policies:
+                if kind == 'snapshot':
+                    pool.extend(dict(m, policy=kind) for m in models)
+                else:
+                    pool.append({'policy': kind})
+        elif models:
+            settings[role + 'Model'] = models[0]
+            if role == 'opponent':
+                opponent_path = Path(models[0]['path'])
+    return opponent_path
+
+
+def require_completed_episode(row):
+    if (row.get('terminated') is not True or row.get('truncated') is not False
+            or row.get('reason') == 'technicalFailure' or type(row.get('reward')) not in (int, float)
+            or row['reward'] not in (-1, 0, 1)):
+        raise ValueError(f"Invalid, failed or truncated episode: {EvaluationProgress.key(row)} ({row.get('reason')})")
+
+
 def evaluate_model(model, root, run, config, metadata, suite=None, *, progress_path=None, resume=False, model_identity=None,
-                   opponent_checkpoint=None, workers=1, worker_threads=1):
+                   opponent_checkpoint=None, teammate_checkpoint=None, workers=1, worker_threads=1):
     if type(workers) is not int or workers < 1 or type(worker_threads) is not int or worker_threads < 1:
         raise ValueError('Evaluation workers and worker_threads must be positive integers')
     settings = copy.deepcopy(suite or config["evaluation"])
     execution_identity = None
-    if settings.get('purpose') == 'developmentScreening':
+    if settings.get('purpose') in ('developmentScreening', 'independentAcceptance'):
         execution_identity = evaluation_runtime_identity(root)
         runtime_hash = hashlib.sha256(json.dumps(execution_identity, sort_keys=True,
             ensure_ascii=False, separators=(',', ':')).encode()).hexdigest()
-        if settings.get('screeningRuntimeSha256') != runtime_hash:
-            raise ValueError('Screening runtime differs from the prepared suite')
+        field = 'screeningRuntimeSha256' if settings['purpose'] == 'developmentScreening' else 'acceptanceRuntimeSha256'
+        if settings.get(field) != runtime_hash:
+            raise ValueError('Evaluation runtime differs from the prepared suite')
         model_identity = {**(model_identity or {'metadata': metadata}),
                           'executionIdentity': execution_identity}
-    opponent_path = None
-    if opponent_checkpoint is not None:
-        opponent_path, opponent_run, opponent_meta = bundle_paths(opponent_checkpoint)
-        verify_source(root, opponent_run, allow_workflow_changes=True)
-        if any(opponent_meta[k] != metadata[k] for k in ('encoder', 'registry')):
-            raise ValueError('Opponent model encoder or registry differs')
-        if read_json(opponent_run / 'assets/content.json') != read_json(run / 'assets/content.json'):
-            raise ValueError('Opponent model content differs')
-        if 'snapshot' not in settings['opponents']:
-            settings['opponents'] = [*settings['opponents'], 'snapshot']
-        settings['opponentModel'] = {'path': str(opponent_path),
-            'sha256': hashlib.sha256(opponent_path.read_bytes()).hexdigest()}
+    sampling = settings.get('sampleSeats', False)
+    opponent_path = _resolve_role_models(root, run, metadata, settings, opponent_checkpoint, teammate_checkpoint)
     # Old partial evaluations must never be resumed under different decisions/rules.
     settings['decisionPolicy'] = DECISION_POLICY_ID
     settings['maximumKernelDecisions'] = config['maximumKernelDecisions']
     catalog = scenario_catalog(run / 'assets/scenarios', read_json(run / 'assets/content.json'))
     raw_cases = [{key: value for key, value in case.items()
-                  if key in ('scenarioId', 'learnerId', 'mode')}
+                  if key in ('scenarioId', 'learnerId', 'learnerIds', 'mode')}
                  for case in settings.get("cases", config["cases"])]
     cases = resolve_cases(catalog, raw_cases, unique=True)
+
+    def has_teammate(case):
+        teams = catalog[case['scenarioId']]['teamIds']
+        return list(teams.values()).count(teams[case['learnerId']]) > 1
+
+    if suite is None and config.get('algorithm') == 'mappo' and not sampling and any(map(has_teammate, cases)):
+        settings.setdefault('teammates', ['shared'])
+    if sampling:
+        for case in cases:
+            teams = catalog[case['scenarioId']]['teamIds']
+            case['teamIds'] = teams
+            if has_teammate(case) and not settings['seatPools']['teammate']:
+                raise ValueError('Allied seats require a teammate pool')
+    elif 'teammates' in settings:
+        if settings.get('purpose') == 'developmentScreening':
+            raise ValueError('Independent teammate evaluation requires a separate suite')
+        for case in cases:
+            case['hasTeammate'] = has_teammate(case)
+        if not any(c['hasTeammate'] for c in cases):
+            raise ValueError('Teammate evaluation requires at least one allied seat')
     settings['cases'] = cases
     expected_seats = {key: row['learners'] for key, row in catalog.items()}
     if (not cases or not settings.get('seeds') or not settings.get('opponents')
@@ -455,11 +554,17 @@ def evaluate_model(model, root, run, config, metadata, suite=None, *, progress_p
     journal = EvaluationProgress(progress_path, model_identity or {'metadata': metadata}, settings,
                                  resume=resume) if progress_path else None
     rows = journal.rows if journal else []
+    formal = settings.get('purpose') == 'independentAcceptance'
+    if formal:
+        for row in rows:
+            require_completed_episode(row)
     completed_keys = {EvaluationProgress.key(row) for row in rows}
     if journal and rows:
         print(f'Resuming evaluation: {len(rows)} episodes already saved', flush=True)
     started = time.perf_counter()
     tasks = [task for task in all_tasks if EvaluationProgress.key(task[1]) not in completed_keys]
+    if 'teammates' in settings:
+        tasks.sort(key=lambda task: 'teammate' not in task[1])
     runner_args = (root, run, cfg, metadata, settings, opponent_path)
     events = (_serial_events(model, runner_args, tasks) if workers == 1 else
               _parallel_events(model, runner_args, tasks, workers, worker_threads))
@@ -469,11 +574,13 @@ def evaluate_model(model, root, run, config, metadata, suite=None, *, progress_p
             key = EvaluationProgress.key(value)
             if event == 'started':
                 active[key] = value
-                print(f"eval start {value['opponent']} {value['scenarioId']} seat={value['learnerId']} seed={value['seed']}", flush=True)
+                print(f"eval start {value['opponent']} {value['scenarioId']} seat={value['learnerId']} seed={value['seed']} teammate={value.get('teammate')}", flush=True)
             else:
                 if key in completed_keys:
                     raise RuntimeError('Evaluation returned a duplicate episode')
                 rows.append(value)
+                if formal:
+                    require_completed_episode(value)
                 completed_keys.add(key)
                 active.pop(key, None)
                 print(f"eval {value['opponent']} {value['scenarioId']} seat={value['learnerId']} seed={value['seed']}: reward={value['reward']:+.0f} steps={value['learnerSteps']} reason={value['reason']}", flush=True)
@@ -491,13 +598,31 @@ def evaluate_model(model, root, run, config, metadata, suite=None, *, progress_p
     finally:
         events.close()
     if execution_identity is not None and evaluation_runtime_identity(root) != execution_identity:
-        raise ValueError('Screening runtime changed during evaluation; report cannot be reused')
+        raise ValueError('Evaluation runtime changed during evaluation; report cannot be reused')
     # Stable suite order also stabilizes floating-point aggregation/bootstrap input.
     order = {EvaluationProgress.key(task[1]): index for index, task in enumerate(all_tasks)}
     rows.sort(key=lambda row: order[EvaluationProgress.key(row)])
     modes = sorted({r['mode'] for r in rows})
     by_mode = {mode: summarize([r for r in rows if r['mode'] == mode], expected_seats) for mode in modes}
     summary = summarize(rows, expected_seats)
+    role_results = {}
+    opponent_groups = ['pool'] if sampling else settings['opponents']
+    if sampling:
+        role_results['seatPolicyCounts'] = {
+            role: {kind: sum(s['role'] == role and s['policy'] == kind
+                             for r in rows for s in r['seatPolicies'].values())
+                   for kind in settings.get(role + 's', [])}
+            for role in ('teammate', 'opponent')}
+    elif 'teammates' in settings:
+        team_rows = [row for row in rows if 'teammate' in row]
+        role_results = {
+            'byTeammate': {t: summarize([r for r in team_rows if r['teammate'] == t], expected_seats)
+                           for t in settings['teammates']},
+            'byTeamOpponent': {o: summarize([r for r in team_rows if r['opponent'] == o], expected_seats)
+                               for o in settings['opponents']},
+            'byTeammateAndOpponent': {
+                t: {o: summarize([r for r in team_rows if r['teammate'] == t and r['opponent'] == o], expected_seats)
+                    for o in settings['opponents']} for t in settings['teammates']}}
     grouped = {}
     for row in rows:
         key = '/'.join(str(row[k]) for k in ('characterId', 'mode', 'opponent', 'seat'))
@@ -517,12 +642,14 @@ def evaluate_model(model, root, run, config, metadata, suite=None, *, progress_p
         'byGeneralization': {name: summarize([r for r in rows if r['generalization'] == name]) for name in sorted({r['generalization'] for r in rows})},
         'byCharacterModeOpponentSeat': {key: summarize(group) for key, group in sorted(grouped.items())},
         "summary": summary, 'byMode': by_mode,
-        "byOpponent": {name: summarize([r for r in rows if r['opponent'] == name], expected_seats) for name in settings['opponents']},
+        "byOpponent": {name: summarize([r for r in rows if r['opponent'] == name], expected_seats) for name in opponent_groups},
         'byOpponentAndMode': {name: {mode: summarize([r for r in rows if r['opponent'] == name and r['mode'] == mode], expected_seats)
-            for mode in modes} for name in settings['opponents']},
+            for mode in modes} for name in opponent_groups},
         'selectionScore': float(np.mean([r['meanRewardCompletedOnly'] for r in by_mode.values()])) if summary['allCompleted'] else None,
         'selectionMetric': 'macroMeanRewardAcrossModes', 'caseCoverage': expected_seats,
-        "episodes": rows,
+        "episodes": rows, **role_results,
+        'learnerInference': {'decisions': sum(r['learnerSteps'] for r in rows),
+                             'fastPath': sum(r.get('learnerFastPath', 0) for r in rows)},
         **({'executionIdentity': execution_identity} if execution_identity is not None else {})}
 
 
@@ -536,29 +663,41 @@ def main():
     parser.add_argument('--workers', type=int, default=1, help='Parallel evaluation processes (default: 1)')
     parser.add_argument('--worker-threads', type=int, default=1,
                         help='Torch CPU threads per parallel worker (default: 1)')
-    parser.add_argument('--opponent-model', type=Path,
+    parser.add_argument('--sample-seats', action='store_true', help='Sample one policy independently per non-learner seat')
+    parser.add_argument('--opponent-model', type=Path, action='append',
                         help='Also evaluate all seats against this frozen model checkpoint')
+    parser.add_argument('--teammate-model', type=Path, action='append', help='Add a frozen teammate to the independent team matrix')
+    parser.add_argument('--teammates', nargs='+', choices=('rules', 'random', 'snapshot', 'shared'))
+    parser.add_argument('--opponents', nargs='+', choices=('rules', 'random', 'snapshot'))
     args = parser.parse_args()
     if args.workers < 1 or args.worker_threads < 1:
         parser.error('--workers and --worker-threads must be positive')
     root = Path.cwd().resolve()
     model_path, run, metadata = bundle_paths(args.model)
-    manifest = verify_source(root, run, allow_workflow_changes=True)
+    manifest = verify_source(root, run, allow_workflow_changes=True, for_evaluation=True)
     config = manifest['config']
     torch.set_num_threads(config['torchThreads'])
     model = MaskablePPO.load(model_path, device='cpu')
     suite_document = read_json(args.suite) if args.suite else copy.deepcopy(config['evaluation'])
     suite = suite_document.get('settings', suite_document)
+    for role in ('teammates', 'opponents'):
+        if getattr(args, role):
+            suite[role] = getattr(args, role)
+    if args.sample_seats:
+        suite['sampleSeats'] = True
     if args.deterministic:
         suite['deterministic'] = True
     if args.out.exists() and not args.resume:
         raise ValueError('Evaluation output already exists; use --resume or a new output path')
     identity = {'model': str(model_path), 'modelSha256': hashlib.sha256(model_path.read_bytes()).hexdigest(),
                 'numTimesteps': metadata['numTimesteps']}
+    if manifest['importedRuntimeChanges']:
+        identity['importedRuntimeChanges'] = manifest['importedRuntimeChanges']
     result = evaluate_model(model, root, run, config, metadata, suite,
         progress_path=args.out.with_suffix('.progress.json'), resume=args.resume, model_identity=identity,
-        opponent_checkpoint=args.opponent_model, workers=args.workers, worker_threads=args.worker_threads)
-    verify_source(root, run, allow_workflow_changes=True)
+        opponent_checkpoint=args.opponent_model, teammate_checkpoint=args.teammate_model,
+        workers=args.workers, worker_threads=args.worker_threads)
+    verify_source(root, run, allow_workflow_changes=True, for_evaluation=True)
     result['importedWorkflowChanges'] = manifest['importedWorkflowChanges']
     result['importedRuntimeChanges'] = manifest['importedRuntimeChanges']
     result['runtimeImplementation'] = manifest.get('runtimeImplementation', RUNTIME_MIGRATION_ID)

@@ -2,6 +2,40 @@ part of 'engine.dart';
 
 /// Read-only candidate validation reuses the command handlers' validation stage.
 extension KernelAiDecisions on GameKernel {
+  // A manual ability is one forward-only decision: selecting its parameters
+  // cannot reopen the action window. Settlement/trigger choices are separate.
+  bool get aiSelectingAbility {
+    if (state.preparation != null) return true;
+    final choice = state.choice;
+    if (choice == null) return false;
+    // Decree uses mechanism choices instead of PendingPreparation.
+    return choice.options.any((o) => o['action'] == 'decree') ||
+        choice.options.any(
+          (o) => o['action'] == 'confirm' && o.containsKey('statusId'),
+        );
+  }
+
+  /// Deterministic completion of already selected parameters, not a policy
+  /// action. Callers must submit and journal this command normally.
+  KernelCommand? aiAbilityCommit() {
+    final preparation = state.preparation;
+    if (preparation != null && preparation.ready && state.choice == null) {
+      return ConfirmAbilityCommand(preparation.playerId, preparation.id);
+    }
+    final choice = state.choice;
+    if (choice != null && aiSelectingAbility) {
+      final options = choice.options.where((o) => o['action'] != 'cancel');
+      if (options.length == 1 && options.single['action'] == 'confirm') {
+        return ChooseCommand(
+          choice.playerId,
+          choice.id,
+          options.single['optionId']! as String,
+        );
+      }
+    }
+    return null;
+  }
+
   // Candidate summaries describe nominal amounts at decision time, not a
   // simulation of future rolls, triggers, local bindings or private variables.
   bool _aiFeatureConditionKnown(ConditionDefinition? condition) =>
@@ -469,7 +503,7 @@ extension KernelAiDecisions on GameKernel {
       } else {
         add(command(prefix), features: context);
       }
-      if (allowCardEdits && allowCardBacktracking) {
+      if (kind != 'activateTrait' && allowCardEdits && allowCardBacktracking) {
         if (prefix.isNotEmpty) {
           candidates.add(
             AiCandidate(null, adapterAction: 'unselectCard', features: context),
@@ -640,16 +674,15 @@ extension KernelAiDecisions on GameKernel {
       final visible = private['choice']! as Map;
       for (final raw in visible['options']! as List) {
         final option = Map<String, Object?>.from(raw as Map);
+        if (aiSelectingAbility && option['action'] == 'cancel') continue;
         add(
           ChooseCommand(id, choice.id, option['optionId']! as String),
           features: {'option': option},
         );
       }
-      if (preparation != null) add(CancelAbilityCommand(id, preparation.id));
     } else if (preparation != null) {
       phase = 'preparation';
       if (preparation.ready) add(ConfirmAbilityCommand(id, preparation.id));
-      add(CancelAbilityCommand(id, preparation.id));
     } else if (pending != null) {
       phase = 'response';
       add(PassCommand(id, pending.windowId));

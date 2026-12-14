@@ -37,6 +37,10 @@ extension _TraitActions on GameKernel {
       !_firstRoundMpRecovery &&
       (_interactionRulesVersion < 17 || phase == MpRegenPhase.turnStart);
 
+  bool _mpRefillPending(CharacterInstance actor) =>
+      actor.refillAfterExhaustionPending ||
+      (_updatedMpRules && actor.mp <= 0 && actor.value(Stat.maxMp) > 0);
+
   void _regenerateMp(
     CharacterInstance actor, {
     MpRegenPhase phase = MpRegenPhase.turnStart,
@@ -53,7 +57,7 @@ extension _TraitActions on GameKernel {
     }
     final race = actor.race;
     if (race.regenMode == MpRegenMode.refillAfterExhaustion) {
-      if (!actor.refillAfterExhaustionPending) return;
+      if (!_mpRefillPending(actor)) return;
       actor.refillAfterExhaustionPending = false;
       final before = actor.mp;
       actor.mp = before + _mpRecovery(actor, actor.value(Stat.maxMp) - before);
@@ -81,6 +85,7 @@ extension _TraitActions on GameKernel {
       _mpFloor(actor),
       actor.value(Stat.maxMp),
     );
+    _trackMpChange(actor, actor, before);
     _scoreNaturalMp(actor, recovery - bonus, before, actor.mp);
     _event('mpRegenerated', {
       'actorId': actor.instanceId,
@@ -88,6 +93,13 @@ extension _TraitActions on GameKernel {
       'nominalAmount': recovery,
       'overflow': (adjusted - (actor.mp - before)).clamp(0, 1000000),
     });
+  }
+
+  void _commitPaidAction(CharacterInstance actor, int cost) {
+    // Expiring an action status can lower the MP cap after this fee is due.
+    if (_updatedMpRules) _payMp(actor, cost, minimum: 0);
+    if (!identical(_automaticActor, actor)) _commitActionAllowance(actor);
+    if (!_updatedMpRules) _payMp(actor, cost);
   }
 
   void _commitActionAllowance(CharacterInstance actor) {

@@ -567,13 +567,8 @@ extension _ContentExtensions on GameKernel {
         final previousFrom = from.mp, previousTo = to.mp;
         from.mp -= n;
         to.mp += n;
-        _negativeMpCrossed(actor, from, previousFrom);
-        _negativeMpCrossed(actor, to, previousTo);
-        if (previousFrom > 0 &&
-            from.mp == 0 &&
-            from.race.regenMode == MpRegenMode.refillAfterExhaustion) {
-          from.refillAfterExhaustionPending = true;
-        }
+        _trackMpChange(actor, from, previousFrom, legacy: true);
+        _trackMpChange(actor, to, previousTo, legacy: true);
         for (final pair in [(from, -n), (to, n)]) {
           _scoreResourceChange(actor, pair.$1, pair.$2);
           _event('mpChanged', {

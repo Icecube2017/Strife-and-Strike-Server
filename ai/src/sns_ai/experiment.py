@@ -19,14 +19,15 @@ from .compact_training import CompactDummyVecEnv, CompactSubprocVecEnv
 
 from .env import StrifeEnv
 from .encoding import EncoderConfig
-from .tasks import CaseSchedule, resolve_cases, scenario_catalog
+from .tasks import CaseSchedule, expand_learner_ids, resolve_cases, scenario_catalog
 from .rewards import reward_config
 
 
 # These files change experiment orchestration, not engine execution or encoding.
 # Legacy models may import across these changes; each new run remains strictly frozen.
 WORKFLOW_SOURCES = frozenset(f'ai/src/sns_ai/{name}.py' for name in
-                             ('train', 'evaluate', 'experiment', 'tasks', 'release', 'curriculum'))
+                             ('train', 'evaluate', 'experiment', 'tasks', 'release', 'curriculum',
+                              'acceptance', 'acceptance_stats'))
 
 # Optional self-play code does not execute in legacy fixed-opponent experiments.
 # Existing snapshots containing it still require byte-identical runtime sources.
@@ -45,6 +46,46 @@ GENERATED_ATTACK_TARGET_FIX = {
     'packages/sns_kernel/lib/src/trait_mechanisms.dart': (
         'e3bf3dbf199af408cc2a69a191a676f9b0ba0ff57597c6907b4c9561140c363a',
         '5d227b473ad85607447441a8966215fc5351e89f08f183358903947286e01d03'),
+}
+
+# Evaluation only. The response window may invalidate a prepared hand cost.
+# Require the entire reviewed patch and a fresh journal for these checkpoints.
+PREPARED_HAND_FIX = {
+    'packages/sns_kernel/lib/src/ability_flow.dart': (
+        '07d123b6d369ac324b2986758de4909aea4dd156fada8d5721474d00fa13c80a',
+        '72f9b4e2ac99c925235c68da0ef38f51472e4034445bb381ecca3e165e3c97a7'),
+    'packages/sns_kernel/lib/src/ability_preparation.dart': (
+        '3ff528bc04e0d1ef6c18b8947b2b5b14f71c7f3d7bccbabd887d928ff78e117c',
+        'f01b1deac021d41621529668ed0bdd119daa30ba877e116e8dfe7164878469e4'),
+    'packages/sns_kernel/lib/src/engine.dart': (
+        'f17cd22644e7767b93a8a64d235c906fef203be3dbaed654710ae1de3f01b63f',
+        '39cb96dc333ada4b2670b47c13bbdf59431d3289cb92b9fda0b8180d00d607c4'),
+    'packages/sns_kernel/lib/src/hand_choices.dart': (
+        'ec642e58181017c4dc0e95b2f90112a6c49ca81948d2b583af14dc526aaacbae',
+        '6d9b87f1403f59ec82217a5f2ff49dc0ad7282674382ec01799876b828fe36be'),
+    'packages/sns_kernel/lib/src/response_engine.dart': (
+        '8a253b3d31e10c1b992a559b2e178d225fec8487f7bff5184a1c442993bd91f4',
+        '5214892547992e58a8683cd366a57a2424c3b92c14a01d0464c132999dd36612'),
+    'packages/sns_kernel/lib/src/trait_mechanisms.dart': (
+        'c66fd33db2b12aa844ae96c72bc262556ae57927794a69bc37b29b6f767d0642',
+        'ce9909afe1901c91d5e471d05a5698c2af2511ac24b03ea66d0bce2e476d46dc'),
+}
+
+# Evaluation-only upgrade of frozen inference, role routing and screening checks.
+# Keep training strict and reject partial upgrades or unrelated runtime edits.
+ROLE_INFERENCE_FIX = {
+    'ai/src/sns_ai/policy.py': (
+        'f84b29e4f6b94eaf27ae761202718633625129c43f4dfc16d0691bdb577cc210',
+        '8196555320d924033ba9389e96d9924eede99781c69deb03240702277da13b91'),
+    'ai/src/sns_ai/self_play.py': (
+        'adf76913baa63fc284dcfb4c34bbddd97c54b9161b9d034cb56e6919f04cf005',
+        'd2d44424600aa37b896fe824e0179deeb3a6baefd0ea4ac392fb127aa97e38b9'),
+    'ai/src/sns_ai/screening.py': (
+        '41521853dbd26e7ae718254aad6244df86ac912eb59b1ab50b8d06d8267b4053',
+        'ced7774b393c0942d056b303a20695b3a289c522830822ff42b881803695d99a'),
+    'bin/ai_bridge.dart': (
+        'b3bbe8c34b73eab8d4e161b5b8471a8489c28203aafddd85e6a4cd801b45c7fd',
+        'e491ec927092e23640b8aebfc9281d8821e36727555f9a7ff02d44ad5d75e174'),
 }
 
 # AI navigation semantics changed; this is NOT an equivalent optimization.
@@ -156,8 +197,12 @@ def implementation_digest(path):
 
 
 def generated_attack_target_fix_pairs(root, run):
+    return _exact_source_pairs(root, run, GENERATED_ATTACK_TARGET_FIX)
+
+
+def _exact_source_pairs(root, run, changes):
     pairs = {}
-    for name, (before, after) in GENERATED_ATTACK_TARGET_FIX.items():
+    for name, (before, after) in changes.items():
         live, frozen = root / name, run / 'source' / name
         if (not live.is_file() or not frozen.is_file()
                 or implementation_digest(frozen) != before
@@ -286,6 +331,8 @@ def write_json(path, value):
 
 
 def validate_config(config):
+    if config.get('algorithm', 'ppo') not in ('ppo', 'mappo'):
+        raise ValueError('algorithm must be ppo or mappo')
     if config.get("configVersion") != 1 or config.get("device") != "cpu":
         raise ValueError("Pilot v1 requires configVersion=1 and device=cpu")
     for key in ("workers", "torchThreads", "totalDecisionSteps", "rolloutSteps", "batchSize",
@@ -297,6 +344,8 @@ def validate_config(config):
         raise ValueError("Use at most 4 workers and batchSize dividing the rollout")
     if config["rolloutSteps"] * config["workers"] < 2:
         raise ValueError("A PPO rollout needs at least two samples")
+    if config.get('algorithm') == 'mappo' and config['batchSize'] < 2:
+        raise ValueError('MAPPO advantage normalization requires batchSize >= 2')
     if config.get("opponent") not in ("rules", "random", "selfPlay"):
         raise ValueError("Unknown opponent")
     if config['opponent'] == 'selfPlay':
@@ -304,6 +353,9 @@ def validate_config(config):
         config['selfPlay'] = validate_self_play(config.get('selfPlay', {}))
     elif 'selfPlay' in config:
         raise ValueError('selfPlay settings require opponent=selfPlay')
+    for section in (config, config['evaluation']):
+        if section.get('cases'):
+            section['cases'] = expand_learner_ids(section['cases'])
     if not config.get("cases") or any(not {'scenarioId', 'learnerId'} <= set(c)
             or set(c) - {'scenarioId', 'learnerId', 'mode', 'weight'} for c in config["cases"]):
         raise ValueError("Explicit scenarioId/learnerId cases are required")
@@ -350,7 +402,7 @@ def evaluation_runtime_identity(root):
     }
 
 
-def verify_source(root, run, *, allow_workflow_changes=False, runtime_migration=None):
+def verify_source(root, run, *, allow_workflow_changes=False, runtime_migration=None, for_evaluation=False):
     manifest = read_json(run / "run.json")
     if manifest.get('numericObservationSchema') != 5 or manifest.get('actionSchema') != 3:
         raise ValueError('Incompatible model schema: requires numeric observation v5 and action v3; fresh training required')
@@ -369,6 +421,9 @@ def verify_source(root, run, *, allow_workflow_changes=False, runtime_migration=
     if allow_workflow_changes:
         approved_runtime_files.update(long_match_source_pairs(root, run))
         approved_runtime_files.update(generated_attack_target_fix_pairs(root, run))
+        if for_evaluation:
+            approved_runtime_files.update(_exact_source_pairs(root, run, PREPARED_HAND_FIX))
+            approved_runtime_files.update(_exact_source_pairs(root, run, ROLE_INFERENCE_FIX))
         approved_runtime_files.update(preparation_progress_source_pairs(root, run))
         approved_runtime_files.update(unused_action_progress_source_pairs(root, run))
     workflow_changes = []
@@ -529,7 +584,7 @@ def prepare_run(root, run, config, parent=None, *, warm_start=None, asset_parent
     manifest = {"experimentVersion": 2, "numericObservationSchema": 5, "actionSchema": 3,
         "rulesVersion": "sns-ai-full-match-3", "balanceRevision": "2026-10-30.1",
         "decisionPolicy": DECISION_POLICY_ID,
-        "trainingContract": "full-match-potential-reward-v3", "reward": reward_config(config.get("reward")),
+        "trainingContract": "full-match-mode-state-potential-v5", "reward": reward_config(config.get("reward")),
         "scope": config.get('taskName', "restricted-four-character-pilot"), "config": copy.deepcopy(config),
         "resolvedCases": resolved, 'caseCatalog': catalog,
         'trainingCharacters': sorted(training_characters),
@@ -552,10 +607,18 @@ def prepare_run(root, run, config, parent=None, *, warm_start=None, asset_parent
     return manifest
 
 
-def environment(root, run, config, **kwargs):
+def environment(root, run, config, *, training=False, **kwargs):
     kwargs.setdefault('compact_observations', True)
     env_type = StrifeEnv
-    if kwargs.get('opponent') == 'selfPlay' or kwargs.get('opponent_checkpoint'):
+    if training and config.get('algorithm') == 'mappo':
+        from .mappo import MAPPOEnv
+        env_type = MAPPOEnv
+        kwargs.update(pool_run=run, self_play=config.get('selfPlay', {}))
+    elif 'role_checkpoints' in kwargs:
+        from .self_play import RoleEvaluationEnv
+        env_type = RoleEvaluationEnv
+        kwargs['self_play'] = config['selfPlay']
+    elif kwargs.get('opponent') == 'selfPlay' or kwargs.get('opponent_checkpoint'):
         from .self_play import SelfPlayEnv
         env_type = SelfPlayEnv
         kwargs.update(pool_run=run, self_play=config.get('selfPlay', {}))
@@ -569,8 +632,10 @@ def environment(root, run, config, **kwargs):
 
 class PilotEnv(gym.Wrapper):
     def __init__(self, root, run, config, worker):
-        self.cases = resolve_cases(scenario_catalog(run / 'assets/scenarios', read_json(run / 'assets/content.json')), config['cases'])
-        super().__init__(environment(root, run, config, opponent=config["opponent"]))
+        catalog = scenario_catalog(run / 'assets/scenarios', read_json(run / 'assets/content.json'))
+        self.cases = resolve_cases(catalog, config['cases'])
+        self.teams = {key: spec['teamIds'] for key, spec in catalog.items()}
+        super().__init__(environment(root, run, config, training=True, opponent=config["opponent"]))
         self.config, self.worker, self.episode_index = config, worker, 0
         self.schedule = self._schedule(config['seed'])
 
@@ -587,7 +652,8 @@ class PilotEnv(gym.Wrapper):
         self.current_case = case
         self.episode_index += 1
         self.env.learner_id = case["learnerId"]
-        obs, info = self.env.reset(seed=game_seed, options={"scenario_id": case["scenarioId"]})
+        obs, info = self.env.reset(seed=game_seed, options={"scenario_id": case["scenarioId"],
+                                                          "teamIds": self.teams[case["scenarioId"]]})
         if info["terminated"] or info["truncated"]:
             raise TrainingFailure(f"Invalid initial training episode: {info}")
         return obs, {**info, **self._case_info()}
@@ -721,11 +787,13 @@ def save_checkpoint(model, root, run, encoder, registry, *, self_play_pool=None)
     # Publish the completion metadata last. Avoid Windows directory renames while
     # antivirus/indexing still holds the large ZIP open; incomplete bundles cannot load.
     model.save(target / "model.zip")
+    manifest = read_json(run / 'run.json')
     write_json(target / "checkpoint.json", {"checkpointVersion": 1, "numTimesteps": model.num_timesteps,
+        "algorithm": manifest['config'].get('algorithm', 'ppo'),
         "modelSha256": hashlib.sha256((target / 'model.zip').read_bytes()).hexdigest(),
-        'trainingCharacters': read_json(run / 'run.json')['trainingCharacters'],
-        'trainingSeedRanges': read_json(run / 'run.json')['trainingSeedRanges'],
-        'developmentSeeds': read_json(run / 'run.json')['developmentSeeds'],
+        'trainingCharacters': manifest['trainingCharacters'],
+        'trainingSeedRanges': manifest['trainingSeedRanges'],
+        'developmentSeeds': manifest['developmentSeeds'],
         "updates": model._n_updates, "encoder": encoder, "registry": registry,
         **({'selfPlayPool': self_play_pool.document()} if self_play_pool is not None else {})})
     write_json(run / "latest.json", {"model": str(target.relative_to(run) / "model.zip"),

@@ -19,6 +19,7 @@ extension KernelRecovery on GameKernel {
               'statusChoiceQueryVersion': _statusChoiceQueryVersion,
               'damageAmountVersion': _damageAmountVersion,
               'interactionRulesVersion': _interactionRulesVersion,
+              if (_updatedMpRules) 'mpRulesVersion': 1,
               if (_privateRecordViews) 'privateRecordViewVersion': 1,
               'firstRoundMpRecovery': _firstRoundMpRecovery,
               'compatibility': compatibility,
@@ -128,6 +129,7 @@ extension KernelRecovery on GameKernel {
             saved['performanceLogVersion'] != 1) ||
         (saved['effectViewVersion'] != null &&
             saved['effectViewVersion'] != 1) ||
+        (saved['mpRulesVersion'] != null && saved['mpRulesVersion'] != 1) ||
         (saved['diceDataVersion'] != null && saved['diceDataVersion'] != 1) ||
         saved['schemaVersion'] != 1 ||
         saved['compatibility'] != compatibility ||
@@ -186,6 +188,7 @@ extension KernelRecovery on GameKernel {
       throw StateError('Unsupported interaction rules');
     }
     game._interactionRulesVersion = interactionVersion;
+    game._updatedMpRules = saved['mpRulesVersion'] == 1;
     game._privateRecordViews = saved['privateRecordViewVersion'] == 1;
     if (interactionVersion == 0) {
       for (final p in game.state.players) {

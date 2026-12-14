@@ -9,7 +9,8 @@ from pathlib import Path
 import numpy as np
 
 from .rule_features import RuleFeatures
-from .tasks import EXCLUDED_CHARACTERS
+from .tasks import EXCLUDED_CHARACTERS, specialize_config
+from .rewards import hybrid_reward
 
 
 def generate(content, *, seed=317, pilot_size=12, holdout_count=6, variants=2):
@@ -107,10 +108,19 @@ def main():
         config['evaluation']['maximumLearnerSteps'] = 100000
         config['heldOutCharacters'] = spec['heldOutCharacters']
         config['balanceTraits'] = True
+        config['reward'] = hybrid_reward(config['gamma'])
         config['evaluation']['cases'] = [c for c in spec['cases'] if c['scenarioId'].endswith('-0')]
         def write(path, value):
             path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
         write(directory.parent / f'composable-{stage}.json', config)
+        baseline = copy.deepcopy(config)
+        baseline['taskName'] = f'{config["taskName"]}-baseline-hybrid'
+        write(directory.parent / f'composable-{stage}-baseline.json', baseline)
+        for mode in ('team', 'ffa'):
+            specialist = specialize_config(config, mode)
+            if mode == 'team':
+                specialist['algorithm'] = 'mappo'
+            write(directory.parent / f'composable-{stage}-{mode}.json', specialist)
         suite = {'cases': [{k: v for k, v in c.items() if k != 'weight'} for c in spec['holdoutCases']],
                  'seeds': list(range(19000001, 19000021)), 'opponents': ['rules', 'random'],
                  'deterministic': True, 'maximumLearnerSteps': 100000}

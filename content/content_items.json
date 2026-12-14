@@ -6581,6 +6581,7 @@
       "name": "律令",
       "description": "回合进行时，#可以选择#消耗1点行动点，使一名角色获得下列【律令】之一，持续1回合：\n\t $禁空$ 行动、技能、特质消耗的行动点+1\n\t $天锁$ 手牌上限为3\n\t $封魔$ 禁止发动特质\n\t $缚灵$ 攻击力-10，防御力-10\n「角色一回合至多获得1个律令，且不会连续获得同种律令」",
       "active": {
+        "maxUsesPerRound": 2,
         "anytime": true,
         "costs": [
           {
@@ -11825,8 +11826,17 @@
       "minTargets": 1,
       "maxTargets": 1,
       "targetWhen": {
-        "op": "hasStatus",
-        "statusId": "67d7c253-4758-4bb4-ad8c-e855141cf43c"
+        "op": "all",
+        "args": [
+          {
+            "op": "relation",
+            "among": "enemies"
+          },
+          {
+            "op": "hasStatus",
+            "statusId": "67d7c253-4758-4bb4-ad8c-e855141cf43c"
+          }
+        ]
       },
       "effects": [
         {

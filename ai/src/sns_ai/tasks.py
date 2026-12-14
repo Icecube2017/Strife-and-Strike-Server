@@ -10,6 +10,32 @@ import numpy as np
 EXCLUDED_CHARACTERS = frozenset({'character_loveless', 'c76173c7-70d9-44be-929d-1483d22635e9'})
 
 
+def specialize_config(base, mode):
+    """Isolate training/development episodes and select the state hybrid reward."""
+    from .rewards import hybrid_reward, reward_config
+
+    if mode not in ('duel', 'team', 'ffa'):
+        raise ValueError(f'Unknown game mode: {mode}')
+    config = copy.deepcopy(base)
+    for cases in (base.get('cases', []), base.get('evaluation', {}).get('cases', [])):
+        if any(case.get('mode') not in ('duel', 'team', 'ffa') for case in cases):
+            raise ValueError('Mode splitting requires explicit game modes on every case')
+    config['cases'] = [case for case in config.get('cases', []) if case['mode'] == mode]
+    if not config['cases']:
+        raise ValueError(f'Base config has no {mode} cases')
+    evaluation = config.setdefault('evaluation', {})
+    if 'cases' in evaluation:
+        evaluation['cases'] = [case for case in evaluation['cases'] if case['mode'] == mode]
+        if not evaluation['cases']:
+            raise ValueError(f'Base evaluation has no {mode} cases')
+    reward = config.get('reward', {})
+    config['reward'] = (reward_config({'discount': config.get('gamma', 0.999), **reward})
+                        if reward.get('mode') == 'hybrid' and reward.get('potential', 'state') == 'state'
+                        else hybrid_reward(config.get('gamma', 0.999)))
+    config['taskName'] = f"{base.get('taskName', 'training')}-{mode}-hybrid"
+    return config
+
+
 def scenario_catalog(directory, content=None):
     aliases = {key: c.get('wikiId', c['id']) for c in (content or {}).get('characters', [])
                for key in (c['id'], c.get('wikiId', c['id']))}
@@ -31,6 +57,7 @@ def scenario_catalog(directory, content=None):
         else:
             raise ValueError('Scenarios require at least two teams')
         result[row['id']] = {'mode': mode, 'learners': [p['id'] for p in players],
+            'teamIds': {p['id']: p['teamId'] for p in players},
             'characters': {p['id']: p['characterId'] for p in players},
             'seats': {p['id']: i for i, p in enumerate(players)},
             'characterTraits': {aliases.get(k, k): v for k, v in row.get('characterTraits', {}).items()},
@@ -41,9 +68,25 @@ def scenario_catalog(directory, content=None):
     return result
 
 
+def expand_learner_ids(cases):
+    """Expand each requested learner into a normal, independently weighted case."""
+    result = []
+    for case in cases:
+        if 'learnerIds' not in case:
+            result.append(case)
+            continue
+        ids = case['learnerIds']
+        if ('learnerId' in case or not isinstance(ids, list) or not ids
+                or any(not isinstance(p, str) or not p for p in ids) or len(set(ids)) != len(ids)):
+            raise ValueError('Use either learnerId or a nonempty list of distinct learnerIds')
+        fields = {k: v for k, v in case.items() if k != 'learnerIds'}
+        result.extend(dict(fields, learnerId=actor) for actor in ids)
+    return result
+
+
 def resolve_cases(catalog, cases, *, unique=False):
     result, seen = [], set()
-    for raw in cases:
+    for raw in expand_learner_ids(cases):
         case = copy.deepcopy(raw)
         if set(case) - {'scenarioId', 'learnerId', 'mode', 'weight'}:
             raise ValueError('Unknown task case fields')
@@ -72,7 +115,7 @@ def resolve_cases(catalog, cases, *, unique=False):
 
 
 def evaluation_tasks(settings):
-    """Expand a Cartesian suite or a fixed sparse screening schedule.
+    """Expand a Cartesian suite or a fixed sparse evaluation schedule.
 
     Retain the original case index for policy RNG seeding, regardless of dispatch.
     A schedule entry selects a case/seed pair for every configured opponent.
@@ -81,8 +124,8 @@ def evaluation_tasks(settings):
     if 'episodeSchedule' not in settings:
         pairs = [(i, seed) for i in range(len(cases)) for seed in seeds]
     else:
-        if settings.get('purpose') != 'developmentScreening':
-            raise ValueError('Sparse schedules are only supported for development screening')
+        if settings.get('purpose') not in ('developmentScreening', 'independentAcceptance'):
+            raise ValueError('Sparse schedules require development screening or independent acceptance')
         schedule = settings['episodeSchedule']
         if not isinstance(schedule, list) or not schedule:
             raise ValueError('Sparse episode schedule must be a nonempty list')
@@ -106,8 +149,25 @@ def evaluation_tasks(settings):
             pairs.append(pair)
         if {seed for _, seed in pairs} != allowed_seeds:
             raise ValueError('Sparse schedule must use every declared seed')
-    return [(i, {**cases[i], 'seed': seed, 'opponent': opponent})
-            for opponent in settings['opponents'] for i, seed in pairs]
+    teammates = settings.get('teammates')
+    if teammates is not None and (not isinstance(teammates, list) or not teammates
+            or any(t not in ('rules', 'random', 'snapshot', 'shared') for t in teammates)
+            or len(set(teammates)) != len(teammates)):
+        raise ValueError('teammates must be distinct rules, random, snapshot or shared policies')
+    if settings.get('sampleSeats'):
+        if settings.get('purpose') in ('developmentScreening', 'independentAcceptance'):
+            raise ValueError('Seat sampling requires a separate diagnostic suite')
+        return [(i, {**cases[i], 'seed': seed, 'opponent': 'pool'}) for i, seed in pairs]
+    tasks = []
+    for opponent in settings['opponents']:
+        for i, seed in pairs:
+            case = cases[i]
+            context = {**case, 'seed': seed, 'opponent': opponent}
+            if teammates and case.get('mode') == 'team' and case.get('hasTeammate', True):
+                tasks.extend((i, {**context, 'teammate': t}) for t in teammates)
+            else:
+                tasks.append((i, context))
+    return tasks
 
 
 class CaseSchedule:
